@@ -185,7 +185,7 @@ class SettingsPage extends StatelessWidget {
           const Rule(),
         ],
         const SizedBox(height: 20),
-        Text('更改后会自动更新今日计划，已记录的专注时间和错题会保留。', style: captionStyle),
+        Text('更改后会自动更新今日计划，已记录的专注时间会保留。', style: captionStyle),
       ],
     );
   }
@@ -311,7 +311,7 @@ class _FieldEditorState extends State<_FieldEditor> {
   }
 
   Future<void> _delete() async {
-    final yes = await confirm(context, '删除${widget.initial}？', '该科目的错题和专注记录会保留。', '删除');
+    final yes = await confirm(context, '删除${widget.initial}？', '该科目的专注记录会保留。', '删除');
     if (!mounted || !yes) return;
     widget.remove?.call();
     Navigator.pop(context);

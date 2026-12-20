@@ -28,7 +28,6 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("debug")
-            proguardFiles("proguard-rules.pro")
         }
     }
 }
@@ -37,10 +36,6 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
-}
-
-dependencies {
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }
 
 flutter {

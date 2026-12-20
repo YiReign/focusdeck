@@ -7,9 +7,7 @@ import '../deck.dart';
 import '../session.dart';
 import 'design.dart';
 import 'focus.dart';
-import 'notes.dart';
 import 'progress.dart';
-import 'review.dart';
 import 'settings.dart';
 import 'today.dart';
 
@@ -29,11 +27,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (deck.session == null && deck.tab == 2) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) restoreNotePanel(context, deck);
-      });
-    }
   }
 
   @override
@@ -50,13 +43,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<void> _exit() async {
     final run = deck.session;
     if (run == null) return;
-    final focusing = run.stage == Stage.focus;
-    final hasDraft = run.draft.trim().isNotEmpty || run.draftImagePath != null;
-    if (focusing || (run.stage == Stage.note && hasDraft)) {
+    if (run.stage == Stage.focus) {
       final leave = await confirm(
         context,
-        focusing ? '退出本次专注？' : '放弃这条错题？',
-        focusing ? '已用时间会计入进度，未完成的任务仍会保留。' : '专注时间已保存。尚未提交的错题将被丢弃。',
+        '退出本次专注？',
+        '已用时间会计入进度，未完成的任务仍会保留。',
         '退出',
       );
       if (!mounted || !leave || !identical(deck.session, run)) return;
@@ -65,18 +56,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   Widget _page(Session? run) {
-    if (run != null) {
-      return switch (run.stage) {
-        Stage.focus || Stage.rest => TimerPage(deck, run),
-        Stage.note => RecordPage(deck, run),
-        Stage.review => ReviewPage(deck, run),
-        Stage.summary => SummaryPage(deck, run),
-      };
-    }
+    if (run != null) return TimerPage(deck, run);
     return switch (deck.tab) {
       1 => FocusPage(deck),
-      2 => NotesPage(deck),
-      3 => ProgressPage(deck),
+      2 => ProgressPage(deck),
       _ => TodayPage(deck),
     };
   }
@@ -88,20 +71,17 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       key: ValueKey<Object>(run?.stage ?? deck.tab),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
-        child: page is NotesPage || page is RecordPage
-            ? page
-            : LayoutBuilder(
-                builder: (context, bounds) => SingleChildScrollView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: insets,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: math.max(0.0, bounds.maxHeight - insets.vertical),
-                    ),
-                    child: page,
-                  ),
-                ),
+        child: LayoutBuilder(
+          builder: (context, bounds) => SingleChildScrollView(
+            padding: insets,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(0.0, bounds.maxHeight - insets.vertical),
               ),
+              child: page,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -139,9 +119,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                       opacity: animation,
                       child: SlideTransition(
                         position: Tween<Offset>(
-                          begin: child.key == const ValueKey<Object>(Stage.note)
-                              ? const Offset(0, 0.18)
-                              : const Offset(0, 0.025),
+                          begin: const Offset(0, 0.025),
                           end: Offset.zero,
                         ).animate(animation),
                         child: child,
@@ -260,28 +238,27 @@ class _TopBar extends StatelessWidget {
                     : Row(
                         children: [
                           PlainAction(
-                            run.stage == Stage.summary ? '返回' : '退出',
+                            run.stage == Stage.rest ? '返回' : '退出',
                             icon: Icons.close_rounded,
                             onTap: onExit,
                           ),
                           const Spacer(),
-                          if (!run.reviewOnly)
-                            for (final stage in Stage.values)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 240),
-                                height: 4,
-                                width: stage == run.stage ? 26 : 16,
-                                margin: const EdgeInsets.symmetric(horizontal: 2),
-                                decoration: BoxDecoration(
-                                  color: stage.index <= run.stage.index ? pine : line,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
+                          for (final stage in Stage.values)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              height: 4,
+                              width: stage == run.stage ? 26 : 16,
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
+                              decoration: BoxDecoration(
+                                color: stage.index <= run.stage.index ? pine : line,
+                                borderRadius: BorderRadius.circular(4),
                               ),
+                            ),
                           const Spacer(),
                           SizedBox(
                             width: 52,
                             child: Text(
-                              run.reviewOnly ? '回看' : '${run.stage.index + 1} / 5',
+                              '${run.stage.index + 1} / ${Stage.values.length}',
                               style: captionStyle,
                               textAlign: TextAlign.right,
                             ),
@@ -330,7 +307,6 @@ class _Tabs extends StatelessWidget {
   static const _items = [
     (Icons.today_outlined, '今日'),
     (Icons.timer_outlined, '专注'),
-    (Icons.menu_book_rounded, '错题'),
     (Icons.bar_chart_rounded, '进度'),
   ];
 

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'study.dart';
 
-enum Stage { focus, note, rest, review, summary }
+enum Stage { focus, rest }
 
 class Session {
   Session({
@@ -11,8 +11,7 @@ class Session {
     required this.startDay,
     this.topic = '',
     this.taskId,
-    this.reviewOnly = false,
-  }) : noteSubject = subject;
+  });
 
   static const breakMs = 5 * Duration.millisecondsPerMinute;
 
@@ -21,21 +20,11 @@ class Session {
   final String startDay;
   final String topic;
   final String? taskId;
-  final bool reviewOnly;
 
   Stage stage = Stage.focus;
   int workedMs = 0;
   int? sinceMs;
-  String noteSubject;
-  String draft = '';
-  String? draftImagePath;
-  bool added = false;
-  List<String> queue = [];
-  int remembered = 0;
-  int again = 0;
-  int skipped = 0;
 
-  int get reviewed => remembered + again;
   int get durationMs => stage == Stage.rest
       ? breakMs
       : minutes * Duration.millisecondsPerMinute;
@@ -72,18 +61,9 @@ class Session {
         'startDay': startDay,
         'topic': topic,
         'taskId': taskId,
-        'reviewOnly': reviewOnly,
         'stage': stage.name,
         'workedMs': workedMs,
         'sinceMs': sinceMs,
-        'noteSubject': noteSubject,
-        'draft': draft,
-        if (draftImagePath != null) 'draftImagePath': draftImagePath,
-        'added': added,
-        'queue': queue,
-        'remembered': remembered,
-        'again': again,
-        'skipped': skipped,
       };
 
   factory Session.fromJson(Json json) => Session(
@@ -92,17 +72,8 @@ class Session {
         startDay: json['startDay'] as String,
         topic: json['topic'] as String,
         taskId: json['taskId'] as String?,
-        reviewOnly: json['reviewOnly'] as bool,
       )
         ..stage = Stage.values.byName(json['stage'] as String)
         ..workedMs = json['workedMs'] as int
-        ..sinceMs = json['sinceMs'] as int?
-        ..noteSubject = json['noteSubject'] as String
-        ..draft = json['draft'] as String
-        ..draftImagePath = json['draftImagePath'] as String?
-        ..added = json['added'] as bool
-        ..queue = List<String>.from(json['queue'] as List)
-        ..remembered = json['remembered'] as int
-        ..again = json['again'] as int
-        ..skipped = json['skipped'] as int;
+        ..sinceMs = json['sinceMs'] as int?;
 }

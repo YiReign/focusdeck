@@ -94,7 +94,7 @@ const _topics = {
 String _topic(String name, int days, int index) {
   if (days <= 0) return ['要点速览', '整理易忘知识点'][index % 2];
   if (days <= 3) {
-    return ['重做近期错题', '闭卷回忆核心要点', '核对易错细节'][index % 3];
+    return ['限时练习重点题型', '闭卷回忆核心要点', '核对易错细节'][index % 3];
   }
   if (days <= 7) {
     return ['限时练习与订正', '模拟题失分分析', '重练薄弱题型'][index % 3];
@@ -171,53 +171,6 @@ List<StudyTask> makePlan(Exam exam, DateTime day) {
   }
   return tasks;
 }
-
-class Mistake {
-  Mistake(this.id, this.subject, this.text, this.due, {this.level = 0, this.imagePath});
-
-  static const intervals = [1, 3, 7, 14];
-  final String id;
-  final String subject;
-  String text;
-  final String? imagePath;
-  DateTime due;
-  int level;
-
-  int get interval => intervals[level];
-  int get nextInterval => intervals[math.min(level + 1, intervals.length - 1)];
-
-  bool isDue(DateTime day) => daysBetween(day, due) <= 0;
-
-  void review(DateTime day, {required bool remembered}) {
-    level = remembered ? math.min(level + 1, intervals.length - 1) : 0;
-    due = shiftDate(day, interval);
-  }
-
-  Json toJson() => {
-        'id': id,
-        'subject': subject,
-        'text': text,
-        if (imagePath != null) 'imagePath': imagePath,
-        'due': dayKey(due),
-        'level': level,
-      };
-
-  factory Mistake.fromJson(Json json) => Mistake(
-        json['id'] as String,
-        json['subject'] as String,
-        json['text'] as String,
-        DateTime.parse(json['due'] as String),
-        level: json['level'] as int,
-        imagePath: json['imagePath'] as String?,
-      );
-}
-
-List<Mistake> exampleNotes(DateTime day) => [
-      Mistake('a', '数学', '解不等式时，两边同乘负数，忘记改变不等号方向。', day),
-      Mistake('b', '英语', '区分 since 和 for，前者接时间点，后者接一段时间。', day,
-          level: 1),
-      Mistake('c', '物理', '读电流表示数前，先看量程，再确定每小格代表多少安。', shiftDate(day, 1)),
-    ];
 
 int streakDays(DateTime today, bool Function(String key) active) {
   var date = today;

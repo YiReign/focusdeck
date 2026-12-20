@@ -15,35 +15,12 @@ class TodayPage extends StatelessWidget {
     final tasks = deck.tasks;
     final done = tasks.where(deck.isDone).toList();
     final todo = tasks.where((t) => !deck.isDone(t)).toList();
-    final due = deck.dueNotes.length;
+    final recent = todo.indexWhere((task) => task.id == deck.recentTaskId);
+    if (recent > 0) todo.insert(0, todo.removeAt(recent));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Heading(
-          '今日',
-          large: true,
-          trailing: due == 0
-              ? null
-              : Press(
-                  onTap: deck.openReviews,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(13, 11, 9, 11),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.74),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Colors.white),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.history_rounded, size: 18, color: pine),
-                        const SizedBox(width: 5),
-                        Text('$due 道待回看', style: linkStyle),
-                        const Icon(Icons.chevron_right_rounded, size: 18, color: pine),
-                      ],
-                    ),
-                  ),
-                ),
-        ),
+        const Heading('今日', large: true),
         const SizedBox(height: 22),
         _Countdown(deck),
         const SizedBox(height: 32),
@@ -270,7 +247,10 @@ class _NextTask extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text('下一个任务', style: linkStyle),
+                      Text(
+                        task.id == deck.recentTaskId ? '刚刚专注' : '下一个任务',
+                        style: linkStyle,
+                      ),
                       const Spacer(),
                       const Icon(Icons.schedule_rounded, color: muted, size: 16),
                       const SizedBox(width: 5),

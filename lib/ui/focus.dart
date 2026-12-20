@@ -7,7 +7,7 @@ import '../session.dart';
 import '../study.dart';
 import 'design.dart';
 
-Future<String?> pickSubject(BuildContext context, Deck deck, String selected) {
+Future<String?> _pickSubject(BuildContext context, Deck deck, String selected) {
   return showPanel<String>(
     context,
     '选择科目',
@@ -67,7 +67,7 @@ class FocusPage extends StatelessWidget {
           totalMs: duration,
           remainingMs: duration,
           ticking: false,
-          label: '自由专注',
+          label: '点选时长直接开始',
         ),
         SizedBox(height: compact ? 3 : 10),
         Center(
@@ -75,7 +75,7 @@ class FocusPage extends StatelessWidget {
             deck.freeSubject.isEmpty ? '选择科目（可选）' : deck.freeSubject,
             icon: Icons.expand_more_rounded,
             onTap: () async {
-              final name = await pickSubject(context, deck, deck.freeSubject);
+              final name = await _pickSubject(context, deck, deck.freeSubject);
               if (context.mounted && name != null) deck.chooseSubject(name);
             },
           ),
@@ -130,7 +130,7 @@ class _Presets extends StatelessWidget {
                 Expanded(
                   child: Press(
                     selected: deck.preset == option,
-                    onTap: () => deck.chooseMinutes(option),
+                    onTap: () => deck.start(minutes: option),
                     child: Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -162,7 +162,6 @@ class TimerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final rest = run.stage == Stage.rest;
     final paused = run.sinceMs == null;
-    final due = deck.dueNotes.length;
     final subject = run.subject.isEmpty ? '自由专注' : run.subject;
     final height = MediaQuery.sizeOf(context).height;
     return Column(
@@ -196,16 +195,16 @@ class TimerPage extends StatelessWidget {
           children: [
             Text(
               rest
-                  ? (due == 0 ? '没有待回看的错题，接下来查看汇总' : '接下来回看 $due 道错题')
-                  : '结束后可以记录本轮错题',
+                  ? (run.taskId == null ? '休息后返回今日计划' : '休息后回到今日计划，完成了就打勾')
+                  : '专注结束后休息 5 分钟',
               style: captionStyle,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
             if (rest)
               ActionButton(
-                due == 0 ? '跳过休息，查看汇总' : '跳过休息，开始回看',
-                onTap: deck.skipRest,
+                '跳过休息，返回今日',
+                onTap: deck.leave,
               )
             else
               Row(

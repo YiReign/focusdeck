@@ -1,8 +1,8 @@
 // Run directly with "dart test/study_test.dart". No Flutter binding needed.
 import 'dart:convert';
 
-import '../lib/session.dart';
-import '../lib/study.dart';
+import 'package:focusdeck/session.dart';
+import 'package:focusdeck/study.dart';
 
 void check(bool result, String reason) {
   if (!result) throw StateError(reason);
@@ -46,20 +46,6 @@ void main() {
       '短计划应按权重轮换');
   check(makePlan(Exam('空计划', today, 90, []), today).isEmpty, '空科目列表');
   check(daysBetween(today, DateTime(2028, 3)) == 2, '闰日应计入倒计时');
-
-  final note = Mistake('n1', '物理', '核对单位', today);
-  var date = today;
-  for (final interval in [3, 7, 14, 14]) {
-    check(note.isDue(date), '到期日当天应可复习');
-    check(note.nextInterval == interval, '预告的间隔与实际不一致');
-    note.review(date, remembered: true);
-    check(daysBetween(date, note.due) == interval, '回看间隔错误');
-    check(!note.isDue(shiftDate(note.due, -1)), '不应提前到期');
-    date = note.due;
-  }
-  final lateDay = shiftDate(date, 4);
-  note.review(lateDay, remembered: false);
-  check(note.interval == 1 && note.due == shiftDate(lateDay, 1), '逾期重置应从今天算起');
 
   final begin = DateTime(2028, 2, 28, 23, 58);
   final timer = Session(minutes: 15, subject: '', startDay: dayKey(begin))

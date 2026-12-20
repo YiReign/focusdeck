@@ -10,13 +10,13 @@ import 'study_test.dart' as pure;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('计划、间隔、打卡和计时遵循纯 Dart 规则', pure.main);
+  test('计划、打卡和计时遵循纯 Dart 规则', pure.main);
 
   late DateTime time;
   late SharedPreferences prefs;
   late Deck deck;
 
-  group('本地复习流程', () {
+  group('本地学习流程', () {
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
@@ -33,80 +33,66 @@ void main() {
       deck = Deck(prefs, clock: () => time);
     }
 
-    test('旧设置标签回到今日，纯文字数据仍可回看', () async {
+    test('旧版进度标签迁移，无法继续的阶段安全返回今日', () async {
       const key = 'focusdeck.study.v1';
+      deck.toggle(deck.tasks.first);
       await Future<void>.delayed(Duration.zero);
       final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
-      saved['tab'] = 4;
+      saved.remove('version');
+      saved['tab'] = 3;
+      await prefs.setString(key, jsonEncode(saved));
+      await reopen();
+      expect(deck.tab, 2);
+      await reopen();
+      expect(deck.tab, 2);
+
+      saved['session'] = {'stage': 'obsolete'};
       await prefs.setString(key, jsonEncode(saved));
       await reopen();
       expect(deck.tab, 0);
-      expect(deck.notes.every((note) => note.imagePath == null), isTrue);
-      deck.openReviews();
-      expect(deck.session!.queue, hasLength(2));
+      expect(deck.session, isNull);
+      expect(deck.completed, 1);
     });
 
-    test('图片草稿重启后保留科目，无文字也能保存，修正文字不重置间隔', () async {
-      const path = 'mistakes/123.jpg';
-      final task = deck.tasks.first;
+    test('专注到时开始休息，回到今日后手动打勾，进度可恢复', () async {
+      final task = deck.tasks.last;
       deck.start(task: task);
-      deck.finishFocus();
-      deck.setDraftImage(path);
-      await reopen();
-      expect(deck.session!.draftImagePath, path);
-      deck.startRest(saveNote: true);
-      expect(deck.session!.draftImagePath, isNull);
-      expect(deck.notes.first.subject, task.subject);
-      expect(deck.notes.first.text, isEmpty);
-      expect(deck.notes.first.isDue(deck.today), isFalse);
-      deck.leave();
-      time = time.add(const Duration(days: 1));
-      await reopen();
-      final note = deck.notes.first;
-      expect(note.imagePath, path);
-      deck.openReviews();
-      while (deck.session!.queue.first != note.id) {
-        deck.answer();
-      }
-      deck.answer(remembered: true);
-      deck.leave();
-      deck.correctText(note, '  求 x 的值  ');
-      await reopen();
-      expect(deck.notes.first.text, '求 x 的值');
-      expect(deck.notes.first.interval, 3);
-      expect(deck.notes.first.imagePath, path);
-    });
-
-    test('绑定任务，重启后结算，休息，复习，汇总，返回今日', () async {
-      final task = deck.tasks.first;
-      deck.start(task: task);
-      time = time.add(Duration(minutes: task.minutes + 8));
-      await reopen();
-      expect(deck.session!.stage, Stage.note);
-      expect(deck.session!.noteSubject, task.subject);
-      expect(deck.isDone(task), isTrue);
+      expect(deck.session!.subject, task.subject);
+      expect(deck.session!.topic, task.topic);
+      time = time.add(Duration(minutes: task.minutes));
+      deck.refresh();
+      expect(deck.session!.stage, Stage.rest);
+      expect(deck.session!.remaining(time), Session.breakMs);
+      expect(deck.isDone(task), isFalse);
       expect(deck.focusMs, task.minutes * 60000);
 
-      deck.updateDraft(text: '检查单位');
+      time = time.add(const Duration(minutes: 2));
       await reopen();
-      expect(deck.session!.draft, '检查单位');
-      deck.startRest(saveNote: true);
-      expect(deck.notes.first.text, '检查单位');
-      expect(deck.session!.stage, Stage.rest);
-      time = time.add(const Duration(minutes: 5));
+      expect(deck.session!.remaining(time), 3 * 60000);
+      time = time.add(const Duration(minutes: 3));
       deck.refresh();
-      expect(deck.session!.stage, Stage.review);
-      expect(deck.session!.queue, hasLength(2));
-      deck.answer(remembered: true);
-      await reopen();
-      expect(deck.session!.queue, hasLength(1));
-      deck.answer(remembered: false);
-      expect(deck.dueNotes, isEmpty);
-      expect(deck.session!.stage, Stage.summary);
-      deck.leave();
+      expect(deck.session, isNull);
       expect(deck.tab, 0);
+      expect(deck.recentTaskId, task.id);
+      expect(deck.completed, 0);
+      deck.toggle(task);
+      await reopen();
+      expect(deck.isDone(task), isTrue);
       expect(deck.completed, 1);
       expect(deck.focusMs, task.minutes * 60000);
+      deck.toggle(task);
+      expect(deck.completed, 0);
+    });
+
+    test('后台跨过专注和休息，重启只累计专注时长', () async {
+      deck.go(1);
+      deck.start(minutes: 45);
+      time = time.add(const Duration(hours: 1));
+      await reopen();
+      expect(deck.tab, 0);
+      expect(deck.session, isNull);
+      expect(deck.focusMs, 45 * 60000);
+      expect(deck.completed, 0);
     });
 
     test('空科目可自由专注，暂停、重启、继续和退出只统计实际时长', () async {
@@ -114,8 +100,7 @@ void main() {
         deck.deleteSubject(subject);
       }
       deck.go(1);
-      deck.chooseMinutes(15);
-      deck.start();
+      deck.start(minutes: 15);
       expect(deck.session!.subject, isEmpty);
       time = time.add(const Duration(seconds: 70));
       deck.togglePause();
@@ -147,30 +132,20 @@ void main() {
       expect(deck.completed, 1);
     });
 
-    test('提前结束、跳过记录和休息，跳过的错题继续保留', () {
-      deck.start();
+    test('选科目后提前结束并跳过休息，只记实际用时', () async {
+      deck.go(1);
+      deck.chooseSubject('物理');
+      deck.start(minutes: 25);
+      expect(deck.session!.subject, '物理');
       time = time.add(const Duration(minutes: 3));
       deck.finishFocus();
-      deck.startRest(saveNote: false);
-      deck.skipRest();
-      deck.answer();
-      deck.skipReviews();
-      expect(deck.session!.stage, Stage.summary);
-      expect(deck.session!.skipped, 2);
-      expect(deck.dueNotes, hasLength(2));
+      expect(deck.session!.stage, Stage.rest);
+      deck.leave();
+      await reopen();
+      expect(deck.session, isNull);
+      expect(deck.tab, 0);
       expect(deck.focusMs, 180000);
-      deck.leave();
-      deck.go(2);
-      deck.openReviews();
-      deck.answer(remembered: true);
-      deck.answer(remembered: true);
-      deck.leave();
-      expect(deck.tab, 2);
-      deck.start();
-      deck.finishFocus();
-      deck.startRest(saveNote: false);
-      deck.skipRest();
-      expect(deck.session!.stage, Stage.summary);
+      expect(deck.completed, 0);
     });
   });
 }
