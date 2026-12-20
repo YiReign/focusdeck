@@ -1,4 +1,4 @@
-# FocusDeck 1.2.2+5
+# FocusDeck 1.2.3+6
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -68,11 +68,25 @@ The book-level `sourceLevel` describes the whole outline. A `verified-outline` c
 
 The 12 expanded regions include mathematics, science, English and history or social studies. Germany, France, Japan, South Korea, Brazil, Mexico, Indonesia, Pakistan and Russia also have a separate local language outline. Senior science combines topics from multiple courses. Students can remove topics outside their chosen track.
 
+### British Columbia mathematics check
+
+All 48 practice topics in Canada's `verified-outline` for mathematics were checked against six provincial courses. [Mathematics 7](https://curriculum.gov.bc.ca/curriculum/mathematics/7/core) covers conversions between fractions and percents. [Mathematics 8](https://curriculum.gov.bc.ca/curriculum/mathematics/8/core) covers unit prices and theoretical probability for two independent events. [Mathematics 9](https://curriculum.gov.bc.ca/curriculum/mathematics/9/core) covers interpolation. The outline now places slope and factoring trinomials of the form x² + bx + c in [Foundations of Mathematics and Pre-calculus 10](https://curriculum.gov.bc.ca/curriculum/mathematics/10/foundations-of-mathematics-and-pre-calculus). [Pre-calculus 11](https://curriculum.gov.bc.ca/curriculum/mathematics/11/pre-calculus) specifies inequalities in one variable, and [Pre-calculus 12](https://curriculum.gov.bc.ca/curriculum/mathematics/12/pre-calculus) includes zeros of polynomial functions. FocusDeck supplies the wording and order of the exercises.
+
 ### Chinese textbook checks
 
-Version 1.2.1 adds 12 volumes and 70 entries to the checked set, bringing the three series to **15 of 16 volumes and 89 chapter or unit titles**. The [2024 national textbook list](https://www.moe.gov.cn/srcsite/a26/s8001/202408/W020240805496325238752.pdf) identifies the series revised for the 2022 standards. Each volume's `edition` gives the series year and the relevant school term or public listing year. The 2026 listings for mathematics and English 九下 establish the chapter or unit order only. Their print dates remain unconfirmed.
+The three series have **15 of 16 volumes and 89 chapter or unit titles** verified. The [2024 national textbook list](https://www.moe.gov.cn/srcsite/a26/s8001/202408/W020240805496325238752.pdf) identifies the series revised for the 2022 standards. Each volume's `edition` gives the series year and the relevant school term or public listing year. The 2026 listings for mathematics and English 九下 establish the chapter or unit order only. Their print dates remain unconfirmed.
 
-The [revised mathematics 七上 directory](https://www.jiaocaixiazai.com/book/01e365c7-9178-4155-8640-c862c5eff5e6.html) and [second listing](https://www.kebenwang.cn/book/1821) correct chapters 1, 5 and 6 in the previous release. For 九上, [教习网](https://www.51jiaoxi.com/books/3002581/) puts 一元二次方程 first, while a [2026 teaching plan](https://www.renrendoc.com/paper/535577374.html) starts with 反比例函数. The six practice topics before 九下 inherit `framework` pending confirmation.
+The [revised mathematics 七上 directory](https://www.jiaocaixiazai.com/book/01e365c7-9178-4155-8640-c862c5eff5e6.html) and [second listing](https://www.kebenwang.cn/book/1821) support the corrections to chapters 1, 5 and 6.
+
+**苏科版数学九上 remains a framework.** Jiangsu Phoenix Science and Technology Press supplied the [revised volume on the national Smart Education platform](https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=bd633723-cfca-47c7-bea3-7496e1648a91&catalogType=tchMaterial&subCatalog=tchMaterial). The [copyright page](https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/bd633723-cfca-47c7-bea3-7496e1648a91.t/zh-CN/1788138639250/transcode/image/3.jpg) gives ISBN 978-7-5713-6315-4 and leaves the print date blank. The three contents pages show the following order.
+
+| Contents page | Chapter titles in print order |
+| --- | --- |
+| [First](https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/bd633723-cfca-47c7-bea3-7496e1648a91.t/zh-CN/1788138639250/transcode/image/6.jpg) | 第1章 一元二次方程 → 第2章 反比例函数 |
+| [Second](https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets/bd633723-cfca-47c7-bea3-7496e1648a91.t/zh-CN/1788138639250/transcode/image/7.jpg) | 第3章 圆 → 第4章 数据的集中趋势和离散程度 |
+| [Third](https://r1-ndr.ykt.cbern.com.cn/edu_product/esp/assets/bd633723-cfca-47c7-bea3-7496e1648a91.t/zh-CN/1788138639250/transcode/image/8.jpg) | 第5章 等可能条件下的概率 |
+
+[教习网](https://www.51jiaoxi.com/books/3002581/) agrees with this sequence. A [2026 teaching plan](https://www.renrendoc.com/paper/535577374.html) puts 反比例函数 first and 一元二次方程 second, with the same chapters 3–5. Both are third-party teaching resources. The [Phoenix series page](https://service.ppm.cn/education/textbook/detail?id=41198) and [national list, page 3](https://www.moe.gov.cn/srcsite/a26/s8001/202408/W020240805496325238752.pdf#page=3) identify editor 鲍建生 and the publisher but give no chapter order. The publisher's preview is one authoritative source. The six practice topics before 九下 stay at `framework` until a second independent authoritative directory confirms all five titles in order.
 
 All three books retain `framework`. Each checked record in the [catalog](assets/curriculum.json) lists its `grade`, `term`, zero-based `offset` into that grade's list, `count`, `edition`, `source` and `sourceUrls`. The current records each cite at least two matching sources. Run `flutter test test/curriculum_test.dart` to check the title sequences, volume boundaries, source metadata, region coverage and byte parity.
 

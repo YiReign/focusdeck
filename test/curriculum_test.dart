@@ -30,6 +30,11 @@ void main() {
     expect(data['regions'], isNot(contains('IN')));
     expect(data['regions'].keys, regionCodes);
     expect(data['regionSources'].keys, regionCodes);
+    final outlines = catalog.values.expand((books) => books);
+    final gradeLists = outlines.expand((book) => book.chapters.values);
+    expect(outlines, hasLength(78));
+    expect(gradeLists, hasLength(440));
+    expect(gradeLists.expand((titles) => titles), hasLength(3647));
     expect(catalog.keys, [
       'CN',
       'US',
@@ -73,6 +78,41 @@ void main() {
           expect(chapters.map((c) => c.title), b.chapters[grade]);
         }
       }
+    }
+  });
+
+  test('BC math topics follow the six cited provincial courses', () {
+    final books = jsonDecode(raw)['regions']['CA'] as List;
+    final math = books.singleWhere((book) => book['id'] == 'math');
+    expect(math['sourceLevel'], 'verified-outline');
+    const base = 'https://curriculum.gov.bc.ca/curriculum/mathematics';
+    expect(
+      math['sourceUrls'],
+      unorderedEquals([
+        for (final grade in [7, 8, 9]) '$base/$grade/core',
+        '$base/10/foundations-of-mathematics-and-pre-calculus',
+        for (final grade in [11, 12]) '$base/$grade/pre-calculus',
+      ]),
+    );
+    final topics = {
+      '7': ['Convert a fraction to a percent'],
+      '8': [
+        'Compare unit prices to find the best buy',
+        'List the outcomes of a coin toss and a die roll',
+        'Find the probability of tossing heads and rolling a six',
+      ],
+      '9': ['Interpolate between points on a line'],
+      '10': [
+        'Factor a trinomial of the form x² + bx + c',
+        'Graph ordered pairs and interpret slope',
+      ],
+      '11': ['Solve a linear inequality in one variable'],
+      '12': ['Identify the zeros of a polynomial from its graph'],
+    };
+    for (final entry in topics.entries) {
+      final titles = math['grades'][entry.key];
+      expect(titles, hasLength(8));
+      expect(titles, containsAll(entry.value), reason: 'BC grade ${entry.key}');
     }
   });
 

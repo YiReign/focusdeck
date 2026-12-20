@@ -1,7 +1,7 @@
 {
   "version": 1,
   "regionSources": {
-    "CN": "按 2022 年课标修订教材逐册核对苏科版数学、译林版英语和苏科版物理，共 15 册。数学九上目录顺序待确认，物理七年级为启蒙练习。另列人教版数学旧版目录，其他科目为学习框架。",
+    "CN": "按 2022 年课标修订教材逐册核对苏科版数学、译林版英语和苏科版物理，共 15 册。数学九上待第二份独立权威目录确认，物理七年级为启蒙练习。另列人教版数学旧版目录，其他科目为学习框架。",
     "US": "Common Core State Standards (CCSS). FocusDeck suggests topics for grades 7–9. State and school requirements vary.",
     "UK": "National Curriculum in England, Key Stage 3. Year groupings are suggestions. Other UK nations have separate curricula.",
     "CA": "Curricula vary by province and territory. These grade 7–12 examples use the British Columbia curriculum. Senior options vary by school.",
@@ -24,7 +24,7 @@
         "id": "math_suke",
         "name": "数学",
         "edition": "苏科版 · 2024 版",
-        "source": "已核对七上、七下、八上、八下和九下。九上前两章顺序有分歧，保留学习建议。",
+        "source": "已核对七上、七下、八上、八下和九下。国家中小学智慧教育平台所载九上教材的前两章与一份教学计划顺序相反，暂保留学习建议。",
         "sourceLevel": "framework",
         "volumes": [
           {
@@ -981,13 +981,18 @@
         "source": "BC Mathematics 7–9, Foundations of Mathematics and Pre-calculus 10, Pre-calculus 11–12. FocusDeck selects practice topics.",
         "sourceLevel": "verified-outline",
         "sourceUrls": [
-          "https://curriculum.gov.bc.ca/curriculum/mathematics"
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/7/core",
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/8/core",
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/9/core",
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/10/foundations-of-mathematics-and-pre-calculus",
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/11/pre-calculus",
+          "https://curriculum.gov.bc.ca/curriculum/mathematics/12/pre-calculus"
         ],
         "grades": {
           "7": [
             "Add integers using a number line",
             "Determine the sign of a product",
-            "Find a fraction of a quantity",
+            "Convert a fraction to a percent",
             "Calculate a percentage discount",
             "Translate a word problem into an equation",
             "Undo two operations and check the result",
@@ -997,12 +1002,12 @@
           "8": [
             "Evaluate perfect squares",
             "Estimate a square root",
-            "Compare rates with different units",
+            "Compare unit prices to find the best buy",
             "Solve a missing-value proportion",
             "Use nets to find surface area",
             "Find the volume of a prism",
-            "List equally likely outcomes",
-            "Compare predicted and observed frequencies"
+            "List the outcomes of a coin toss and a die roll",
+            "Find the probability of tossing heads and rolling a six"
           ],
           "9": [
             "Apply product and quotient laws",
@@ -1010,26 +1015,26 @@
             "Add polynomials by matching terms",
             "Distribute a monomial over a sum",
             "Make a table from a linear relation",
-            "Graph ordered pairs and interpret slope",
+            "Interpolate between points on a line",
             "Balance income against expenses",
             "Examine bias in survey results"
           ],
           "10": [
             "Extract the greatest common factor",
-            "Factor a quadratic trinomial",
+            "Factor a trinomial of the form x² + bx + c",
+            "Graph ordered pairs and interpret slope",
             "Interpret an intersection as a solution",
             "Solve a system by elimination",
             "Choose a trigonometric ratio to find a side",
             "Find an angle using an inverse ratio",
-            "Compare gross and net earnings",
-            "Calculate unit costs for purchases"
+            "Compare gross and net earnings"
           ],
           "11": [
             "Solve an equation with a square root",
             "Check for extraneous solutions",
             "Read the vertex from a graph",
             "Relate roots to horizontal intercepts",
-            "Graph a linear inequality",
+            "Solve a linear inequality in one variable",
             "Use intervals to solve a quadratic inequality",
             "Locate reference angles",
             "Determine signs of trigonometric ratios"
@@ -1037,7 +1042,7 @@
           "12": [
             "Compare horizontal and vertical translations",
             "Identify reflections and stretches",
-            "Use multiplicity to predict intercept behaviour",
+            "Identify the zeros of a polynomial from its graph",
             "Sketch end behaviour from the leading term",
             "Switch between logarithmic and exponential forms",
             "Solve an exponential equation using logs",
