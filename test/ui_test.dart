@@ -58,6 +58,107 @@ Future<void> onboard(WidgetTester tester, {bool us = false}) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  for (final zh in [false, true]) {
+    testWidgets(
+      'Setup and Today at 130% with accessible controls (${zh ? "zh" : "en"})',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 640);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        Future<void> checkPage(String title) async {
+          expect(find.text(title), findsWidgets);
+          expect(tester.takeException(), isNull, reason: title);
+          await expectLater(
+            tester,
+            meetsGuideline(labeledTapTargetGuideline),
+            reason: title,
+          );
+          await expectLater(
+            tester,
+            meetsGuideline(iOSTapTargetGuideline),
+            reason: title,
+          );
+        }
+
+        Future<void> reveal(String label) async {
+          final target = find.text(label);
+          // At large text sizes the list may not have built the book yet.
+          if (target.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(target, 180);
+          }
+          await Scrollable.ensureVisible(tester.element(target), alignment: .4);
+          await tester.pumpAndSettle();
+        }
+
+        await openSetup(tester);
+        if (zh) await press(tester, '中文');
+        await checkPage(zh ? '国家或地区' : 'Country or region');
+        final region = zh ? '中国 · China' : 'United States';
+        await reveal(region);
+        await press(tester, region);
+        await checkPage(zh ? '选择教材或大纲' : 'Choose a book or outline');
+        final book = zh ? '数学' : 'Mathematics';
+        await reveal(book);
+        await press(tester, book);
+        await checkPage(zh ? '年级与科目' : 'Grade and subjects');
+        await press(tester, '8');
+        await press(tester, zh ? '生成计划' : 'Create my plan');
+        await tester.pumpAndSettle();
+        final today = zh ? '今日计划' : 'Today’s plan';
+        await checkPage(today);
+        final start = zh ? '开始专注' : 'Start focus';
+        await reveal(start);
+        await checkPage(start);
+        await press(tester, start);
+        await checkPage(zh ? '专注中' : 'Focusing');
+        await press(tester, zh ? '结束' : 'End');
+        await checkPage(zh ? '休息中' : 'On break');
+        await press(
+          tester,
+          zh ? '跳过休息，返回今日' : 'Skip break and return to Today',
+        );
+        final done = zh ? '标为完成' : 'Mark done';
+        await reveal(done);
+        await press(tester, done);
+        await tester.pumpAndSettle();
+        await checkPage(today);
+        await press(tester, zh ? '专注' : 'Focus');
+        await checkPage(zh ? '25 分钟' : '25 min');
+        await press(tester, zh ? '进度' : 'Progress');
+        await tester.pumpAndSettle();
+        await checkPage(zh ? '近 7 天专注' : 'Last 7 days');
+
+        final days = find.bySemanticsLabel(RegExp(zh ? r'，专注 ' : r' focused$'));
+        expect(days, findsNWidgets(7));
+        for (var i = 0; i < 7; i++) {
+          final size = tester.getSize(days.at(i));
+          expect(size.width, greaterThanOrEqualTo(44));
+          expect(size.height, greaterThanOrEqualTo(44));
+        }
+        await Scrollable.ensureVisible(
+          tester.element(days.first),
+          alignment: .4,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(days.last),
+          isSemantics(isSelected: true, hasTapAction: true),
+        );
+        await tester.tap(days.first);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(days.first),
+          isSemantics(isSelected: true, hasTapAction: true),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
   testWidgets(
     'First task goes directly to focus, then returns for explicit completion',
     (tester) async {

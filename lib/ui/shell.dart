@@ -183,17 +183,25 @@ class _TopBar extends StatelessWidget {
                     children: [
                       _Mark(action),
                       const SizedBox(width: 9),
-                      Text(
-                        'FocusDeck',
-                        style: type(
-                          18,
-                          color: foreground,
-                          weight: FontWeight.w700,
-                          spacing: -0.7,
+                      Expanded(
+                        flex: 3,
+                        child: FittedBox(
+                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'FocusDeck',
+                            style: type(
+                              18,
+                              color: foreground,
+                              weight: FontWeight.w700,
+                              spacing: -0.7,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
+                        flex: 2,
                         child: FittedBox(
                           alignment: Alignment.centerRight,
                           fit: BoxFit.scaleDown,

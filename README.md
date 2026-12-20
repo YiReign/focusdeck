@@ -1,4 +1,4 @@
-# FocusDeck 1.2.1+4
+# FocusDeck 1.2.2+5
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -12,6 +12,10 @@ FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/H
 6. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks and your streak.
 
 The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English on first setup. Switch language during setup or tap **Language** in Settings. Replacing courses keeps your chosen interface language. Book titles, chapter names, source notes and your own text keep their original language.
+
+## Accessibility
+
+Flutter widget tests cover setup, Today, focus and break timers, and Progress in English and Chinese at 130% text size on a simulated 320 × 640 screen. They check for layout overflow, labeled tap targets and the iOS minimum target size of 44 × 44 logical pixels. Physical-device accessibility testing is still pending.
 
 ## How scheduling works
 

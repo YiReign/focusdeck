@@ -55,110 +55,124 @@ class _ProgressPageState extends State<ProgressPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
                   children: [
                     Text(
                       context.tr('Last 7 days', '近 7 天专注'),
                       style: type(16, weight: FontWeight.w700),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
-                          style: captionStyle,
-                        ),
-                      ),
+                    Text(
+                      '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
+                      style: captionStyle,
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '${total > 0 && total < 60000 ? (total / 1000).ceil() : total ~/ 60000}',
-                      style: type(44, weight: FontWeight.w700, spacing: -1.5),
-                    ),
-                    const SizedBox(width: 7),
-                    Text(
-                      total > 0 && total < 60000
-                          ? context.tr('sec', '秒')
-                          : context.tr('min', '分钟'),
-                      style: type(16, color: muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  height: 192,
-                  child: Stack(
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Positioned.fill(
-                        bottom: 24,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            for (var i = 3; i >= 0; i--)
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    width: 34,
-                                    child: Text(
-                                      '${step * i}',
-                                      style: type(11, color: quiet),
-                                    ),
-                                  ),
-                                  const Expanded(child: Rule()),
-                                ],
-                              ),
-                          ],
-                        ),
+                      Text(
+                        '${total > 0 && total < 60000 ? (total / 1000).ceil() : total ~/ 60000}',
+                        style: type(44, weight: FontWeight.w700, spacing: -1.5),
                       ),
-                      Positioned.fill(
-                        top: 7,
-                        left: 34,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < 7; i++)
-                              Expanded(
-                                child: _Bar(
-                                  ratio: values[i] / (step * 3 * 60000),
-                                  label: i == 6
-                                      ? context.tr('Today', '今')
-                                      : context.tr(
-                                          context
-                                              .weekDay(dates[i])
-                                              .substring(0, 1),
-                                          weekdays[dates[i].weekday - 1],
-                                        ),
-                                  description: context.tr(
-                                    '${context.shortDate(dates[i])}, ${context.focusLabel(values[i])} focused',
-                                    '${context.shortDate(dates[i])}，专注 ${context.focusLabel(values[i])}',
-                                  ),
-                                  selected: _selected == i,
-                                  onTap: () => setState(() => _selected = i),
-                                ),
-                              ),
-                          ],
-                        ),
+                      const SizedBox(width: 7),
+                      Text(
+                        total > 0 && total < 60000
+                            ? context.tr('sec', '秒')
+                            : context.tr('min', '分钟'),
+                        style: type(16, color: muted),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, bounds) {
+                    const axisWidth = 34.0;
+                    final horizontal =
+                        bounds.maxWidth < axisWidth + 44 * dates.length;
+                    final bars = [
+                      for (final (i, date) in dates.indexed)
+                        _Bar(
+                          horizontal: horizontal,
+                          duration: context.focusLabel(values[i]),
+                          ratio: values[i] / (step * 3 * 60000),
+                          label: i == 6
+                              ? context.tr('Today', '今')
+                              : horizontal
+                              ? context.weekDay(date)
+                              : context.tr(
+                                  context.weekDay(date).substring(0, 1),
+                                  weekdays[date.weekday - 1],
+                                ),
+                          description: context.tr(
+                            '${context.shortDate(date)}, ${context.focusLabel(values[i])} focused',
+                            '${context.shortDate(date)}，专注 ${context.focusLabel(values[i])}',
+                          ),
+                          selected: _selected == i,
+                          onTap: () => setState(() => _selected = i),
+                        ),
+                    ];
+                    if (horizontal) {
+                      return Column(children: bars);
+                    }
+                    return SizedBox(
+                      height: 192,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            bottom: 24,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                for (var i = 3; i >= 0; i--)
+                                  Row(
+                                    children: [
+                                      SizedBox(
+                                        width: axisWidth,
+                                        child: Text(
+                                          '${step * i}',
+                                          style: type(11, color: quiet),
+                                        ),
+                                      ),
+                                      const Expanded(child: Rule()),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Positioned.fill(
+                            top: 7,
+                            left: axisWidth,
+                            child: Row(
+                              children: [
+                                for (final bar in bars) Expanded(child: bar),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
                 const SizedBox(height: 18),
                 const Rule(),
                 const SizedBox(height: 14),
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
                   children: [
                     Text(
                       '${context.shortDate(selected)}  ${context.weekDay(selected)}',
                       style: captionStyle,
                     ),
-                    const Spacer(),
                     Text(
                       context.focusLabel(values[_selected]),
                       style: linkStyle,
@@ -205,6 +219,8 @@ class _ProgressPageState extends State<ProgressPage> {
 
 class _Bar extends StatelessWidget {
   const _Bar({
+    required this.horizontal,
+    required this.duration,
     required this.ratio,
     required this.label,
     required this.description,
@@ -212,6 +228,8 @@ class _Bar extends StatelessWidget {
     required this.onTap,
   });
 
+  final bool horizontal;
+  final String duration;
   final double ratio;
   final String label;
   final String description;
@@ -220,46 +238,79 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final day = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: horizontal ? Alignment.centerLeft : Alignment.center,
+      child: Text(
+        label,
+        style: type(
+          13,
+          weight: FontWeight.w600,
+          color: selected ? pine : quiet,
+        ),
+      ),
+    );
+    Widget bar(double length) => TweenAnimationBuilder<double>(
+      duration: const Duration(milliseconds: 560),
+      curve: Curves.easeOutCubic,
+      tween: Tween<double>(begin: 0, end: ratio),
+      builder: (context, value, _) {
+        final extent = math.max(3.0, value * length);
+        return Container(
+          width: horizontal ? extent : null,
+          height: horizontal ? 16 : extent,
+          decoration: BoxDecoration(
+            color: selected
+                ? pine
+                : (ratio == 0 ? track : const Color(0xFF99C7BB)),
+            borderRadius: BorderRadius.circular(7),
+          ),
+        );
+      },
+    );
     return Press(
       label: description,
       onTap: onTap,
       selected: selected,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          TweenAnimationBuilder<double>(
-            duration: const Duration(milliseconds: 560),
-            curve: Curves.easeOutCubic,
-            tween: Tween<double>(begin: 0, end: ratio),
-            builder: (context, value, _) => FractionallySizedBox(
-              widthFactor: 0.57,
-              child: Container(
-                height: math.max(3.0, value * 154),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? pine
-                      : (ratio == 0 ? track : const Color(0xFF99C7BB)),
-                  borderRadius: BorderRadius.circular(7),
+      child: ExcludeSemantics(
+        child: horizontal
+            ? SizedBox(
+                height: 44,
+                child: Row(
+                  children: [
+                    SizedBox(width: 64, child: day),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, bounds) => Align(
+                          alignment: Alignment.centerLeft,
+                          child: bar(bounds.maxWidth),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 68,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          duration,
+                          style: selected ? linkStyle : captionStyle,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  FractionallySizedBox(widthFactor: 0.57, child: bar(154)),
+                  const SizedBox(height: 10),
+                  SizedBox(height: 21, child: day),
+                ],
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            height: 21,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                style: type(
-                  13,
-                  weight: FontWeight.w600,
-                  color: selected ? pine : quiet,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -64,16 +64,23 @@ class FocusPage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Heading(
-          context.tr('Focus', '专注'),
-          large: true,
-          trailing: Text(
-            context.tr(
-              '${context.focusLabel(focus)} today',
-              '今日已专注 ${context.focusLabel(focus)}',
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(context.tr('Focus', '专注'), style: titleStyle),
             ),
-            style: captionStyle,
-          ),
+            Text(
+              context.tr(
+                '${context.focusLabel(focus)} today',
+                '今日已专注 ${context.focusLabel(focus)}',
+              ),
+              style: captionStyle,
+            ),
+          ],
         ),
         SizedBox(height: compact ? 10 : 16),
         _Presets(deck),
@@ -190,9 +197,10 @@ class TimerPage extends StatelessWidget {
     final subject = run.subject.isEmpty
         ? context.tr('Free focus', '自由专注')
         : run.subject;
-    final height = MediaQuery.sizeOf(context).height;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final size = MediaQuery.sizeOf(context);
+    final compact =
+        size.width < 360 || MediaQuery.textScalerOf(context).scale(17) > 20;
+    final timer = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Column(
@@ -219,17 +227,26 @@ class TimerPage extends StatelessWidget {
             ),
           ],
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: height < 680 ? 22 : 36),
-          child: _Dial(
-            remainingMs: run.remaining(deck.now()),
-            totalMs: run.durationMs,
-            ticking: !paused,
-            label: rest
-                ? context.tr('On break', '休息中')
-                : paused
-                ? context.tr('Paused', '已暂停')
-                : context.tr('Focusing', '专注中'),
+        // Reserve a minimum dial size for scrolling. Expanded gives the
+        // dial any space left after measuring the text and controls.
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: size.height < 680 ? 12 : 36,
+            ),
+            child: SizedBox(
+              height: 156,
+              child: _Dial(
+                remainingMs: run.remaining(deck.now()),
+                totalMs: run.durationMs,
+                ticking: !paused,
+                label: rest
+                    ? context.tr('On break', '休息中')
+                    : paused
+                    ? context.tr('Paused', '已暂停')
+                    : context.tr('Focusing', '专注中'),
+              ),
+            ),
           ),
         ),
         Column(
@@ -266,6 +283,7 @@ class TimerPage extends StatelessWidget {
                     flex: 2,
                     child: ActionButton(
                       context.tr('End', '结束'),
+                      compact: compact,
                       icon: Icons.stop_rounded,
                       secondary: true,
                       onTap: deck.finishFocus,
@@ -278,6 +296,7 @@ class TimerPage extends StatelessWidget {
                       paused
                           ? context.tr('Resume', '继续')
                           : context.tr('Pause', '暂停'),
+                      compact: compact,
                       icon: paused
                           ? Icons.play_arrow_rounded
                           : Icons.pause_rounded,
@@ -290,6 +309,7 @@ class TimerPage extends StatelessWidget {
         ),
       ],
     );
+    return IntrinsicHeight(child: timer);
   }
 }
 

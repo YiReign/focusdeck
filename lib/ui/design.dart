@@ -185,7 +185,7 @@ class ActionButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(40),
         ),
         padding: EdgeInsets.symmetric(
-          horizontal: compact ? 16 : 20,
+          horizontal: compact ? 10 : 20,
           vertical: 9,
         ),
         child: Row(
