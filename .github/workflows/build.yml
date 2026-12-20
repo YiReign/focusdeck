@@ -1,0 +1,91 @@
+name: Build mobile apps
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fill missing platform scaffold files
+        run: |
+          flutter create --platforms=android,ios --project-name focusdeck --org com.focusdeck /tmp/focusdeck_scaffold
+          rsync -a --ignore-existing /tmp/focusdeck_scaffold/android/ android/
+          rsync -a --ignore-existing /tmp/focusdeck_scaffold/ios/ ios/
+
+      - name: Get packages
+        run: flutter pub get
+
+      # Keep the first build available while hand-written Dart/platform files get CI feedback.
+      - name: Analyze Dart
+        continue-on-error: true
+        run: flutter analyze
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusDeck-Android-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fill missing platform scaffold files
+        run: |
+          flutter create --platforms=android,ios --project-name focusdeck --org com.focusdeck /tmp/focusdeck_scaffold
+          rsync -a --ignore-existing /tmp/focusdeck_scaffold/android/ android/
+          rsync -a --ignore-existing /tmp/focusdeck_scaffold/ios/ ios/
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build iOS app without code signing
+        run: flutter build ios --release --no-codesign
+
+      # This IPA is intentionally unsigned and must be signed before installation.
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -r FocusDeck.ipa Payload
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusDeck-iOS-Unsigned-IPA
+          path: FocusDeck.ipa
+          if-no-files-found: error
