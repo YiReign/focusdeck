@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -58,7 +59,13 @@ class _FocusPageState extends State<FocusPage> {
           _isRunning = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_isFocusMode ? '休息结束，准备下一轮吧' : '专注完成，休息 5 分钟吧')),
+          SnackBar(
+            content: Text(
+              _isFocusMode
+                  ? '休息结束，已切换到专注计时。'
+                  : '本轮完成，已记录 25 分钟专注。',
+            ),
+          ),
         );
       }
     });
@@ -84,98 +91,139 @@ class _FocusPageState extends State<FocusPage> {
         final seconds = _remainingSeconds % 60;
 
         return SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+          bottom: false,
+          child: Stack(
             children: <Widget>[
-              const PageHeader(title: '专注', subtitle: '一次只做好一件事'),
-              const SizedBox(height: 8),
-              GlassCard(
-                child: DropdownButtonFormField<String>(
-                  value: validSelection ? _selectedTaskId : null,
-                  decoration: const InputDecoration(
-                    labelText: '关联今日任务',
-                    prefixIcon: Icon(Icons.link_rounded),
-                    border: OutlineInputBorder(),
+              ListView(
+                padding: const EdgeInsets.fromLTRB(18, 118, 18, 132),
+                children: <Widget>[
+                  const SectionLabel('绑定任务'),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
+                    borderRadius: 18,
+                    child: DropdownButtonFormField<String>(
+                      value: validSelection ? _selectedTaskId : null,
+                      decoration: const InputDecoration(
+                        labelText: '关联今日任务',
+                        prefixIcon: Icon(Icons.link_outlined),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                      ),
+                      hint: const Text('选择一个复习任务'),
+                      items: tasks
+                          .map(
+                            (task) => DropdownMenuItem<String>(
+                              value: task.id,
+                              child: Text(
+                                task.label,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        setState(() => _selectedTaskId = value);
+                      },
+                    ),
                   ),
-                  hint: const Text('选择一个复习任务'),
-                  items: tasks
-                      .map(
-                        (task) => DropdownMenuItem<String>(
-                          value: task.id,
-                          child: Text(task.label, overflow: TextOverflow.ellipsis),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) => setState(() => _selectedTaskId = value),
-                ),
-              ),
-              const SizedBox(height: 24),
-              GlassCard(
-                padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20),
-                child: Column(
-                  children: <Widget>[
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: Text(
-                        _isFocusMode ? '专注时间' : '休息时间',
-                        key: ValueKey<bool>(_isFocusMode),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF5B67F1),
-                            ),
-                      ),
+                  const SizedBox(height: 24),
+                  GlassCard(
+                    useBlur: true,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 28,
+                      horizontal: 20,
                     ),
-                    const SizedBox(height: 26),
-                    SizedBox(
-                      width: 230,
-                      height: 230,
-                      child: CustomPaint(
-                        painter: _TimerRingPainter(progress: progress),
-                        child: Center(
-                          child: Text(
-                            '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-                            style: const TextStyle(
-                              fontSize: 50,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Column(
                       children: <Widget>[
-                        IconButton.filledTonal(
-                          tooltip: '重置',
-                          onPressed: _reset,
-                          icon: const Icon(Icons.replay_rounded),
-                        ),
-                        const SizedBox(width: 18),
-                        FilledButton.icon(
-                          onPressed: _toggleTimer,
-                          icon: Icon(_isRunning
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded),
-                          label: Text(_isRunning ? '暂停' : '开始'),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 16,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: Text(
+                            _isFocusMode ? '专注计时' : '休息计时',
+                            key: ValueKey<bool>(_isFocusMode),
+                            style: const TextStyle(
+                              color: AppPalette.secondary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.7,
                             ),
                           ),
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: 226,
+                          height: 226,
+                          child: CustomPaint(
+                            painter: _TimerRingPainter(progress: progress),
+                            child: Center(
+                              child: Text(
+                                '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+                                style: const TextStyle(
+                                  color: AppPalette.ink,
+                                  fontSize: 50,
+                                  height: 1,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: -1.5,
+                                  fontFeatures: <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            IconButton.outlined(
+                              tooltip: '重置',
+                              onPressed: _reset,
+                              icon: const Icon(Icons.replay_outlined),
+                              color: AppPalette.secondary,
+                            ),
+                            const SizedBox(width: 18),
+                            FilledButton.icon(
+                              onPressed: _toggleTimer,
+                              icon: Icon(
+                                _isRunning
+                                    ? Icons.pause_outlined
+                                    : Icons.play_arrow_outlined,
+                              ),
+                              label: Text(_isRunning ? '暂停' : '开始'),
+                              style: FilledButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 30,
+                                  vertical: 15,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    '完成一轮后记录 25 分钟；记录会同步到本周进度。',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              const Text(
-                '完成一轮专注后，会自动记录 25 分钟到本周进度。',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF747A96)),
+              const Positioned(
+                top: 8,
+                left: 14,
+                right: 14,
+                child: PageHeader(
+                  title: '专注',
+                  subtitle: '番茄钟与今日复习任务绑定',
+                ),
               ),
             ],
           ),
@@ -193,16 +241,16 @@ class _TimerRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.shortestSide - 16) / 2;
+    final radius = (size.shortestSide - 12) / 2;
     final background = Paint()
-      ..color = const Color(0xFFE4E6F3)
+      ..color = Colors.black.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 12;
+      ..strokeWidth = 6;
     final foreground = Paint()
-      ..color = const Color(0xFF5B67F1)
+      ..color = AppPalette.accent
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 12;
+      ..strokeWidth = 6;
     canvas.drawCircle(center, radius, background);
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -214,6 +262,7 @@ class _TimerRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _TimerRingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+  bool shouldRepaint(covariant _TimerRingPainter oldDelegate) {
+    return oldDelegate.progress != progress;
+  }
 }

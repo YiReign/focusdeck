@@ -17,53 +17,93 @@ class MistakesPage extends StatelessWidget {
         final mistakes = <MistakeEntry>[...appState.mistakes]
           ..sort((a, b) => a.nextReview.compareTo(b.nextReview));
         return SafeArea(
+          bottom: false,
           child: Stack(
             children: <Widget>[
               ListView(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 100),
+                padding: const EdgeInsets.fromLTRB(18, 118, 18, 150),
                 children: <Widget>[
-                  const PageHeader(
-                    title: '错题本',
-                    subtitle: '按 1 / 3 / 7 / 14 天节奏回顾',
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: AppPalette.secondary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '“虚构示例”仅用于展示复习流程，不属于真实学生。',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF4D8),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Row(
-                      children: <Widget>[
-                        Icon(Icons.info_outline_rounded, color: Color(0xFF936A00)),
-                        SizedBox(width: 10),
-                        Expanded(child: Text('带“虚构示例”标签的内容仅用于演示，不属于任何真实学生。')),
-                      ],
+                  const SizedBox(height: 8),
+                  Text(
+                    '保存错题后自动安排下一次回看，避免只记录、不复习。',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 22),
+                  SectionLabel(
+                    '按复习日期排序',
+                    trailing: Text(
+                      '共 ${mistakes.length} 题',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
+                  const SizedBox(height: 10),
                   if (mistakes.isEmpty)
-                    const GlassCard(
-                      child: Center(child: Text('还没有错题，点击下方按钮添加。')),
+                    GlassCard(
+                      borderRadius: 18,
+                      child: Text(
+                        '还没有错题。添加后会按 1 / 3 / 7 / 14 天安排回看。',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     )
                   else
-                    ...mistakes.map(
-                      (mistake) => Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _MistakeCard(
-                          mistake: mistake,
-                          today: appState.today,
-                          onReviewed: () => appState.reviewMistake(mistake),
-                        ),
+                    GlassCard(
+                      padding: EdgeInsets.zero,
+                      borderRadius: 18,
+                      child: Column(
+                        children: List<Widget>.generate(mistakes.length, (index) {
+                          final mistake = mistakes[index];
+                          return Column(
+                            children: <Widget>[
+                              _MistakeRow(
+                                mistake: mistake,
+                                today: appState.today,
+                                onReviewed: () {
+                                  appState.reviewMistake(mistake);
+                                },
+                              ),
+                              if (index != mistakes.length - 1)
+                                const HairlineDivider(indent: 16),
+                            ],
+                          );
+                        }),
                       ),
                     ),
                 ],
               ),
+              const Positioned(
+                top: 8,
+                left: 14,
+                right: 14,
+                child: PageHeader(
+                  title: '错题本',
+                  subtitle: '按 1 / 3 / 7 / 14 天间隔复习',
+                ),
+              ),
               Positioned(
                 right: 20,
-                bottom: 20,
+                bottom: 106,
                 child: FloatingActionButton.extended(
                   onPressed: () => _showAddDialog(context),
-                  icon: const Icon(Icons.add_rounded),
+                  backgroundColor: AppPalette.accent,
+                  foregroundColor: Colors.white,
+                  icon: const Icon(Icons.add),
                   label: const Text('添加错题'),
                 ),
               ),
@@ -110,19 +150,13 @@ class MistakesPage extends StatelessWidget {
                     TextField(
                       controller: summaryController,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: '题目摘要',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: '题目摘要'),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: ideaController,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: '正确思路',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: '正确思路'),
                     ),
                   ],
                 ),
@@ -160,8 +194,8 @@ class MistakesPage extends StatelessWidget {
   }
 }
 
-class _MistakeCard extends StatelessWidget {
-  const _MistakeCard({
+class _MistakeRow extends StatelessWidget {
+  const _MistakeRow({
     required this.mistake,
     required this.today,
     required this.onReviewed,
@@ -174,62 +208,65 @@ class _MistakeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDue = !mistake.nextReview.isAfter(today);
-    return GlassCard(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 15, 12, 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE6E9FF),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  mistake.subject,
-                  style: const TextStyle(
-                    color: Color(0xFF4D59CB),
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                mistake.subject,
+                style: const TextStyle(
+                  color: AppPalette.accent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (mistake.isDemo) ...<Widget>[
                 const SizedBox(width: 8),
                 const Text(
                   '虚构示例',
-                  style: TextStyle(color: Color(0xFF936A00), fontSize: 12),
+                  style: TextStyle(
+                    color: AppPalette.secondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
               const Spacer(),
               Text(
-                isDue ? '今天复习' : '${mistake.nextReview.month}/${mistake.nextReview.day} 复习',
+                isDue
+                    ? '今天复习'
+                    : '${mistake.nextReview.month}/${mistake.nextReview.day} 复习',
                 style: TextStyle(
-                  color: isDue ? const Color(0xFFD05252) : const Color(0xFF747A96),
-                  fontWeight: FontWeight.w700,
+                  color: isDue ? AppPalette.accent : AppPalette.secondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Text(
             mistake.summary,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text(
             '正确思路：${mistake.correctIdea}',
-            style: const TextStyle(color: Color(0xFF646A83), height: 1.5),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton.tonalIcon(
+            child: TextButton.icon(
               onPressed: onReviewed,
-              icon: const Icon(Icons.check_rounded),
+              icon: const Icon(Icons.check_circle_outline, size: 18),
               label: const Text('已复习'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppPalette.accent,
+                visualDensity: VisualDensity.compact,
+              ),
             ),
           ),
         ],

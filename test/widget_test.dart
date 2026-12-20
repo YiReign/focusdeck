@@ -14,7 +14,7 @@ void main() {
 
     expect(find.text('今日计划'), findsWidgets);
     expect(find.text('今日复习'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const Key('glass-bottom-navigation')), findsOneWidget);
     expect(find.text('专注'), findsOneWidget);
     expect(find.text('错题本'), findsOneWidget);
     expect(find.text('进度'), findsOneWidget);

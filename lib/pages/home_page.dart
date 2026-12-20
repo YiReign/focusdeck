@@ -16,86 +16,79 @@ class HomePage extends StatelessWidget {
     return AnimatedBuilder(
       animation: appState,
       builder: (context, _) {
-        return Stack(
-          children: <Widget>[
-            const Positioned(
-              top: -90,
-              right: -70,
-              child: _GlowOrb(color: Color(0x335B67F1), size: 250),
-            ),
-            SafeArea(
-              child: appState.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : CustomScrollView(
-                      slivers: <Widget>[
-                        SliverAppBar(
-                          pinned: true,
-                          backgroundColor: Colors.white.withOpacity(0.72),
-                          surfaceTintColor: Colors.transparent,
-                          flexibleSpace: ClipRect(
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                              child: const SizedBox.expand(),
-                            ),
-                          ),
-                          title: const Text(
-                            '今日计划',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          actions: <Widget>[
-                            IconButton(
-                              tooltip: '修改考试日期',
-                              onPressed: () => _pickExamDate(context),
-                              icon: const Icon(Icons.calendar_month_rounded),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                        ),
-                        SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
-                          sliver: SliverList.list(
-                            children: <Widget>[
-                              _CountdownCard(appState: appState),
-                              const SizedBox(height: 22),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Text(
-                                    '今日复习',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                  Text(
-                                    '共 ${AppState.dailyAvailableMinutes} 分钟',
-                                    style: const TextStyle(
-                                      color: Color(0xFF747A96),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              ...appState.tasks.map(
-                                (task) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _TaskCard(
-                                    task: task,
-                                    isDone: appState.completedTaskIds
-                                        .contains(task.id),
-                                    onChanged: (value) {
-                                      appState.toggleTask(task, value ?? false);
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+        return SafeArea(
+          bottom: false,
+          child: Stack(
+            children: <Widget>[
+              if (appState.isLoading)
+                const Center(child: CircularProgressIndicator())
+              else
+                ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 118, 18, 132),
+                  children: <Widget>[
+                    _CountdownSection(
+                      appState: appState,
+                      onEdit: () => _pickExamDate(context),
                     ),
-            ),
-          ],
+                    const SizedBox(height: 28),
+                    const SectionLabel(
+                      '今日复习',
+                      trailing: Text(
+                        '按科目权重 · 120 分钟',
+                        style: TextStyle(
+                          color: AppPalette.secondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '自动优先安排权重较高的薄弱科目，避免难题一再推迟。',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 14),
+                    GlassCard(
+                      padding: EdgeInsets.zero,
+                      borderRadius: 18,
+                      child: Column(
+                        children: List<Widget>.generate(appState.tasks.length,
+                            (index) {
+                          final task = appState.tasks[index];
+                          return Column(
+                            children: <Widget>[
+                              _TaskRow(
+                                task: task,
+                                isDone: appState.completedTaskIds.contains(task.id),
+                                onChanged: (value) {
+                                  appState.toggleTask(task, value ?? false);
+                                },
+                              ),
+                              if (index != appState.tasks.length - 1)
+                                const HairlineDivider(indent: 54),
+                            ],
+                          );
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              Positioned(
+                top: 8,
+                left: 14,
+                right: 14,
+                child: PageHeader(
+                  title: '今日计划',
+                  subtitle: '按薄弱科目权重生成复习安排',
+                  action: IconButton(
+                    tooltip: '修改考试日期',
+                    onPressed: () => _pickExamDate(context),
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    color: AppPalette.accent,
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -117,61 +110,82 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _CountdownCard extends StatelessWidget {
-  const _CountdownCard({required this.appState});
+class _CountdownSection extends StatelessWidget {
+  const _CountdownSection({required this.appState, required this.onEdit});
 
   final AppState appState;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final date = appState.examDate;
-    return GlassCard(
-      color: const Color(0xFF5B67F1).withOpacity(0.92),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Text(
-                  '距离目标考试',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-                const SizedBox(height: 8),
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: '${appState.daysUntilExam}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 42,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ' 天',
-                        style: TextStyle(color: Colors.white, fontSize: 18),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '${date.year} 年 ${date.month} 月 ${date.day} 日 · 虚构默认日期',
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const Text(
+          '距离目标考试',
+          style: TextStyle(
+            color: AppPalette.secondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.7,
           ),
-          const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 42),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(
+                text: '${appState.daysUntilExam}',
+                style: const TextStyle(
+                  color: AppPalette.ink,
+                  fontSize: 52,
+                  height: 1.1,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -2,
+                  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+              const TextSpan(
+                text: ' 天',
+                style: TextStyle(
+                  color: AppPalette.secondary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                '${date.year} 年 ${date.month} 月 ${date.day} 日 · 虚构默认日期',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            TextButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 17),
+              label: const Text('修改'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppPalette.accent,
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const HairlineDivider(),
+      ],
     );
   }
 }
 
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
     required this.task,
     required this.isDone,
     required this.onChanged,
@@ -183,68 +197,48 @@ class _TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
       color: isDone
-          ? const Color(0xFFE8F7EF).withOpacity(0.88)
-          : Colors.white.withOpacity(0.84),
+          ? AppPalette.accent.withValues(alpha: 0.055)
+          : Colors.transparent,
+      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
       child: Row(
         children: <Widget>[
           Checkbox(value: isDone, onChanged: onChanged),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  task.subject,
-                  style: const TextStyle(
-                    color: Color(0xFF5B67F1),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 220),
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                        fontWeight: FontWeight.w700,
-                        decoration: isDone ? TextDecoration.lineThrough : null,
-                        color: isDone
-                            ? const Color(0xFF858A9F)
-                            : const Color(0xFF24283E),
-                      ),
-                  child: Text(task.topic),
-                ),
-              ],
+          const SizedBox(width: 2),
+          SizedBox(
+            width: 42,
+            child: Text(
+              task.subject,
+              style: const TextStyle(
+                color: AppPalette.accent,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0F1FA),
-              borderRadius: BorderRadius.circular(20),
+          Expanded(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 180),
+              style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    decoration: isDone ? TextDecoration.lineThrough : null,
+                    color: isDone ? AppPalette.secondary : AppPalette.ink,
+                  ),
+              child: Text(task.topic),
             ),
-            child: Text('${task.minutes} 分钟'),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            '${task.minutes} 分',
+            style: const TextStyle(
+              color: AppPalette.secondary,
+              fontSize: 13,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _GlowOrb extends StatelessWidget {
-  const _GlowOrb({required this.color, required this.size});
-
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

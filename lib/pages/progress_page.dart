@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -17,61 +18,48 @@ class ProgressPage extends StatelessWidget {
       animation: appState,
       builder: (context, _) {
         final week = _weekRecords();
-        final completed = week.fold<int>(0, (sum, item) => sum + item.completedTasks);
+        final completed =
+            week.fold<int>(0, (sum, item) => sum + item.completedTasks);
         final focus = week.fold<int>(0, (sum, item) => sum + item.focusMinutes);
         final streak = _streakDays();
         return SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+          bottom: false,
+          child: Stack(
             children: <Widget>[
-              const PageHeader(title: '本周进度', subtitle: '看见每天积累的力量'),
-              const SizedBox(height: 6),
-              const Text(
-                '前六天统计为虚构演示数据，今日数据来自你的实际操作。',
-                style: TextStyle(color: Color(0xFF936A00), fontSize: 12),
-              ),
-              const SizedBox(height: 14),
-              Row(
+              ListView(
+                padding: const EdgeInsets.fromLTRB(18, 118, 18, 132),
                 children: <Widget>[
-                  Expanded(
-                    child: _MetricCard(
-                      icon: Icons.task_alt_rounded,
-                      value: '$completed',
-                      label: '完成任务',
+                  const SectionLabel('本周汇总'),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    height: 72,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _Metric(value: '$completed', label: '完成任务'),
+                        ),
+                        const _MetricDivider(),
+                        Expanded(
+                          child: _Metric(value: '$focus', label: '专注分钟'),
+                        ),
+                        const _MetricDivider(),
+                        Expanded(
+                          child: _Metric(value: '$streak', label: '连续天数'),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _MetricCard(
-                      icon: Icons.timer_rounded,
-                      value: '$focus',
-                      label: '专注分钟',
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _MetricCard(
-                      icon: Icons.local_fire_department_rounded,
-                      value: '$streak',
-                      label: '连续天数',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      '每日任务完成率',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 22),
-                    SizedBox(
-                      height: 190,
+                  const SizedBox(height: 16),
+                  const HairlineDivider(),
+                  const SizedBox(height: 26),
+                  const SectionLabel('每日任务完成率'),
+                  const SizedBox(height: 12),
+                  GlassCard(
+                    useBlur: true,
+                    borderRadius: 20,
+                    padding: const EdgeInsets.fromLTRB(14, 22, 14, 16),
+                    child: SizedBox(
+                      height: 196,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: week
@@ -83,23 +71,34 @@ class ProgressPage extends StatelessWidget {
                             .toList(),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              GlassCard(
-                color: const Color(0xFFE9ECFF).withOpacity(0.85),
-                child: const Row(
-                  children: <Widget>[
-                    Icon(Icons.lightbulb_rounded, color: Color(0xFF5B67F1)),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '稳定完成比临时冲刺更重要。明天也为自己留一小段专注时间吧。',
-                        style: TextStyle(height: 1.45),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Icon(
+                        Icons.info_outline,
+                        size: 18,
+                        color: AppPalette.secondary,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '前六天为虚构演示记录；今日任务、专注时长和连续天数来自本机操作。',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const Positioned(
+                top: 8,
+                left: 14,
+                right: 14,
+                child: PageHeader(
+                  title: '本周进度',
+                  subtitle: '查看任务、专注时长与连续完成记录',
                 ),
               ),
             ],
@@ -133,7 +132,8 @@ class ProgressPage extends StatelessWidget {
     for (var offset = 0; offset < 365; offset++) {
       final key = dateKey(appState.today.subtract(Duration(days: offset)));
       final record = byDate[key];
-      if (record == null || (record.completedTasks == 0 && record.focusMinutes == 0)) {
+      if (record == null ||
+          (record.completedTasks == 0 && record.focusMinutes == 0)) {
         break;
       }
       streak++;
@@ -142,31 +142,46 @@ class ProgressPage extends StatelessWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.icon, required this.value, required this.label});
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.label});
 
-  final IconData icon;
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-      child: Column(
-        children: <Widget>[
-          Icon(icon, color: const Color(0xFF5B67F1)),
-          const SizedBox(height: 7),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppPalette.ink,
+            fontSize: 27,
+            height: 1.05,
+            fontWeight: FontWeight.w600,
+            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
           ),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF747A96)),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 7),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _MetricDivider extends StatelessWidget {
+  const _MetricDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 0.5,
+      height: 46,
+      color: Colors.black.withValues(alpha: 0.08),
     );
   }
 }
@@ -185,20 +200,35 @@ class _DayBar extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
-        Text('${(ratio * 100).round()}%', style: const TextStyle(fontSize: 10)),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 450),
-          curve: Curves.easeOutCubic,
-          width: 22,
-          height: 20 + ratio * 110,
-          decoration: BoxDecoration(
-            color: ratio == 0 ? const Color(0xFFE1E3EE) : const Color(0xFF5B67F1),
-            borderRadius: BorderRadius.circular(10),
+        Text(
+          '${(ratio * 100).round()}%',
+          style: const TextStyle(
+            color: AppPalette.secondary,
+            fontSize: 10,
+            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
           ),
         ),
-        const SizedBox(height: 8),
-        Text('${int.parse(parts[2])}日', style: const TextStyle(fontSize: 11)),
+        const SizedBox(height: 6),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeOutCubic,
+          width: 18,
+          height: 18 + ratio * 112,
+          decoration: BoxDecoration(
+            color: ratio == 0
+                ? Colors.black.withValues(alpha: 0.08)
+                : AppPalette.accent,
+            borderRadius: BorderRadius.circular(9),
+          ),
+        ),
+        const SizedBox(height: 9),
+        Text(
+          '${int.parse(parts[2])}日',
+          style: const TextStyle(
+            color: AppPalette.secondary,
+            fontSize: 11,
+          ),
+        ),
       ],
     );
   }
