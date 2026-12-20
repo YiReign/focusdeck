@@ -1,0 +1,228 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../deck.dart';
+import '../study.dart';
+import 'design.dart';
+
+class ProgressPage extends StatefulWidget {
+  const ProgressPage(this.deck, {super.key});
+
+  final Deck deck;
+
+  @override
+  State<ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<ProgressPage> {
+  int _selected = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final deck = widget.deck;
+    final dates = List.generate(7, (i) => shiftDate(deck.today, i - 6));
+    final values = [for (final d in dates) deck.dailyMs[dayKey(d)] ?? 0];
+    final total = values.fold<int>(0, (sum, v) => sum + v);
+    final peak = values.fold<int>(0, (a, b) => math.max(a, b));
+    final step = math.max(10, (peak / (3 * 10 * 60000)).ceil() * 10);
+    final selected = dates[_selected];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Heading('进度', large: true),
+        const SizedBox(height: 22),
+        Glass(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(19, 20, 19, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Text('近 7 天专注', style: type(16, weight: FontWeight.w700)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '${dates.first.month}/${dates.first.day} – ${deck.today.month}/${deck.today.day}',
+                          style: captionStyle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text('${total ~/ 60000}', style: type(44, weight: FontWeight.w700, spacing: -1.5)),
+                    const SizedBox(width: 7),
+                    Text('分钟', style: type(16, color: muted)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 192,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        bottom: 24,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            for (var i = 3; i >= 0; i--)
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 34,
+                                    child: Text('${step * i}', style: type(11, color: quiet)),
+                                  ),
+                                  const Expanded(child: Rule()),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                      Positioned.fill(
+                        top: 7, left: 34,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < 7; i++)
+                              Expanded(
+                                child: _Bar(
+                                  ratio: values[i] / (step * 3 * 60000),
+                                  label: i == 6 ? '今' : weekdays[dates[i].weekday - 1],
+                                  description: '${shortDate(dates[i])}，专注 ${focusLabel(values[i])}',
+                                  selected: _selected == i,
+                                  onTap: () => setState(() => _selected = i),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Rule(),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Text('${shortDate(selected)}  ${weekDay(selected)}', style: captionStyle),
+                    const Spacer(),
+                    Text(focusLabel(values[_selected]), style: linkStyle),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 30),
+        const Heading('累计进度'),
+        const SizedBox(height: 19),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Stat('专注分钟', deck.focusMs ~/ 60000),
+            _Stat('完成任务', deck.completed),
+            _Stat('连续打卡', deck.streak, unit: '天'),
+          ],
+        ),
+        const SizedBox(height: 20),
+        const Rule(),
+        const SizedBox(height: 14),
+        Text('每天专注或完成一项任务即可打卡。专注时长按实际用时累计，暂停时间不计入。', style: captionStyle),
+      ],
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({
+    required this.ratio,
+    required this.label,
+    required this.description,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final double ratio;
+  final String label;
+  final String description;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Press(
+      label: description,
+      onTap: onTap,
+      selected: selected,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          TweenAnimationBuilder<double>(
+            duration: const Duration(milliseconds: 560),
+            curve: Curves.easeOutCubic,
+            tween: Tween<double>(begin: 0, end: ratio),
+            builder: (context, value, _) => FractionallySizedBox(
+              widthFactor: 0.57,
+              child: Container(
+                height: math.max(3.0, value * 154),
+                decoration: BoxDecoration(
+                  color: selected ? pine : (ratio == 0 ? track : const Color(0xFF99C7BB)),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 21,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: type(13, weight: FontWeight.w600, color: selected ? pine : quiet)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.label, this.value, {this.unit});
+
+  final String label;
+  final int value;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: captionStyle),
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                text: '$value',
+                style: type(30, weight: FontWeight.w700, spacing: -0.7),
+                children: [
+                  if (unit != null) TextSpan(text: ' $unit', style: type(15)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

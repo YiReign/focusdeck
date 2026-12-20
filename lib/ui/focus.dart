@@ -1,0 +1,378 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../deck.dart';
+import '../session.dart';
+import '../study.dart';
+import 'design.dart';
+
+Future<String?> pickSubject(BuildContext context, Deck deck, String selected) {
+  return showPanel<String>(
+    context,
+    '选择科目',
+    Builder(
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final name in ['', ...deck.exam.subjects.map((s) => s.name)]) ...[
+            Press(
+              onTap: () => Navigator.pop(sheetContext, name),
+              selected: selected == name,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(name.isEmpty ? '不选科目' : name, style: bodyStyle)),
+                    if (selected == name)
+                      const Icon(Icons.check_rounded, color: pine),
+                  ],
+                ),
+              ),
+            ),
+            const Rule(),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class FocusPage extends StatelessWidget {
+  const FocusPage(this.deck, {super.key});
+
+  final Deck deck;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = deck.preset * Duration.millisecondsPerMinute;
+    final focus = deck.dailyMs[dayKey(deck.today)] ?? 0;
+    final available = MediaQuery.sizeOf(context).height -
+        contentInsets(context, flow: false).vertical;
+    final compact = available < 500;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Heading(
+          '专注',
+          large: true,
+          trailing: Text('今日已专注 ${focusLabel(focus)}', style: captionStyle),
+        ),
+        SizedBox(height: compact ? 10 : 16),
+        _Presets(deck),
+        SizedBox(height: compact ? 14 : 22),
+        _Dial(
+          diameter: (available - (compact ? 226 : 252)).clamp(182.0, 344.0).toDouble(),
+          totalMs: duration,
+          remainingMs: duration,
+          ticking: false,
+          label: '自由专注',
+        ),
+        SizedBox(height: compact ? 3 : 10),
+        Center(
+          child: PlainAction(
+            deck.freeSubject.isEmpty ? '选择科目（可选）' : deck.freeSubject,
+            icon: Icons.expand_more_rounded,
+            onTap: () async {
+              final name = await pickSubject(context, deck, deck.freeSubject);
+              if (context.mounted && name != null) deck.chooseSubject(name);
+            },
+          ),
+        ),
+        SizedBox(height: compact ? 6 : 10),
+        ActionButton('开始专注', icon: Icons.play_arrow_rounded, onTap: () => deck.start()),
+      ],
+    );
+  }
+}
+
+class _Presets extends StatelessWidget {
+  const _Presets(this.deck);
+
+  final Deck deck;
+  static const options = [15, 25, 45];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      height: 52,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        color: ink.withValues(alpha: 0.055),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedAlign(
+            alignment: Alignment(options.indexOf(deck.preset) - 1.0, 0),
+            curve: Curves.easeOutCubic,
+            duration: const Duration(milliseconds: 260),
+            child: FractionallySizedBox(
+              widthFactor: 1 / 3,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: Colors.white,
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x17142B29), blurRadius: 7, offset: Offset(0, 2)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final option in options)
+                Expanded(
+                  child: Press(
+                    selected: deck.preset == option,
+                    onTap: () => deck.chooseMinutes(option),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$option 分钟',
+                          style: type(15,
+                              weight: FontWeight.w600,
+                              color: deck.preset == option ? pine : muted),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TimerPage extends StatelessWidget {
+  const TimerPage(this.deck, this.run, {super.key});
+
+  final Deck deck;
+  final Session run;
+
+  @override
+  Widget build(BuildContext context) {
+    final rest = run.stage == Stage.rest;
+    final paused = run.sinceMs == null;
+    final due = deck.dueNotes.length;
+    final subject = run.subject.isEmpty ? '自由专注' : run.subject;
+    final height = MediaQuery.sizeOf(context).height;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(rest ? '休息一下' : subject, style: titleStyle),
+            const SizedBox(height: 8),
+            Text(
+              rest
+                  ? '已专注 ${focusLabel(run.workedMs)}，休息 5 分钟'
+                  : run.topic.isEmpty ? '本轮 ${run.minutes} 分钟' : run.topic,
+              style: type(16, color: muted),
+            ),
+          ],
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: height < 680 ? 22 : 36),
+          child: _Dial(
+            remainingMs: run.remaining(deck.now()),
+            totalMs: run.durationMs,
+            ticking: !paused,
+            label: rest ? '休息中' : paused ? '已暂停' : '专注中',
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              rest
+                  ? (due == 0 ? '没有待回看的错题，接下来查看汇总' : '接下来回看 $due 道错题')
+                  : '结束后可以记录本轮错题',
+              style: captionStyle,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 18),
+            if (rest)
+              ActionButton(
+                due == 0 ? '跳过休息，查看汇总' : '跳过休息，开始回看',
+                onTap: deck.skipRest,
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: ActionButton(
+                      '结束',
+                      icon: Icons.stop_rounded,
+                      secondary: true,
+                      onTap: deck.finishFocus,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 3,
+                    child: ActionButton(
+                      paused ? '继续' : '暂停',
+                      icon: paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                      onTap: deck.togglePause,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Dial extends StatefulWidget {
+  const _Dial({
+    required this.remainingMs,
+    required this.totalMs,
+    required this.ticking,
+    required this.label,
+    this.diameter,
+  });
+
+  final int remainingMs;
+  final int totalMs;
+  final bool ticking;
+  final String label;
+  final double? diameter;
+
+  @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
+  late final AnimationController _fraction;
+  final _seconds = ValueNotifier<int>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _fraction = AnimationController(vsync: this)
+      ..addListener(() {
+        _seconds.value = (_fraction.value * widget.totalMs / 1000).ceil();
+      });
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_Dial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    _fraction.value = widget.remainingMs / widget.totalMs;
+    if (widget.ticking && widget.remainingMs > 0) {
+      _fraction.animateBack(
+        0,
+        duration: Duration(milliseconds: widget.remainingMs),
+        curve: Curves.linear,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _fraction.dispose();
+    _seconds.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final diameter = widget.diameter ?? (height * 0.39).clamp(220.0, 344.0).toDouble();
+    return Center(
+      child: SizedBox(
+        width: diameter,
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _RingPainter(_fraction),
+              child: Center(
+                child: FractionallySizedBox(
+                  widthFactor: 0.64,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ValueListenableBuilder<int>(
+                          valueListenable: _seconds,
+                          builder: (context, value, _) => Text(
+                            clockDigits(value * 1000),
+                            style: type(64, weight: FontWeight.w600, spacing: -2.5, height: 1.12),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(widget.label, style: type(15, color: pine, weight: FontWeight.w600, spacing: 1)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.fraction) : super(repaint: fraction);
+
+  final Animation<double> fraction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2 - 9;
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFD5E3DE);
+    canvas.drawCircle(center, radius - 6, Paint()..color = const Color(0x80FFFFFF));
+    canvas.drawCircle(center, radius, ring);
+    const start = -math.pi / 2;
+    final sweep = 2 * math.pi * fraction.value;
+    final ticks = Paint()..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 60; i++) {
+      final angle = start + i * math.pi / 30;
+      final major = i % 5 == 0;
+      ticks.strokeWidth = major ? 2 : 1.2;
+      ticks.color = major ? const Color(0x99586D69) : const Color(0x35586D69);
+      canvas.drawLine(
+        center + Offset.fromDirection(angle, radius - 15),
+        center + Offset.fromDirection(angle, radius - (major ? 24 : 19)),
+        ticks,
+      );
+    }
+    ring.color = pine;
+    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), start, sweep, false, ring);
+    final tip = center + Offset.fromDirection(start + sweep, radius);
+    canvas.drawCircle(tip, 9, Paint()..color = Colors.white);
+    canvas.drawCircle(tip, 6, Paint()..color = pine);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.fraction != fraction;
+}
