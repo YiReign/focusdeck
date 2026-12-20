@@ -53,6 +53,8 @@ jobs:
 
   ios:
     name: iOS unsigned IPA
+    if: github.event_name == 'workflow_dispatch'
+    needs: android
     runs-on: macos-latest
     steps:
       - name: Check out repository

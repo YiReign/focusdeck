@@ -1,17 +1,21 @@
 # FocusDeck
 
-FocusDeck is a calm, mobile-first study review planner for Chinese junior-high students preparing for the zhongkao (中考) entrance exam. It turns a limited amount of study time into a weighted daily plan, combines that plan with a Pomodoro timer and spaced mistake review, and makes weekly progress visible without adding clutter.
+FocusDeck is a mobile review planner for 初三 students preparing for 中考. It addresses three concrete problems: students often have no workable review plan, keep postponing weak subjects, and record mistakes without returning to them. FocusDeck turns subject weights and available time into a daily plan, binds a Pomodoro timer to each task, schedules spaced mistake review, and tracks progress and streaks locally.
 
 This project was created for the **Cosmo Hacks 2026 Middle/High School division** under the theme **Tech for Student & Community Life**.
 
 ## Features
 
-- **今日计划:** editable exam countdown and a deterministic daily review plan. Weak subjects receive more plan slots, while the topic rotation changes each day.
-- **专注:** a 25/5 Pomodoro timer with pause, resume, reset, circular progress, and a link to a selected plan task.
-- **错题本:** persistent mistake entries with correct approaches and a 1/3/7/14-day review cadence.
-- **进度:** seven-day task completion, focus minutes, streak count, and a dependency-free bar chart.
+- **考试倒计时 + 今日计划:** an editable exam date and a deterministic daily plan generated from subject weights. Higher-weight weak subjects receive more time instead of being repeatedly postponed.
+- **任务绑定番茄钟:** a 25/5 timer with pause, resume, reset, a thin progress ring, and a link to a selected plan task.
+- **间隔错题复习:** persistent mistake entries, correct approaches, and a 1/3/7/14-day review cadence so saved mistakes are revisited.
+- **进度与连续完成:** seven-day task completion, focus minutes, streak count, and a dependency-free bar chart.
 - **Local-first storage:** all user changes are JSON-encoded in `shared_preferences`, with safe seed fallbacks if stored data is corrupt.
-- **Focused interface:** Material 3, soft color, rounded cards, subtle blur, and lightweight implicit animation.
+- **Restrained native-style interface:** liquid-glass header and navigation capsules float over scrolling content, while grouped rows, hairline dividers, system typography, and a single deep-green accent keep information dense and legible.
+
+## Interface design
+
+The visual system uses translucent white surfaces, moderate background blur, one-pixel highlight borders, and capsule geometry for the floating page headers and bottom navigation. Content scrolls behind both glass bars. Only a few prominent surfaces use `BackdropFilter`; repeated task and mistake rows use lightweight translucent fills and hairlines to avoid stacking blur work in long Android lists. There are no decorative glow blobs, purple/blue gradients, emoji icons, or piles of identical cards.
 
 ## Demo data and privacy
 
@@ -27,7 +31,7 @@ The initial exam date (June 20, 2027) is also fictional and can be changed with 
 - Pure Dart plan-generation logic with unit tests
 - GitHub Actions release builds
 
-The supported baseline is Dart `>=3.4.0 <4.0.0` and Flutter `>=3.22.0`.
+The supported baseline is Dart `>=3.4.0 <4.0.0` and Flutter `>=3.27.0`. The Flutter baseline supports the `Color.withValues(alpha:)` API used throughout the interface.
 
 ## Local setup and builds
 
@@ -68,14 +72,13 @@ The workflow runs `flutter create` in a temporary directory with project name `f
 
 ## Continuous integration artifacts
 
-Pushes to `main` and manual workflow runs build two downloadable artifacts:
+Every push to `main` builds only the Android artifact. The `FocusDeck-Android-APK` artifact contains `app-release.apk`; a push never queues a macOS runner.
 
-- `FocusDeck-Android-APK` contains `app-release.apk`.
-- `FocusDeck-iOS-Unsigned-IPA` contains `FocusDeck.ipa`.
+iOS is the final, manual build step. In GitHub, open **Actions → Build mobile apps → Run workflow** to trigger `workflow_dispatch`. That manual run builds Android and then the `FocusDeck-iOS-Unsigned-IPA` artifact containing `FocusDeck.ipa`.
 
-The IPA is **unsigned**. It cannot be installed directly and must be signed with the user's own Apple Developer identity and provisioning profile. No signing credentials are stored in this project.
+The IPA is **unsigned**. It cannot be installed directly and must be signed by the user with their own Apple Developer identity and provisioning profile. No signing credentials are stored in this project.
 
-`flutter analyze` is temporarily marked `continue-on-error` in the Android job as first-build safety because the project was authored in an environment without Flutter. The actual Android and iOS build steps are strict and will fail the workflow if compilation fails; analysis should become strict after the first successful CI feedback cycle.
+`flutter analyze` remains `continue-on-error` in the Android job as first-build safety because the project was authored in an environment without Flutter. The actual Android and iOS build steps are strict and fail the workflow if compilation fails; analysis should become strict after the first successful CI feedback cycle.
 
 ## Tests
 
