@@ -43,10 +43,10 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final asset = await rootBundle.loadString(
-        'assets/curriculum.json',
-        cache: false,
-      );
+      if (!mounted) return;
+      final asset = await DefaultAssetBundle.of(
+        context,
+      ).loadString('assets/curriculum.json', cache: false);
       if (!mounted) return;
       final deck = Deck(prefs, Curriculum(prefs, asset));
       unawaited(deck.curriculum.refresh());

@@ -23,7 +23,27 @@ void main() {
       raw,
     );
     final catalog = parseCatalog(raw);
-    expect(catalog.keys, regionCodes);
+    final data = jsonDecode(raw);
+    expect(data['regions'].keys, regionCodes);
+    expect(data['regionSources'].keys, regionCodes);
+    expect(catalog.keys, [
+      'CN',
+      'US',
+      'UK',
+      'CA',
+      'AU',
+      'DE',
+      'FR',
+      'JP',
+      'KR',
+      'BR',
+      'MX',
+      'ID',
+      'PK',
+      'NG',
+      'RU',
+      'OTHER',
+    ]);
     expect(
       catalog['CN']!.take(3).map((b) => b.chapters.values.map((l) => l.length)),
       [
@@ -32,14 +52,45 @@ void main() {
         [3, 10, 8],
       ],
     );
-    for (final region in catalog.values) {
-      for (final b in region) {
-        for (final grade in grades) {
-          expect(b.subject(grade).chapters, isNotEmpty);
+    for (final code in catalog.keys) {
+      final books = catalog[code]!;
+      if (!{'CN', 'US', 'UK', 'OTHER'}.contains(code)) {
+        final ids = books.map((b) => b.id);
+        expect(ids, containsAll(['math', 'science', 'english']));
+        expect(ids, anyOf(contains('history'), contains('social')));
+        expect(regions[code]!.lastGrade, greaterThanOrEqualTo(11));
+      }
+      for (final b in books) {
+        expect(b.regionSource, isNotEmpty);
+        expect(b.sourceLevel, anyOf('verified-outline', 'framework'));
+        expect(b.chapters.keys, regions[code]!.grades);
+        for (final grade in regions[code]!.grades) {
+          final chapters = b.subject(grade).chapters;
+          expect(chapters, isNotEmpty);
+          expect(chapters.map((c) => c.title), b.chapters[grade]);
         }
       }
     }
   });
+
+  test(
+    'Remote catalogs must include regional notes, source levels and senior years',
+    () {
+      void rejects(void Function(dynamic) change) {
+        final data = jsonDecode(raw);
+        change(data);
+        expect(() => parseCatalog(jsonEncode(data)), throwsFormatException);
+      }
+
+      rejects((d) => d['regions'].remove('KR'));
+      rejects((d) => d['regionSources'].remove('CA'));
+      rejects((d) => d['regions']['OTHER'][0].remove('sourceLevel'));
+      rejects(
+        (d) => d['regions']['JP'][0]['sourceLevel'] = 'verified-textbook',
+      );
+      rejects((d) => d['regions']['DE'][0]['grades'].remove('13'));
+    },
+  );
 
   test('Incomplete or duplicate entries cannot replace a good catalog', () {
     final data = jsonDecode(raw);

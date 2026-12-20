@@ -1,5 +1,23 @@
 {
   "version": 1,
+  "regionSources": {
+    "CN": "教材按 2011 年版义务教育课程标准对应版本整理。物理七年级和其余自编科目为学习建议，可自行调整。",
+    "US": "Common Core State Standards (CCSS). FocusDeck suggests topics for grades 7–9. State and school requirements vary.",
+    "UK": "National Curriculum in England, Key Stage 3. Year groupings are suggestions. Other UK nations have separate curricula.",
+    "CA": "Curricula vary by province and territory. These grade 7–12 examples use the British Columbia curriculum. Senior options vary by school.",
+    "AU": "ACARA Australian Curriculum, Years 7–10 and selected senior secondary subjects. Years 11–12 courses vary by state and territory.",
+    "DE": "KMK Bildungsstandards guide subject outcomes. FocusDeck suggests topics for years 5–13. Courses and the final year vary by Land and school type.",
+    "FR": "Programmes officiels for collège (6e to 3e) and lycée (seconde to terminale). Grades 6–12 show years of schooling. Senior specialities vary.",
+    "JP": "MEXT Course of Study. Grades 7–9 correspond to lower secondary years 1–3 and 10–12 to upper secondary years 1–3. Senior course choices vary.",
+    "KR": "South Korea’s 2022 revised national curriculum. Grades 7–9 cover middle school and 10–12 high school. Course order and electives vary.",
+    "BR": "BNCC (Base Nacional Comum Curricular). Grades 6–9 cover the final years of ensino fundamental and 10–12 represent the three years of ensino médio. Local pathways vary.",
+    "MX": "SEP programmes for secundaria (Phase 6, grades 7–9) and the common upper secondary framework (MCCEMS, grades 10–12). Bachillerato programmes vary.",
+    "ID": "Kurikulum Merdeka learning outcomes for phases D (grades 7–9), E (10) and F (11–12). FocusDeck suggests a year sequence within each phase.",
+    "PK": "National Curriculum of Pakistan. Grades 6–8 cover middle school, 9–10 secondary and 11–12 higher secondary. Provincial boards and subject groups vary.",
+    "NG": "NERDC curricula for junior secondary (JSS 1–3, grades 7–9) and senior secondary (SSS 1–3, grades 10–12). Senior subject choices vary.",
+    "RU": "Federal State Educational Standards (FGOS) and federal subject programmes for basic (grades 5–9) and secondary (10–11) general education. School profiles vary.",
+    "OTHER": "General FocusDeck study frameworks for grades 7–9. Adapt these topics to your local curriculum."
+  },
   "regions": {
     "CN": [
       {
@@ -7,6 +25,7 @@
         "name": "数学",
         "edition": "人教版 · 2011 课标",
         "source": "人民教育出版社初中数学上下册目录，按第 1 至 29 章排列。",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "有理数",
@@ -50,6 +69,7 @@
         "name": "英语",
         "edition": "译林版 · 2011 课标",
         "source": "译林出版社初中英语上下册单元目录，按学期编号。",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "上 Unit 1 · This is me!",
@@ -108,6 +128,7 @@
         "name": "物理",
         "edition": "苏科版 · 2011 课标",
         "source": "江苏凤凰科学技术出版社八、九年级物理目录。七年级为自编启蒙框架，无对应教材。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "启蒙 · 测量与单位",
@@ -143,6 +164,7 @@
         "name": "语文",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "现代文阅读",
@@ -169,6 +191,7 @@
         "name": "历史",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "时代背景",
@@ -195,6 +218,7 @@
         "name": "地理",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "地图与地形",
@@ -221,6 +245,7 @@
         "name": "生物",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "细胞",
@@ -247,6 +272,7 @@
         "name": "化学",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "物质与性质",
@@ -273,6 +299,7 @@
         "name": "道德与法治",
         "edition": "可编辑框架",
         "source": "FocusDeck 自编学习主题，非教材目录。",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "个人与集体",
@@ -301,6 +328,7 @@
         "name": "Mathematics",
         "edition": "Common Core",
         "source": "FocusDeck topic outline based on CCSS. Grade 9 uses selected high school standards.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Ratios and percent change",
@@ -332,6 +360,7 @@
         "name": "English Language Arts",
         "edition": "Common Core",
         "source": "FocusDeck topic outline based on CCSS. Grade 9 uses selected high school standards.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Text evidence and inference",
@@ -364,6 +393,7 @@
         "name": "Maths",
         "edition": "National Curriculum · KS3",
         "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Integers and fractions",
@@ -390,6 +420,7 @@
         "name": "English",
         "edition": "National Curriculum · KS3",
         "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Fiction and inference",
@@ -416,6 +447,7 @@
         "name": "Science",
         "edition": "National Curriculum · KS3",
         "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Cells and tissues",
@@ -442,6 +474,7 @@
         "name": "History",
         "edition": "National Curriculum · KS3",
         "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Medieval power",
@@ -465,6 +498,7 @@
         "name": "Geography",
         "edition": "National Curriculum · KS3",
         "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "sourceLevel": "verified-outline",
         "grades": {
           "7": [
             "Maps and scale",
@@ -484,12 +518,2970 @@
         }
       }
     ],
+    "CA": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "BC Curriculum",
+        "source": "British Columbia Mathematics 7–9, Foundations of Mathematics and Pre-calculus 10, then Pre-calculus 11–12. Selected outcomes from one pathway.",
+        "sourceLevel": "verified-outline",
+        "grades": {
+          "7": [
+            "Integer operations",
+            "Fractions and percentages",
+            "Two-step equations",
+            "Circles and circle graphs"
+          ],
+          "8": [
+            "Powers and roots",
+            "Proportional reasoning",
+            "Surface area and volume",
+            "Theoretical probability"
+          ],
+          "9": [
+            "Exponent rules",
+            "Polynomial arithmetic",
+            "Linear relations in two variables",
+            "Budgeting and statistics"
+          ],
+          "10": [
+            "Factoring polynomials",
+            "Linear systems",
+            "Right triangle trigonometry",
+            "Financial literacy"
+          ],
+          "11": [
+            "Radical equations",
+            "Quadratic graphs and roots",
+            "Solving inequalities",
+            "The unit circle"
+          ],
+          "12": [
+            "Function transformations",
+            "Polynomial graphs",
+            "Logarithms and exponentials",
+            "Trigonometric identities"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "BC Curriculum",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Fossils in the Rockies"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Plate boundaries in British Columbia"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Carbon cycles in boreal forests"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Tracking Pacific storms"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Stream biodiversity surveys"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Glacial change in the Rockies"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English Language Arts",
+        "edition": "BC Curriculum",
+        "source": "Suggested reading, writing and speaking practice with local literature and media.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "First Nations oral narratives"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Writing a community profile"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Canadian historical fiction"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Canadian documentary film"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Contemporary Indigenous authors"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Canadian essays and memoir"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Studies",
+        "edition": "BC Curriculum",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Early civilisations",
+            "Origins of government",
+            "Trade along the Silk Roads",
+            "Comparing ancient laws"
+          ],
+          "8": [
+            "Medieval societies",
+            "Indigenous trade networks",
+            "Ocean exploration",
+            "Early colonial encounters"
+          ],
+          "9": [
+            "Revolutions and industry",
+            "Canadian Confederation",
+            "Treaties and land",
+            "Migration to Canada"
+          ],
+          "10": [
+            "Canada in the world wars",
+            "Residential schools and reconciliation",
+            "The Charter of Rights and Freedoms",
+            "Canadian federalism"
+          ],
+          "11": [
+            "Comparing political systems",
+            "Canada and the Cold War",
+            "Human rights movements",
+            "Regional economies"
+          ],
+          "12": [
+            "Land use and Indigenous governance",
+            "Resource policy",
+            "Migration case studies",
+            "Local history research"
+          ]
+        }
+      }
+    ],
+    "AU": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "ACARA",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Integer operations",
+            "Ratios and percentages",
+            "Algebraic expressions",
+            "Comparing data sets"
+          ],
+          "8": [
+            "Linear graphs",
+            "Ratios and rates",
+            "Pythagoras’ theorem",
+            "Random samples"
+          ],
+          "9": [
+            "Scientific notation",
+            "Binomial products",
+            "Right triangle trigonometry",
+            "Sampling variation"
+          ],
+          "10": [
+            "Simultaneous equations",
+            "Quadratic graphs",
+            "Geometric reasoning",
+            "Bivariate data"
+          ],
+          "11": [
+            "Linear models",
+            "Matrices",
+            "Consumer arithmetic",
+            "Univariate data"
+          ],
+          "12": [
+            "Recurrence relations",
+            "Loans and annuities",
+            "Networks",
+            "Time series"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "ACARA",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Food webs in the outback"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Australia’s mineral resources"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Fire ecology and bush regeneration"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Changing reef ecosystems"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Salinity in the Murray–Darling Basin"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Solar energy in Australian towns"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "ACARA",
+        "source": "Suggested reading, writing and speaking practice with local literature and media.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "First Nations storytelling"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Australian ballads"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Representations of rural Australia"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Aboriginal and Torres Strait Islander writing"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Australian theatre"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Australian voices in film"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "ACARA",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Deep time history of Australia",
+            "Ancient Egypt",
+            "Life in ancient China",
+            "Archaeological evidence"
+          ],
+          "8": [
+            "Medieval Europe",
+            "The Asia-Pacific world",
+            "Trade across the Indian Ocean",
+            "Contact and conquest"
+          ],
+          "9": [
+            "The Industrial Revolution",
+            "Colonisation and resistance",
+            "Australian Federation",
+            "The First World War"
+          ],
+          "10": [
+            "The Second World War",
+            "Rights and freedoms in Australia",
+            "Post-war migration",
+            "Environmental movements"
+          ],
+          "11": [
+            "Revolutions and reform",
+            "Nationalism",
+            "Modernisation in Asia",
+            "Evaluating propaganda"
+          ],
+          "12": [
+            "The Cold War in Asia",
+            "Decolonisation",
+            "Australian foreign policy",
+            "Historical interpretations"
+          ]
+        }
+      }
+    ],
+    "DE": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "KMK Bildungsstandards",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Whole numbers and place value",
+            "Factors and multiples",
+            "Equivalent fractions",
+            "Perimeter and area"
+          ],
+          "6": [
+            "Decimal operations",
+            "Ratios and percentages",
+            "Coordinate grids",
+            "Angles and symmetry"
+          ],
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ],
+          "13": [
+            "Integration techniques",
+            "Planes and lines in space",
+            "Binomial models",
+            "Testing hypotheses"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "KMK Bildungsstandards",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Plant structures",
+            "Animal habitats",
+            "States of matter",
+            "Light and shadows",
+            "Forest floor ecosystems"
+          ],
+          "6": [
+            "Food webs",
+            "Human organ systems",
+            "Mixtures and separation",
+            "Forces and motion",
+            "River habitats along the Rhine"
+          ],
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Energy in a wind turbine"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Air quality in industrial regions"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Acid rain and forest health"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "The electricity grid in Germany"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Monitoring the North Sea coast"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Energy storage and transport"
+          ],
+          "13": [
+            "Population dynamics",
+            "Organic reactions",
+            "Quantum models",
+            "Uncertainty in experiments",
+            "German climate records"
+          ]
+        }
+      },
+      {
+        "id": "german",
+        "name": "German",
+        "edition": "KMK Bildungsstandards",
+        "source": "FocusDeck reading, writing and literature topics for German. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Reading folktales",
+            "Writing a description",
+            "Sentence boundaries",
+            "Retelling a story",
+            "Nouns and grammatical gender"
+          ],
+          "6": [
+            "Plot and setting",
+            "Poetry and rhythm",
+            "Paragraph structure",
+            "Oral storytelling",
+            "The four German cases"
+          ],
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Word order in subordinate clauses"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Indirect speech with Konjunktiv I"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "German short stories"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Prose of the Weimar era"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Enlightenment drama"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Romantic poetry"
+          ],
+          "13": [
+            "Literary movements",
+            "Language and power",
+            "Extended critical writing",
+            "Oral examination practice",
+            "Modern German-language novels"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "KMK Bildungsstandards",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Greetings and introductions",
+            "Classroom instructions",
+            "Describing people",
+            "Simple questions"
+          ],
+          "6": [
+            "Daily routines",
+            "Time and frequency",
+            "Asking for directions",
+            "Writing a postcard"
+          ],
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ],
+          "13": [
+            "Idioms and register",
+            "Analysing speeches",
+            "Writing a critical response",
+            "Leading a discussion"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "FocusDeck · Germany",
+        "source": "FocusDeck history suggestions. Follow the syllabus of your Land for history.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Family timelines",
+            "Archaeology",
+            "Early farming",
+            "Ancient Egypt"
+          ],
+          "6": [
+            "Greek city-states",
+            "Rome and the frontier",
+            "The early Middle Ages",
+            "Life in monasteries"
+          ],
+          "7": [
+            "Medieval towns",
+            "The Hanseatic League",
+            "The Reformation",
+            "Religious conflicts"
+          ],
+          "8": [
+            "Absolutism",
+            "The Enlightenment",
+            "The French Revolution",
+            "Industrialisation in the Ruhr"
+          ],
+          "9": [
+            "The revolutions of 1848",
+            "German unification",
+            "Imperialism",
+            "The First World War"
+          ],
+          "10": [
+            "The Weimar Republic",
+            "Nazi dictatorship and the Holocaust",
+            "The Second World War",
+            "Division of Germany"
+          ],
+          "11": [
+            "East and West Germany",
+            "European integration",
+            "The fall of the Berlin Wall",
+            "Reunification"
+          ],
+          "12": [
+            "Constitutional change",
+            "National identities",
+            "Migration and labour",
+            "Memory and memorials"
+          ],
+          "13": [
+            "Comparing democracies",
+            "History of European borders",
+            "Debates over remembrance",
+            "Research with archives"
+          ]
+        }
+      }
+    ],
+    "FR": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "Programmes officiels",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Decimal operations",
+            "Ratios and percentages",
+            "Coordinate grids",
+            "Angles and symmetry"
+          ],
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "Programmes officiels",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Food webs",
+            "Human organ systems",
+            "Mixtures and separation",
+            "Forces and motion",
+            "Habitats of the French coast"
+          ],
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Water quality in the Loire"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Volcanism in Auvergne"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Energy use in French homes"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Biodiversity in the Alps"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Carbon storage in French forests"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Electricity production in France"
+          ]
+        }
+      },
+      {
+        "id": "french",
+        "name": "French",
+        "edition": "Programmes officiels",
+        "source": "FocusDeck reading, writing and literature topics for French. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Plot and setting",
+            "Poetry and rhythm",
+            "Paragraph structure",
+            "Oral storytelling",
+            "Myths and the origins of French words"
+          ],
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Medieval adventure stories"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "French realist fiction"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Autobiography in French"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "French comedy and tragedy"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Poetry from Baudelaire onwards"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Francophone literature"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "Programmes officiels",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Daily routines",
+            "Time and frequency",
+            "Asking for directions",
+            "Writing a postcard"
+          ],
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History and Geography",
+        "edition": "Programmes officiels",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Early humans",
+            "Ancient Greece and Rome",
+            "Living in cities",
+            "Low-density landscapes"
+          ],
+          "7": [
+            "Medieval societies",
+            "Renaissance humanism",
+            "Population and development",
+            "Water resources"
+          ],
+          "8": [
+            "Atlantic trade and slavery",
+            "The French Revolution",
+            "Industrial Europe",
+            "Global urbanisation"
+          ],
+          "9": [
+            "The world wars",
+            "The Fifth Republic",
+            "French regions",
+            "France in the European Union"
+          ],
+          "10": [
+            "The ancient Mediterranean",
+            "State formation in France",
+            "Societies and hazards",
+            "Migration"
+          ],
+          "11": [
+            "Revolution and empire",
+            "Republican France",
+            "The First World War",
+            "Metropolitan growth"
+          ],
+          "12": [
+            "World politics since 1929",
+            "Decolonisation",
+            "European integration",
+            "Seas and global trade"
+          ]
+        }
+      }
+    ],
+    "JP": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "MEXT Course of Study",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Signed numbers",
+            "Linear equations",
+            "Direct and inverse proportion",
+            "Plane and solid figures"
+          ],
+          "8": [
+            "Simultaneous equations",
+            "Linear functions",
+            "Proofs of congruence",
+            "Probability"
+          ],
+          "9": [
+            "Square roots",
+            "Quadratic equations",
+            "Graphs of y = ax²",
+            "Similar figures"
+          ],
+          "10": [
+            "Expressions and sets",
+            "Quadratic functions",
+            "Trigonometric ratios",
+            "Data analysis"
+          ],
+          "11": [
+            "Complex numbers",
+            "Exponential and logarithmic functions",
+            "Trigonometric functions",
+            "Polynomial differentiation"
+          ],
+          "12": [
+            "Limits of functions",
+            "Differentiation techniques",
+            "Definite integrals",
+            "Areas and volumes"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "MEXT Course of Study",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Earthquakes and island arcs"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Seasonal winds in Japan"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Energy resources in Japan"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Coastal tsunami records"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Rice field ecology"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Nuclear energy and the environment"
+          ]
+        }
+      },
+      {
+        "id": "japanese",
+        "name": "Japanese",
+        "edition": "MEXT Course of Study",
+        "source": "FocusDeck reading, writing and literature topics for Japanese. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Kanji and compound words"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Classical tales and modern retellings"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Reading newspaper editorials"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Modern Japanese fiction"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Classical Japanese grammar"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Japanese literary criticism"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "MEXT Course of Study",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Studies",
+        "edition": "MEXT Course of Study",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Mapping the Japanese archipelago",
+            "Early Japan",
+            "Buddhism and state formation",
+            "Regional climates"
+          ],
+          "8": [
+            "Samurai governments",
+            "Edo society",
+            "Trade and isolation",
+            "Japanese regional economies"
+          ],
+          "9": [
+            "Meiji reforms",
+            "Japan and the world wars",
+            "The post-war constitution",
+            "Local government"
+          ],
+          "10": [
+            "Global trade routes",
+            "Industrialisation in East Asia",
+            "Urban Japan",
+            "Disaster preparedness"
+          ],
+          "11": [
+            "The Tokugawa economy",
+            "Imperial expansion",
+            "Post-war reconstruction",
+            "Population ageing"
+          ],
+          "12": [
+            "Civil rights and participation",
+            "Economic growth in Japan",
+            "Regional cooperation",
+            "Historical source research"
+          ]
+        }
+      }
+    ],
+    "KR": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "National Curriculum · 2022",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "National Curriculum · 2022",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Tidal flats on the west coast"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Summer monsoons in Korea"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Urban heat in Seoul"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Water quality in the Han River"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Coastal renewable energy"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Forest restoration in Korea"
+          ]
+        }
+      },
+      {
+        "id": "korean",
+        "name": "Korean",
+        "edition": "National Curriculum · 2022",
+        "source": "FocusDeck reading, writing and literature topics for Korean. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Hangul spelling and pronunciation"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Traditional Korean narratives"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Honorifics and speech levels"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Modern Korean short fiction"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Sijo poetry"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Korean media criticism"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "National Curriculum · 2022",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Studies",
+        "edition": "National Curriculum · 2022",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Landforms of the Korean peninsula",
+            "Early kingdoms",
+            "Cultural exchange in Asia",
+            "Community decision-making"
+          ],
+          "8": [
+            "Goryeo society",
+            "Joseon institutions",
+            "The creation of Hangul",
+            "Regional trade"
+          ],
+          "9": [
+            "Colonial rule and independence",
+            "The Korean War",
+            "Democratisation",
+            "Constitutional rights"
+          ],
+          "10": [
+            "Korean cultural heritage",
+            "Population change",
+            "Markets and inequality",
+            "Human rights"
+          ],
+          "11": [
+            "Industrial growth in Korea",
+            "Urbanisation",
+            "Political participation",
+            "Interpreting economic data"
+          ],
+          "12": [
+            "Division of the peninsula",
+            "International relations",
+            "Social change",
+            "Investigating local history"
+          ]
+        }
+      }
+    ],
+    "BR": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "BNCC",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Decimal operations",
+            "Ratios and percentages",
+            "Coordinate grids",
+            "Angles and symmetry"
+          ],
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "BNCC",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Food webs",
+            "Human organ systems",
+            "Mixtures and separation",
+            "Forces and motion",
+            "Water cycles in the Amazon"
+          ],
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Biomes of the Cerrado"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Hydropower in Brazil"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Atlantic Forest restoration"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Deforestation and carbon budgets"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Biofuels from sugarcane"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Coastal biodiversity in Brazil"
+          ]
+        }
+      },
+      {
+        "id": "portuguese",
+        "name": "Portuguese",
+        "edition": "BNCC",
+        "source": "FocusDeck reading, writing and literature topics for Portuguese. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Plot and setting",
+            "Poetry and rhythm",
+            "Paragraph structure",
+            "Oral storytelling",
+            "Brazilian legends"
+          ],
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Cordel literature"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Crônicas and everyday life"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Brazilian modernist poetry"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Portuguese language variation"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Brazilian realist novels"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Afro-Brazilian authors"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "BNCC",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Daily routines",
+            "Time and frequency",
+            "Asking for directions",
+            "Writing a postcard"
+          ],
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "BNCC",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Archaeology in the Americas",
+            "Ancient African societies",
+            "Greece and Rome",
+            "Medieval worlds"
+          ],
+          "7": [
+            "Indigenous societies of Brazil",
+            "Atlantic voyages",
+            "Portuguese colonisation",
+            "Enslavement and resistance"
+          ],
+          "8": [
+            "Brazilian independence",
+            "The empire of Brazil",
+            "Abolition and citizenship",
+            "The early republic"
+          ],
+          "9": [
+            "The Vargas era",
+            "Military dictatorship",
+            "Democratic transition",
+            "The 1988 Constitution"
+          ],
+          "10": [
+            "Work and inequality",
+            "Brazilian urbanisation",
+            "African diasporas",
+            "Cultural identity"
+          ],
+          "11": [
+            "Land ownership",
+            "Migration within Brazil",
+            "Political institutions",
+            "Social movements"
+          ],
+          "12": [
+            "Brazil in global trade",
+            "Environmental history",
+            "Human rights",
+            "Oral history project"
+          ]
+        }
+      }
+    ],
+    "MX": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "SEP · Phase 6 / MCCEMS",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "SEP · Phase 6 / MCCEMS",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Biodiversity in Mexican cloud forests"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Motion along a seismic fault"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Minerals and metals in Mexico"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Water supply in Mexico City"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Geothermal energy in Mexico"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Ecology of the Gulf of California"
+          ]
+        }
+      },
+      {
+        "id": "spanish",
+        "name": "Spanish",
+        "edition": "SEP · Phase 6 / MCCEMS",
+        "source": "FocusDeck reading, writing and literature topics for Spanish. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Indigenous languages of Mexico"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Mexican short stories"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Mexican corridos"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Spanish register and dialect"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Mexican poetry"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Mexican essays and journalism"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "SEP · Phase 6 / MCCEMS",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "SEP · Phase 6 / MCCEMS",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Mesoamerican civilisations",
+            "The Mexica and their neighbours",
+            "Spanish conquest",
+            "Indigenous resistance"
+          ],
+          "8": [
+            "New Spain",
+            "Colonial society",
+            "The independence movement",
+            "Nineteenth-century reforms"
+          ],
+          "9": [
+            "The Porfiriato",
+            "The Mexican Revolution",
+            "The 1917 Constitution",
+            "Social movements"
+          ],
+          "10": [
+            "Regional identities",
+            "Migration to cities",
+            "Mexican federalism",
+            "Community participation"
+          ],
+          "11": [
+            "Land reform",
+            "Industrial growth",
+            "Labour movements",
+            "International trade"
+          ],
+          "12": [
+            "Democratic change",
+            "Border communities",
+            "Cultural heritage",
+            "Local archival research"
+          ]
+        }
+      }
+    ],
+    "ID": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "Kurikulum Merdeka",
+        "source": "Kurikulum Merdeka, Capaian Pembelajaran Matematika (phases D–F). Topics follow phase outcomes. The year split is a suggestion.",
+        "sourceLevel": "verified-outline",
+        "grades": {
+          "7": [
+            "Rational numbers",
+            "Scale and ratios",
+            "Algebraic expressions",
+            "Representing data"
+          ],
+          "8": [
+            "Linear equations",
+            "Gradients and graphs",
+            "Pythagoras’ theorem",
+            "Comparing distributions"
+          ],
+          "9": [
+            "Linear systems",
+            "Similarity and congruence",
+            "Geometric transformations",
+            "Relative frequency"
+          ],
+          "10": [
+            "Exponents and sequences",
+            "Quadratic functions",
+            "Trigonometric ratios",
+            "Box plots"
+          ],
+          "11": [
+            "Compound interest",
+            "Inverse and composite functions",
+            "Circle theorems",
+            "Bivariate data"
+          ],
+          "12": [
+            "Annuities and loans",
+            "Transforming functions",
+            "Arc lengths and sectors",
+            "Conditional probability"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "Kurikulum Merdeka",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Mangrove food webs"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Volcanoes on Java"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Coral reef biodiversity"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Geothermal energy in Indonesia"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Rainforests in Kalimantan"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Monsoons and agriculture"
+          ]
+        }
+      },
+      {
+        "id": "indonesian",
+        "name": "Indonesian",
+        "edition": "Kurikulum Merdeka",
+        "source": "FocusDeck reading, writing and literature topics for Indonesian. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Indonesian affixes"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Pantun and oral traditions"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Indonesian news writing"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Regional folklore in translation"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Modern Indonesian fiction"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Indonesian literary essays"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "Kurikulum Merdeka",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Studies",
+        "edition": "Kurikulum Merdeka",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Mapping the archipelago",
+            "Early kingdoms",
+            "Maritime trade",
+            "Local communities"
+          ],
+          "8": [
+            "Hindu and Buddhist heritage",
+            "Islamic sultanates",
+            "Colonial trade networks",
+            "Natural resources"
+          ],
+          "9": [
+            "The national awakening",
+            "Independence in 1945",
+            "Regional diversity",
+            "Economic development"
+          ],
+          "10": [
+            "Historical sources",
+            "Population patterns",
+            "Economic choices",
+            "Social interaction"
+          ],
+          "11": [
+            "Colonial policy",
+            "Nationalism",
+            "The independence struggle",
+            "Constitutional change"
+          ],
+          "12": [
+            "Reformasi",
+            "ASEAN cooperation",
+            "Urbanisation",
+            "Community research"
+          ]
+        }
+      }
+    ],
+    "PK": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "National Curriculum of Pakistan",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Decimal operations",
+            "Ratios and percentages",
+            "Coordinate grids",
+            "Angles and symmetry"
+          ],
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "National Curriculum of Pakistan",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Food webs",
+            "Human organ systems",
+            "Mixtures and separation",
+            "Forces and motion",
+            "Indus river ecosystems"
+          ],
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Melting glaciers in the Karakoram"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Irrigation in Punjab"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Salt deposits in the Salt Range"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Solar energy in Balochistan"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Floodplain soils and farming"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Air pollution in urban Pakistan"
+          ]
+        }
+      },
+      {
+        "id": "urdu",
+        "name": "Urdu",
+        "edition": "National Curriculum of Pakistan",
+        "source": "FocusDeck reading, writing and literature topics for Urdu. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Plot and setting",
+            "Poetry and rhythm",
+            "Paragraph structure",
+            "Oral storytelling",
+            "Urdu idioms and proverbs"
+          ],
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Urdu folktales"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Urdu narrative prose"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Reading a ghazal"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Modern Urdu drama"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Urdu literary movements"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Urdu criticism and essays"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "National Curriculum of Pakistan",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Daily routines",
+            "Time and frequency",
+            "Asking for directions",
+            "Writing a postcard"
+          ],
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ],
+          "12": [
+            "Academic vocabulary",
+            "Comparing viewpoints",
+            "Synthesising sources",
+            "Speaking in a debate"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History and Pakistan Studies",
+        "edition": "National Curriculum of Pakistan",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "6": [
+            "Early farming",
+            "The Indus Valley civilisation",
+            "Ancient empires",
+            "Gandhara"
+          ],
+          "7": [
+            "Early Islamic societies",
+            "The Delhi Sultanate",
+            "The Mughal Empire",
+            "Regional trade routes"
+          ],
+          "8": [
+            "Colonial rule in South Asia",
+            "The events of 1857",
+            "The Pakistan Movement",
+            "Independence and partition"
+          ],
+          "9": [
+            "Physical regions of Pakistan",
+            "The Indus basin",
+            "Population and settlement",
+            "Natural resources"
+          ],
+          "10": [
+            "Constitutional history",
+            "Federal institutions",
+            "Rights and responsibilities",
+            "Pakistan in world affairs"
+          ],
+          "11": [
+            "Languages and cultures",
+            "Agriculture and industry",
+            "Regional development",
+            "Trade and transport"
+          ],
+          "12": [
+            "Democracy and governance",
+            "Economic policy",
+            "Regional cooperation",
+            "Interpreting historical sources"
+          ]
+        }
+      }
+    ],
+    "NG": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "NERDC",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ],
+          "12": [
+            "Rates of change",
+            "Optimisation",
+            "Areas under curves",
+            "Probability distributions"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "NERDC",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Savanna food chains"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Erosion in southeastern Nigeria"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Water quality in the Niger Delta"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Tropical rainfall and agriculture"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Solar power in northern Nigeria"
+          ],
+          "12": [
+            "Gene expression",
+            "Chemical equilibrium",
+            "Electromagnetic induction",
+            "Evidence for atomic models",
+            "Biodiversity in Nigerian wetlands"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "NERDC",
+        "source": "Suggested reading, writing and speaking practice with local literature and media.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Nigerian folktales"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "West African oral poetry"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Nigerian short stories"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Nigerian drama"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "West African novels"
+          ],
+          "12": [
+            "Comparative literature",
+            "Critical perspectives",
+            "Independent research",
+            "Defending an interpretation",
+            "Nigerian public speeches"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History and Citizenship",
+        "edition": "NERDC",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "7": [
+            "Sources of Nigerian history",
+            "Nok culture",
+            "Early communities",
+            "Civic responsibilities"
+          ],
+          "8": [
+            "Kanem-Bornu",
+            "Hausa city-states",
+            "Oyo and Benin kingdoms",
+            "Trans-Saharan trade"
+          ],
+          "9": [
+            "Atlantic slave trade",
+            "Colonial administration",
+            "Nigerian nationalism",
+            "Independence"
+          ],
+          "10": [
+            "The First Republic",
+            "The Nigerian Civil War",
+            "Military rule",
+            "The return to democracy"
+          ],
+          "11": [
+            "Nigerian federalism",
+            "Elections",
+            "Fundamental rights",
+            "Community leadership"
+          ],
+          "12": [
+            "Nigeria and ECOWAS",
+            "Economic diversification",
+            "Cultural heritage",
+            "Local history interviews"
+          ]
+        }
+      }
+    ],
+    "RU": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "FGOS",
+        "source": "Suggested progression from number and geometry to senior mathematics. Adjust for your course.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Whole numbers and place value",
+            "Factors and multiples",
+            "Equivalent fractions",
+            "Perimeter and area"
+          ],
+          "6": [
+            "Decimal operations",
+            "Ratios and percentages",
+            "Coordinate grids",
+            "Angles and symmetry"
+          ],
+          "7": [
+            "Signed numbers",
+            "Proportional relationships",
+            "Linear equations",
+            "Area and circumference"
+          ],
+          "8": [
+            "Exponents and roots",
+            "Straight-line graphs",
+            "Pythagoras’ theorem",
+            "Samples and probability"
+          ],
+          "9": [
+            "Polynomial expressions",
+            "Simultaneous equations",
+            "Similarity and scale",
+            "Data distributions"
+          ],
+          "10": [
+            "Quadratic functions",
+            "Right triangle trigonometry",
+            "Geometric proofs",
+            "Conditional probability"
+          ],
+          "11": [
+            "Sequences and series",
+            "Exponential models",
+            "Trigonometric functions",
+            "Vectors and coordinates"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "FGOS",
+        "source": "Combined biology, chemistry, physics and local investigations. Choose the topics taught in your science courses.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Plant structures",
+            "Animal habitats",
+            "States of matter",
+            "Light and shadows",
+            "Habitats in the taiga"
+          ],
+          "6": [
+            "Food webs",
+            "Human organ systems",
+            "Mixtures and separation",
+            "Forces and motion",
+            "Seasonal change in Siberia"
+          ],
+          "7": [
+            "Cell structure",
+            "Particle models",
+            "Heat transfer",
+            "Ecosystems and adaptation",
+            "Freshwater ecology of Lake Baikal"
+          ],
+          "8": [
+            "Digestion and respiration",
+            "Elements and compounds",
+            "Waves and sound",
+            "Electric circuits",
+            "Thermal insulation in cold climates"
+          ],
+          "9": [
+            "Inheritance and variation",
+            "Chemical reactions",
+            "Motion and forces",
+            "Earth systems",
+            "Minerals in the Urals"
+          ],
+          "10": [
+            "Evolution and selection",
+            "Chemical bonding",
+            "Energy conversions",
+            "Climate data",
+            "Permafrost and carbon cycles"
+          ],
+          "11": [
+            "Cell division",
+            "Reaction rates",
+            "Momentum and collisions",
+            "Fields and charges",
+            "Arctic climate observations"
+          ]
+        }
+      },
+      {
+        "id": "russian",
+        "name": "Russian",
+        "edition": "FGOS",
+        "source": "FocusDeck reading, writing and literature topics for Russian. Texts and year assignments are suggestions.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Reading folktales",
+            "Writing a description",
+            "Sentence boundaries",
+            "Retelling a story",
+            "Russian spelling patterns"
+          ],
+          "6": [
+            "Plot and setting",
+            "Poetry and rhythm",
+            "Paragraph structure",
+            "Oral storytelling",
+            "Noun cases and agreement"
+          ],
+          "7": [
+            "Character and motivation",
+            "Narrative point of view",
+            "Direct and reported speech",
+            "Writing a short story",
+            "Participles and punctuation"
+          ],
+          "8": [
+            "Figurative language",
+            "Comparing news reports",
+            "Building an argument",
+            "Debating a motion",
+            "Simple sentence structure"
+          ],
+          "9": [
+            "Drama and dialogue",
+            "Authorial voice",
+            "Evidence in essays",
+            "Editing for clarity",
+            "Complex sentence structure"
+          ],
+          "10": [
+            "Close reading of prose",
+            "Poetic form",
+            "Rhetoric in speeches",
+            "Writing a commentary",
+            "Russian literary styles"
+          ],
+          "11": [
+            "Literature in context",
+            "Contrasting interpretations",
+            "Evaluating sources",
+            "Writing a research essay",
+            "Russian rhetoric and argument"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "FGOS",
+        "source": "Suggested English language practice. Adjust the level to match your class.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Greetings and introductions",
+            "Classroom instructions",
+            "Describing people",
+            "Simple questions"
+          ],
+          "6": [
+            "Daily routines",
+            "Time and frequency",
+            "Asking for directions",
+            "Writing a postcard"
+          ],
+          "7": [
+            "Talking about past events",
+            "Comparisons",
+            "Reading short stories",
+            "Writing an informal email"
+          ],
+          "8": [
+            "Future plans",
+            "Giving advice",
+            "Listening for details",
+            "Writing a travel guide"
+          ],
+          "9": [
+            "Conditional sentences",
+            "Reported speech",
+            "Reading news articles",
+            "Expressing an opinion"
+          ],
+          "10": [
+            "Relative clauses",
+            "Narrative tenses",
+            "Summarising an article",
+            "Giving a presentation"
+          ],
+          "11": [
+            "Formal correspondence",
+            "Interpreting tone",
+            "Discussing evidence",
+            "Writing an argument"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "FGOS",
+        "source": "FocusDeck selection of historical and social themes. Adapt the sequence to your school.",
+        "sourceLevel": "framework",
+        "grades": {
+          "5": [
+            "Early societies",
+            "Ancient Egypt",
+            "Ancient Greece",
+            "Ancient Rome"
+          ],
+          "6": [
+            "Medieval Europe",
+            "Early Rus’",
+            "Mongol expansion",
+            "The rise of Moscow"
+          ],
+          "7": [
+            "The Renaissance",
+            "Early modern Russia",
+            "The Time of Troubles",
+            "The first Romanovs"
+          ],
+          "8": [
+            "Russia under Peter I",
+            "The Enlightenment",
+            "Catherine II",
+            "The French Revolution"
+          ],
+          "9": [
+            "The Napoleonic Wars",
+            "The emancipation of the serfs",
+            "Industrialisation",
+            "The 1905 Revolution"
+          ],
+          "10": [
+            "The First World War",
+            "The revolutions of 1917",
+            "Soviet society",
+            "The Second World War"
+          ],
+          "11": [
+            "The Cold War",
+            "Late Soviet reforms",
+            "Dissolution of the USSR",
+            "Post-Soviet society"
+          ]
+        }
+      }
+    ],
     "OTHER": [
       {
         "id": "math",
         "name": "Mathematics",
         "edition": "General framework",
         "source": "Original FocusDeck outline. Adapt to your course.",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "Numbers",
@@ -516,6 +3508,7 @@
         "name": "Language Arts",
         "edition": "General framework",
         "source": "Original FocusDeck outline. Adapt to your course.",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "Reading",
@@ -542,6 +3535,7 @@
         "name": "Science",
         "edition": "General framework",
         "source": "Original FocusDeck outline. Adapt to your course.",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "Observation",
@@ -568,6 +3562,7 @@
         "name": "Social Studies",
         "edition": "General framework",
         "source": "Original FocusDeck outline. Adapt to your course.",
+        "sourceLevel": "framework",
         "grades": {
           "7": [
             "Maps",

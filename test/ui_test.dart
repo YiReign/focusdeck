@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/main.dart';
 import 'package:focusdeck/ui/shell.dart';
@@ -12,9 +13,36 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pump();
 }
 
-Future<void> onboard(WidgetTester tester, {bool us = false}) async {
-  await tester.pumpWidget(const FocusDeckApp());
+// Decode the large asset outside the widget test's fake clock.
+class _TestBundle extends CachingAssetBundle {
+  _TestBundle(this.catalog);
+  final String catalog;
+
+  @override
+  Future<ByteData> load(String key) => rootBundle.load(key);
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async =>
+      key == 'assets/curriculum.json'
+      ? catalog
+      : super.loadString(key, cache: cache);
+}
+
+Future<void> openSetup(WidgetTester tester) async {
+  final catalog = await tester.runAsync(
+    () => rootBundle.loadString('assets/curriculum.json'),
+  );
+  await tester.pumpWidget(
+    DefaultAssetBundle(
+      bundle: _TestBundle(catalog!),
+      child: const FocusDeckApp(),
+    ),
+  );
   await tester.pumpAndSettle();
+}
+
+Future<void> onboard(WidgetTester tester, {bool us = false}) async {
+  await openSetup(tester);
   await press(tester, us ? 'United States' : '中国 · China');
   await press(tester, us ? 'Mathematics' : '数学');
   await press(tester, '8');
@@ -26,6 +54,38 @@ Future<void> onboard(WidgetTester tester, {bool us = false}) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('Senior subjects create editable chapters on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await openSetup(tester);
+    await tester.scrollUntilVisible(find.text('Nigeria'), 250);
+    await press(tester, 'Nigeria');
+    expect(find.textContaining('NERDC curricula'), findsOneWidget);
+    expect(find.text('Study framework'), findsWidgets);
+    expect(find.byType(Image), findsNothing);
+    await press(tester, 'Mathematics');
+    await press(tester, '12');
+    await tester.ensureVisible(find.text('Science'));
+    await press(tester, 'Science');
+    await tester.scrollUntilVisible(find.text('Create my plan'), 200);
+    await press(tester, 'Create my plan');
+    await tester.pumpAndSettle();
+    final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+    expect(deck.region, 'NG');
+    expect(deck.grade, 12);
+    expect(deck.language, 'en');
+    expect(deck.exam.subjects.map((s) => s.id), ['math', 'science']);
+    expect(
+      deck.exam.subjects.last.chapters.last.title,
+      'Biodiversity in Nigerian wetlands',
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('小屏可直接选时长，完成一轮后回到今日，三点菜单进入设置', (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -168,6 +228,7 @@ void main() {
       await press(tester, 'United Kingdom');
       await press(tester, 'Maths');
       await tester.scrollUntilVisible(find.text('Create my plan'), 200);
+      await tester.pumpAndSettle();
       await press(tester, 'Create my plan');
       await press(tester, 'Replace');
       await tester.pumpAndSettle();

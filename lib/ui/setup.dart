@@ -104,9 +104,9 @@ class _SetupPageState extends State<SetupPage> {
                     const SizedBox(height: 36),
                     Heading(switch (step) {
                       1 => tr('Country or region', '国家或地区'),
-                      2 => tr('Choose a book', '选择教材'),
+                      2 => tr('Choose a book or outline', '选择教材或大纲'),
                       _ => tr(
-                        region == 'UK'
+                        region == 'UK' || region == 'AU'
                             ? 'Year and subjects'
                             : 'Grade and subjects',
                         '年级与科目',
@@ -122,18 +122,15 @@ class _SetupPageState extends State<SetupPage> {
                         style: bodyStyle,
                       ),
                       const SizedBox(height: 24),
-                      for (final (code, name) in [
-                        ('CN', '中国 · China'),
-                        ('US', tr('United States', '美国')),
-                        ('UK', tr('United Kingdom', '英国')),
-                        ('OTHER', tr('Other', '其他')),
-                      ])
+                      for (final MapEntry(key: code, value: info)
+                          in regions.entries)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
                           child: Press(
                             onTap: () => setState(() {
                               region = code;
                               books = widget.deck.curriculum.books[code]!;
+                              grade = 7;
                             }),
                             child: Glass(
                               radius: 20,
@@ -143,7 +140,7 @@ class _SetupPageState extends State<SetupPage> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        name,
+                                        tr(info.name, info.chineseName),
                                         style: type(
                                           18,
                                           weight: FontWeight.w600,
@@ -164,10 +161,12 @@ class _SetupPageState extends State<SetupPage> {
                       Text(
                         tr(
                           'Start with one subject. You can add more next.',
-                          '先选一本，下一步可多选科目。',
+                          '先选一科，下一步可多选科目。',
                         ),
                         style: bodyStyle,
                       ),
+                      const SizedBox(height: 8),
+                      Text(books.first.regionSource, style: captionStyle),
                       const SizedBox(height: 22),
                       LayoutBuilder(
                         builder: (context, bounds) => Wrap(
@@ -182,27 +181,34 @@ class _SetupPageState extends State<SetupPage> {
                                     first = book;
                                     subjects.add(book);
                                   }),
-                                  child: _Cover(book, i),
+                                  child: _Cover(
+                                    book,
+                                    i,
+                                    book.sourceLevel == 'framework'
+                                        ? tr('Study framework', '学习框架')
+                                        : tr('Curriculum outline', '课程大纲'),
+                                  ),
                                 ),
                               ),
                           ],
                         ),
                       ),
                     ] else ...[
-                      SegmentedButton<int>(
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final year in grades)
-                            ButtonSegment(value: year, label: Text('$year')),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final year in first!.chapters.keys)
+                            ChoiceChip(
+                              label: Text('$year'),
+                              selected: year == grade,
+                              onSelected: (_) => setState(() => grade = year),
+                            ),
                         ],
-                        selected: {grade},
-                        onSelectionChanged: (values) =>
-                            setState(() => grade = values.first),
                       ),
                       const SizedBox(height: 20),
                       Text(
                         tr(
-                          'Chapters are added automatically. You can edit them anytime.',
+                          'Topics are added as editable chapters.',
                           '自动添加章节，之后可随时编辑。',
                         ),
                         style: captionStyle,
@@ -261,7 +267,8 @@ class _SetupPageState extends State<SetupPage> {
 
 // Original typographic covers with a recessed spine and fine contour lines.
 class _Cover extends StatelessWidget {
-  const _Cover(this.book, this.index);
+  const _Cover(this.book, this.index, this.kind);
+  final String kind;
   final Book book;
   final int index;
 
@@ -327,6 +334,8 @@ class _Cover extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(book.edition, style: type(12, color: Colors.white)),
+                const SizedBox(height: 12),
+                Text(kind, style: type(12, color: Colors.white)),
               ],
             ),
           ),

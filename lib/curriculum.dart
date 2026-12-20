@@ -10,15 +10,58 @@ import 'study.dart';
 // TODO: Set to https://YOUR-ALTare-HOST/focusdeck-curriculum.json
 // when the US host is ready. Empty disables requests.
 const defaultCurriculumUrl = '';
-const regionCodes = ['CN', 'US', 'UK', 'OTHER'];
-const grades = [7, 8, 9];
+
+class Region {
+  const Region(this.name, this.chineseName, this.firstGrade, this.lastGrade);
+  final String name;
+  final String chineseName;
+  final int firstGrade;
+  final int lastGrade;
+
+  Iterable<int> get grades sync* {
+    for (var grade = firstGrade; grade <= lastGrade; grade++) {
+      yield grade;
+    }
+  }
+}
+
+// Grade numbers count years of schooling. The region note explains local stages.
+const regions = {
+  'CN': Region('中国 · China', '中国 · China', 7, 9),
+  'US': Region('United States', '美国', 7, 9),
+  'UK': Region('United Kingdom', '英国', 7, 9),
+  'CA': Region('Canada', '加拿大', 7, 12),
+  'AU': Region('Australia', '澳大利亚', 7, 12),
+  'DE': Region('Germany', '德国', 5, 13),
+  'FR': Region('France', '法国', 6, 12),
+  'JP': Region('Japan', '日本', 7, 12),
+  'KR': Region('South Korea', '韩国', 7, 12),
+  'BR': Region('Brazil', '巴西', 6, 12),
+  'MX': Region('Mexico', '墨西哥', 7, 12),
+  'ID': Region('Indonesia', '印度尼西亚', 7, 12),
+  'PK': Region('Pakistan', '巴基斯坦', 6, 12),
+  'NG': Region('Nigeria', '尼日利亚', 7, 12),
+  'RU': Region('Russia', '俄罗斯', 5, 11),
+  'OTHER': Region('Other', '其他', 7, 9),
+};
+final regionCodes = regions.keys;
 
 class Book {
-  Book(this.id, this.name, this.edition, this.source, this.chapters);
+  Book(
+    this.id,
+    this.name,
+    this.edition,
+    this.chapters, {
+    required this.regionSource,
+    required this.source,
+    required this.sourceLevel,
+  });
   final String id;
   final String name;
   final String edition;
+  final String regionSource;
   final String source;
+  final String sourceLevel;
   final Map<int, List<String>> chapters;
 
   Subject subject(int grade, {String instance = ''}) => Subject(
@@ -46,11 +89,17 @@ Catalog parseCatalog(String raw) {
     return value.trim();
   }
 
+  final rowsByRegion = data['regions'];
+  final sources = data['regionSources'];
+  if (rowsByRegion is! Json || sources is! Json) {
+    throw const FormatException('Missing regions or sources');
+  }
   final catalog = <String, List<Book>>{};
   for (final code in regionCodes) {
+    final regionSource = field(sources[code]);
     final books = catalog[code] = <Book>[];
-    final rows = data['regions'][code] as List;
-    if (rows.isEmpty || rows.length > 50) {
+    final rows = rowsByRegion[code];
+    if (rows is! List || rows.isEmpty || rows.length > 50) {
       throw const FormatException('Invalid book count');
     }
     for (final row in rows) {
@@ -60,16 +109,28 @@ Catalog parseCatalog(String raw) {
           books.any((b) => b.id == id || b.name == name)) {
         throw const FormatException('Invalid or duplicate book');
       }
+      final level = field(row['sourceLevel']);
+      if (level != 'verified-outline' && level != 'framework') {
+        throw const FormatException('Invalid source level');
+      }
       final chapters = <int, List<String>>{};
-      for (final grade in grades) {
-        final titles = row['grades']['$grade'] as List;
-        if (titles.isEmpty || titles.length > 200) {
+      for (final grade in regions[code]!.grades) {
+        final titles = row['grades']['$grade'];
+        if (titles is! List || titles.isEmpty || titles.length > 200) {
           throw const FormatException('Invalid chapters');
         }
         chapters[grade] = titles.map(field).toList();
       }
       books.add(
-        Book(id, name, field(row['edition']), field(row['source']), chapters),
+        Book(
+          id,
+          name,
+          field(row['edition']),
+          chapters,
+          regionSource: regionSource,
+          source: field(row['source']),
+          sourceLevel: level,
+        ),
       );
     }
   }

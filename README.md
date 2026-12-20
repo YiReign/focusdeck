@@ -4,7 +4,7 @@ FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/H
 
 ## Start with today’s plan
 
-1. Choose China, United States, United Kingdom or Other. Pick a book, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. All chapters are editable.
+1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. All chapters are editable.
 2. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
 3. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
 4. Tap a task to focus. After a five-minute break, check it off if you finished it. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
@@ -22,7 +22,9 @@ The interface uses a liquid-glass header, floating navigation, a drawn calendar 
 
 ## Curriculum and sources
 
-The catalog covers grades or years 7–9. It contains 20 book and framework entries across four regions, with 301 chapter or topic entries counted across grades. The outlines are starting points. Check the edition and adjust them to your class.
+The catalog has **16 region choices, 77 subject outlines and 1,967 chapter or topic entries** across 437 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
+
+Each cover identifies the kind of outline. A `verified-outline` is based on a named curriculum or standard. This label applies to the outline only. FocusDeck may select topics and suggest a year order. A `framework` contains generated or original study suggestions, including mixed lists with introductory material. The new regions use editable topics throughout. They make no claims about publisher chapter titles or order.
 
 | Region | Coverage | Source and scope |
 | --- | --- | --- |
@@ -32,9 +34,23 @@ The catalog covers grades or years 7–9. It contains 20 book and framework entr
 | China | Six additional subjects | Original editable frameworks for Chinese, history, geography, biology, chemistry and civics. |
 | United States | Mathematics and English language arts | Suggested topics based on Common Core [mathematics](https://www.thecorestandards.org/Math/) and [ELA](https://www.thecorestandards.org/ELA-Literacy/). Grade 9 uses selected high school standards. |
 | United Kingdom | Maths, English, science, history and geography | [England’s National Curriculum](https://www.gov.uk/government/collections/national-curriculum), [Key Stage 3](https://www.gov.uk/national-curriculum/key-stage-3-and-4). FocusDeck suggests the year groupings. Other UK nations have separate curricula. |
+| Canada | Grades 7–12 | Curricula vary by province and territory. [British Columbia Mathematics](https://curriculum.gov.bc.ca/curriculum/mathematics) provides one pathway through Pre-calculus 12. |
+| Australia | Years 7–12 | [ACARA Australian Curriculum](https://www.australiancurriculum.edu.au/f-10-curriculum/f-10-curriculum-overview/). Senior courses vary by state and territory. |
+| Germany | Years 5–13 | [KMK Bildungsstandards](https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungsstandards.html). The Länder and school types determine course sequences. History is a FocusDeck suggestion. |
+| France | Grades 6–12 | Programmes officiels for [collège](https://www.education.gouv.fr/les-programmes-du-college-470408) and suggested lycée pathways. |
+| Japan | Grades 7–12 | [MEXT Course of Study](https://www.mext.go.jp/a_menu/shotou/new-cs/idea/), with three years each of lower and upper secondary. |
+| South Korea | Grades 7–12 | [2022 revised national curriculum](https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&m=040401&opType=N&s=moe), middle and high school. |
+| Brazil | Grades 6–12 | [BNCC](https://basenacionalcomum.mec.gov.br/a-base), final years of ensino fundamental and three years of ensino médio. |
+| Mexico | Grades 7–12 | SEP [Phase 6](https://educacionbasica.sep.gob.mx/wp-content/uploads/2024/06/Programa_Sintetico_Fase_6.pdf) and [MCCEMS](https://dgb.sep.gob.mx/storage/recursos/marco-curricular-comun/XFVjVjC2r1-Documento-base-MCCEMS.pdf). |
+| Indonesia | Grades 7–12 | Kurikulum Merdeka, phases D–F. [Mathematics outcomes](https://repositori.kemendikdasmen.go.id/33608/1/5.%20Final%20Panduan%20Mata%20Pelajaran%20Matematika_12_09_2025_Revisi%203.pdf) are grouped by phase. FocusDeck suggests years. |
+| Pakistan | Grades 6–12 | National Curriculum of Pakistan, including [middle school history](https://ncc.gov.pk/Detail/MmU0N2ZkZGQtYjhhZi00OTNmLWIzMDEtNWI1NDY3MTM4NGYw) and [secondary subject groups](https://ncc.gov.pk/Detail/YmFhODM2NTQtMmI1Mi00MGE5LWE3YTUtNTM4Y2U3ZGY4OGJi). |
+| Nigeria | Grades 7–12 | [NERDC curriculum offerings](https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf), JSS 1–3 and SSS 1–3. |
+| Russia | Grades 5–11 | FGOS and federal programmes, including mathematics for [grades 5–9](https://edsoo.ru/wp-content/uploads/2025/07/2025_ooo_frp_matematika-5-9_baza.pdf) and [grades 10–11](https://edsoo.ru/wp-content/uploads/2025/07/2025_soo_frp_matematika_10_11_baz.pdf). |
 | Other | Mathematics, language arts, science and social studies | Original generic frameworks for adaptation to local courses. |
 
-The three Chinese textbook series follow the 2011 curriculum editions. Newer editions may differ. The catalog contains titles and source notes only. All cover designs are original.
+The 12 expanded regions include mathematics, science, English and history or social studies. Germany, France, Japan, South Korea, Brazil, Mexico, Indonesia, Pakistan and Russia also have a separate local language outline. Senior science combines topics from multiple courses. Students can remove topics outside their chosen track.
+
+The three Chinese textbook series follow the [2011 curriculum standards](https://www.moe.gov.cn/srcsite/A26/s8001/201112/t20111228_167340.html). Newer editions may differ. The catalog contains titles and source notes only. All cover designs are original.
 
 ## Optional catalog updates and privacy
 
@@ -43,7 +59,7 @@ The app works offline. It stores settings, chapters, tasks, progress and timer s
 - The bundled [asset](assets/curriculum.json) and [hosting copy](curriculum/focusdeck-curriculum.json) must be byte-identical. Edit the asset, then run `cp assets/curriculum.json curriculum/focusdeck-curriculum.json`.
 - Serve the hosting copy directly over HTTPS as UTF-8 JSON. Set **Settings → Curriculum URL** or configure `defaultCurriculumUrl` in [lib/curriculum.dart](lib/curriculum.dart) for a US deployment. The default is empty. Clearing the field disables downloads.
 - At startup the app opens the last valid catalog for that URL or the bundled copy, then refreshes in the background. The request has an eight-second timeout and a 1 MiB limit. Redirects, failed downloads and invalid documents leave the local catalog available.
-- The version 1 schema requires `regions` with `CN`, `US`, `UK` and `OTHER` arrays. Each book needs a region-unique `id` and `name`, an `edition`, a `source` note and a `grades` map with nonempty title lists for `7`, `8` and `9`.
+- Version 1 requires a `regions` array per code and a matching note in `regionSources` for every [supported region](lib/curriculum.dart). The codes are `CN`, `US`, `UK`, `CA`, `AU`, `DE`, `FR`, `JP`, `KR`, `BR`, `MX`, `ID`, `PK`, `NG`, `RU` and `OTHER`. Each book needs a region-unique `id` and `name`, an `edition`, a `source` note, a `sourceLevel` and a `grades` map with a nonempty title list for each supported year. Older four-region caches fall back to the bundled catalog.
 - Downloads update the book picker. Existing courses remain independent so personal edits survive. **Settings → Courses** lets you explicitly replace subjects, chapters and today’s edits after confirmation. Exam settings and past activity are retained.
 
 ## Development
