@@ -1,7 +1,7 @@
 {
   "version": 1,
   "regionSources": {
-    "CN": "已核对 2025 年公开目录中的苏科版数学七上、译林版英语七上和苏科版物理八上。三科其余内容为自编学习建议。另列人教版数学旧版目录，其他科目按年级提供学习框架。",
+    "CN": "按 2022 年课标修订教材逐册核对苏科版数学、译林版英语和苏科版物理，共 15 册。数学九上目录顺序待确认，物理七年级为启蒙练习。另列人教版数学旧版目录，其他科目为学习框架。",
     "US": "Common Core State Standards (CCSS). FocusDeck suggests topics for grades 7–9. State and school requirements vary.",
     "UK": "National Curriculum in England, Key Stage 3. Year groupings are suggestions. Other UK nations have separate curricula.",
     "CA": "Curricula vary by province and territory. These grade 7–12 examples use the British Columbia curriculum. Senior options vary by school.",
@@ -23,8 +23,8 @@
       {
         "id": "math_suke",
         "name": "数学",
-        "edition": "苏科版 · 七上 2025 目录",
-        "source": "七上目录已核对（kebenwang.cn），其余为自编学习框架。",
+        "edition": "苏科版 · 2024 版",
+        "source": "已核对七上、七下、八上、八下和九下。九上前两章顺序有分歧，保留学习建议。",
         "sourceLevel": "framework",
         "volumes": [
           {
@@ -32,58 +32,115 @@
             "term": "上",
             "offset": 0,
             "count": 6,
+            "edition": "2024 版（2024 秋）",
             "sourceLevel": "verified",
-            "source": "苏科版《数学》七年级上册（2025 年公开目录），中小学课本网。",
+            "source": "苏科版《数学》七年级上册，2024 版（2024 秋）。教材下载网的课标修订目录与中小学课本网一致。",
             "sourceUrls": [
-              "https://www.kebenwang.cn/book/1834"
+              "https://www.jiaocaixiazai.com/book/01e365c7-9178-4155-8640-c862c5eff5e6.html",
+              "https://www.kebenwang.cn/book/1821"
+            ]
+          },
+          {
+            "grade": 7,
+            "term": "下",
+            "offset": 6,
+            "count": 6,
+            "edition": "2024 版（2025 春）",
+            "sourceLevel": "verified",
+            "source": "苏科版《数学》七年级下册，2024 版（2025 春）。中小学课本网与 K12 开源数学教辅目录一致。",
+            "sourceUrls": [
+              "https://www.kebenwang.cn/book/1822",
+              "https://libremath.cn/textbook/edition/suke/qixia/"
+            ]
+          },
+          {
+            "grade": 8,
+            "term": "上",
+            "offset": 0,
+            "count": 5,
+            "edition": "2024 版（2025 秋）",
+            "sourceLevel": "verified",
+            "source": "苏科版《数学》八年级上册，2024 版（2025 秋）。教材下载网的课标修订目录与中小学课本网一致。",
+            "sourceUrls": [
+              "https://jiaocaixiazai.com/book/898de31a-e932-43ea-96af-83df3300020b.html",
+              "https://kebenwang.cn/book/1823"
+            ]
+          },
+          {
+            "grade": 8,
+            "term": "下",
+            "offset": 5,
+            "count": 6,
+            "edition": "2024 版（2026 春）",
+            "sourceLevel": "verified",
+            "source": "苏科版《数学》八年级下册，2024 版（2026 春）。2026 年 1 月第 1 版课本目录与二一教育新旧教材对照表一致。",
+            "sourceUrls": [
+              "https://www.yeyulingfeng.com/wendang/91846338.html",
+              "https://zy.21cnjy.com/25129949"
+            ]
+          },
+          {
+            "grade": 9,
+            "term": "下",
+            "offset": 6,
+            "count": 4,
+            "edition": "2024 版（2026 年公开目录）",
+            "sourceLevel": "verified",
+            "source": "苏科版《数学》九年级下册，2024 版（2026 年公开目录）。教习网新教材目录与夜雨聆风学习网九下目录一致。",
+            "sourceUrls": [
+              "https://www.51jiaoxi.com/jiaoan/shuxue/czskbjnjxc-c4099514/",
+              "https://www.yeyulingfeng.com/a/1594769.html",
+              "https://libremath.cn/textbook/edition/suke/jiuxia/"
             ]
           }
         ],
         "grades": {
           "7": [
-            "第1章 我们与数学同行",
+            "第1章 数学与我们同行",
             "第2章 有理数",
             "第3章 代数式",
             "第4章 一元一次方程",
-            "第5章 走进图形世界",
-            "第6章 平面图形的认识（一）",
-            "拓展 · 同底数幂的乘除",
-            "拓展 · 整式乘法与面积模型",
-            "拓展 · 从展开式识别乘法公式",
-            "拓展 · 平移与旋转中的对应点",
-            "拓展 · 用消元法解二元一次方程组",
-            "拓展 · 在数轴上表示不等式的解集"
+            "第5章 走进几何世界",
+            "第6章 平面图形的初步认识",
+            "第7章 幂的运算",
+            "第8章 整式乘法",
+            "第9章 图形的变换",
+            "第10章 二元一次方程组",
+            "第11章 一元一次不等式",
+            "第12章 定义 命题 证明"
           ],
           "8": [
-            "三角形内角和与外角",
-            "利用边角条件判定全等",
-            "轴对称与垂直平分线",
-            "用勾股定理求线段长",
-            "估算平方根的范围",
-            "在坐标系中描点",
-            "由两点求一次函数表达式",
-            "平行四边形的判定",
-            "分式的约分与通分",
-            "用频数表整理数据"
+            "第1章 三角形",
+            "第2章 实数的初步认识",
+            "第3章 勾股定理",
+            "第4章 平面直角坐标系",
+            "第5章 一次函数",
+            "第6章 数据的收集、整理与描述",
+            "第7章 认识概率",
+            "第8章 四边形",
+            "第9章 因式分解",
+            "第10章 分式",
+            "第11章 二次根式"
           ],
           "9": [
             "用配方法解一元二次方程",
-            "抛物线的顶点与对称轴",
             "反比例函数图像与参数",
             "圆周角与圆心角",
             "切线与半径的位置关系",
-            "相似三角形与比例线段",
-            "用三角函数求实际高度",
             "样本均值与方差",
-            "用树状图计算概率"
+            "用树状图计算概率",
+            "第6章 二次函数",
+            "第7章 图形的相似",
+            "第8章 锐角三角函数",
+            "第9章 投影与视图"
           ]
         }
       },
       {
         "id": "english",
         "name": "英语",
-        "edition": "译林版 · 七上 2025 目录",
-        "source": "七上目录已核对（课本网、蔻兹灵果），其余为自编学习框架。",
+        "edition": "译林版 · 2024 版",
+        "source": "已核对七至九年级上下册的 44 个 Unit 标题和顺序，不含 Project 和附录。",
         "sourceLevel": "framework",
         "volumes": [
           {
@@ -91,11 +148,80 @@
             "term": "上",
             "offset": 0,
             "count": 8,
+            "edition": "2024 版（2024 秋）",
             "sourceLevel": "verified",
-            "source": "译林版《英语》七年级上册（2025 年公开目录），中小学课本网。单元拼写与标点参照蔻兹灵果译林版目录。",
+            "source": "译林版《英语》七年级上册，2024 版（2024 秋）。中小学课本网、蔻兹灵果与牛津中小学英语网交叉核对，拼写和标点依后两者。",
             "sourceUrls": [
               "https://www.kebenwang.cn/book/524",
-              "https://www.cozylingo.com/content/wxt_761"
+              "https://www.cozylingo.com/content/wxt_761",
+              "https://www.njzxxyy.com/forum.php?gid=689&showlist=1"
+            ]
+          },
+          {
+            "grade": 7,
+            "term": "下",
+            "offset": 8,
+            "count": 8,
+            "edition": "2024 版（2025 春）",
+            "sourceLevel": "verified",
+            "source": "译林版《英语》七年级下册，2024 版（2025 春）。2024 年 12 月第 1 版课本目录与牛津中小学英语网一致。",
+            "sourceUrls": [
+              "https://www.yeyulingfeng.com/wendang/91248467.html",
+              "https://www.njzxxyy.com/forum.php?gid=689&showlist=1",
+              "https://zy.21cnjy.com/25955215"
+            ]
+          },
+          {
+            "grade": 8,
+            "term": "上",
+            "offset": 0,
+            "count": 8,
+            "edition": "2024 版（2025 秋）",
+            "sourceLevel": "verified",
+            "source": "译林版《英语》八年级上册，2024 版（2025 秋）。蔻兹灵果 2025 秋版与牛津中小学英语网目录一致。",
+            "sourceUrls": [
+              "https://www.cozylingo.com/content/wxt_763",
+              "https://www.njzxxyy.com/forum.php?gid=689&showlist=1"
+            ]
+          },
+          {
+            "grade": 8,
+            "term": "下",
+            "offset": 8,
+            "count": 8,
+            "edition": "2024 版（2026 春）",
+            "sourceLevel": "verified",
+            "source": "译林版《英语》八年级下册，2024 版（2026 春）。教习网新教材目录与牛津中小学英语网一致。",
+            "sourceUrls": [
+              "https://www.51jiaoxi.com/yy/tb_b3002372/?tag_id=28",
+              "https://www.njzxxyy.com/forum.php?gid=689&showlist=1"
+            ]
+          },
+          {
+            "grade": 9,
+            "term": "上",
+            "offset": 0,
+            "count": 8,
+            "edition": "2024 版（2026 秋）",
+            "sourceLevel": "verified",
+            "source": "译林版《英语》九年级上册，2024 版（2026 秋）。2026 年 7 月第 1 版课本目录与教习网新教材单元表一致。",
+            "sourceUrls": [
+              "https://www.yeyulingfeng.com/wendang/91909073.html",
+              "https://www.51jiaoxi.com/doc-18588262.html"
+            ]
+          },
+          {
+            "grade": 9,
+            "term": "下",
+            "offset": 8,
+            "count": 4,
+            "edition": "2024 版（2026 年公开目录）",
+            "sourceLevel": "verified",
+            "source": "译林版《英语》九年级下册，2024 版（2026 年公开目录）。教习网与二一教育的新教材单元目录一致。",
+            "sourceUrls": [
+              "https://www.51jiaoxi.com/yy/tb_b3002374/",
+              "https://book.21cnjy.com/store/360112.shtml",
+              "https://www.yeyulingfeng.com/a/1603858.html"
             ]
           }
         ],
@@ -109,54 +235,54 @@
             "上 Unit 6 · My clothes, my style",
             "上 Unit 7 · Be wise with money",
             "上 Unit 8 · Let's celebrate!",
-            "拓展 · 用方位介词描述房间布局",
-            "拓展 · 写一则邻里互助请求",
-            "拓展 · 用祈使句指路",
-            "拓展 · 从游记中提取路线与时间",
-            "拓展 · 用一般过去时讲述户外经历",
-            "拓展 · 用 can 和 could 表达能力",
-            "拓展 · 用形容词描述宠物习性",
-            "拓展 · 写一封活动邀请邮件"
+            "下 Unit 1 · Home",
+            "下 Unit 2 · Neighbourhood",
+            "下 Unit 3 · My hometown",
+            "下 Unit 4 · Chinese folk art",
+            "下 Unit 5 · Animal friends",
+            "下 Unit 6 · Beautiful landscapes",
+            "下 Unit 7 · Outdoor fun",
+            "下 Unit 8 · Wonderland"
           ],
           "8": [
-            "用比较级描述人物特点",
-            "对比两份校园作息表",
-            "从景点介绍中筛选行程信息",
-            "用顺序词说明制作步骤",
-            "从说明文归纳动物习性",
-            "记录观察地点与频次",
-            "用感官动词描写季节",
-            "用过去进行时还原事件经过",
-            "用现在完成时描述变化",
-            "区分 have been to 与 have gone to",
-            "从网页中定位所需信息",
-            "写书评并引用情节",
-            "用委婉语提出建议",
-            "写志愿活动招募启事",
-            "用被动语态介绍公益项目",
-            "在倡议书中说明因果关系"
+            "上 Unit 1 · Friendship",
+            "上 Unit 2 · School life",
+            "上 Unit 3 · To be a good learner",
+            "上 Unit 4 · Hands-on fun",
+            "上 Unit 5 · Wild animals",
+            "上 Unit 6 · Seasons",
+            "上 Unit 7 · The natural world",
+            "上 Unit 8 · Safe and sound",
+            "下 Unit 1 · Past and present",
+            "下 Unit 2 · Amazing China",
+            "下 Unit 3 · The world at one click",
+            "下 Unit 4 · A good read",
+            "下 Unit 5 · Good manners",
+            "下 Unit 6 · Sunshine for all",
+            "下 Unit 7 · Charities",
+            "下 Unit 8 · A green world"
           ],
           "9": [
-            "用连接词并列与转折",
-            "从语气推断人物情绪",
-            "用宾语从句转述问题",
-            "用时间状语从句叙述成长经历",
-            "比较两篇艺术评论的观点",
-            "区分新闻事实与评论",
-            "概括电影情节和主题",
-            "按线索复述故事",
-            "从地理介绍中提取比较数据",
-            "按年代组织人物传记",
-            "用定语从句介绍发明",
-            "写一段有依据的未来预测"
+            "上 Unit 1 · Know yourself",
+            "上 Unit 2 · Teenage problems",
+            "上 Unit 3 · Never give up",
+            "上 Unit 4 · Life is beautiful",
+            "上 Unit 5 · Music speaks",
+            "上 Unit 6 · The art of the brush",
+            "上 Unit 7 · The big screen",
+            "上 Unit 8 · The world of literature",
+            "下 Unit 1 · A world of cultures",
+            "下 Unit 2 · Great people",
+            "下 Unit 3 · Life made easy",
+            "下 Unit 4 · Exploring space"
           ]
         }
       },
       {
         "id": "physics",
         "name": "物理",
-        "edition": "苏科版 · 八上 2022 课标修订",
-        "source": "八上目录已核对（kebenwang.cn），其余为自编学习框架。",
+        "edition": "苏科版 · 2024 版",
+        "source": "已核对八、九年级上下册 18 章。七年级为自编启蒙练习。",
         "sourceLevel": "framework",
         "volumes": [
           {
@@ -164,10 +290,51 @@
             "term": "上",
             "offset": 0,
             "count": 5,
+            "edition": "2024 版（2024 秋）",
             "sourceLevel": "verified",
-            "source": "苏科版《物理》八年级上册（2022 课标修订版，2025 年公开目录），中小学课本网。",
+            "source": "苏科版《物理》八年级上册，2024 版（2024 秋）。中小学课本网与教材下载网的课标修订目录一致。",
             "sourceUrls": [
-              "https://www.kebenwang.cn/book/1827"
+              "https://www.kebenwang.cn/book/1827",
+              "https://jiaocaixiazai.com/book/6a9ba25f-3f1d-47e0-b578-c4bb7f3caab6.html"
+            ]
+          },
+          {
+            "grade": 8,
+            "term": "下",
+            "offset": 5,
+            "count": 5,
+            "edition": "2024 版（2025 春）",
+            "sourceLevel": "verified",
+            "source": "苏科版《物理》八年级下册，2024 版（2025 春）。2025 年第 4 版课本目录与中小学课本网一致。",
+            "sourceUrls": [
+              "https://www.yeyulingfeng.com/wendang/91248153.html",
+              "https://www.kebenwang.cn/book/1828/chapter/22169"
+            ]
+          },
+          {
+            "grade": 9,
+            "term": "上",
+            "offset": 0,
+            "count": 4,
+            "edition": "2024 版（2025 秋）",
+            "sourceLevel": "verified",
+            "source": "苏科版《物理》九年级上册，2024 版（2025 秋）。教材下载网的课标修订目录与教习网一致。",
+            "sourceUrls": [
+              "https://jiaocaixiazai.com/book/90a0ff0c-3329-4162-b62f-73220688e0d7.html",
+              "https://www.51jiaoxi.com/wl/tb_b3002420/p2/"
+            ]
+          },
+          {
+            "grade": 9,
+            "term": "下",
+            "offset": 4,
+            "count": 4,
+            "edition": "2024 版（2026 春）",
+            "sourceLevel": "verified",
+            "source": "苏科版《物理》九年级下册，2024 版（2026 春）。教材下载网的课标修订目录与 NOBOOK 虚拟实验章节表一致。",
+            "sourceUrls": [
+              "https://jiaocaixiazai.com/book/7ba92096-4a2b-4f7c-84df-ca7fb62fab84.html",
+              "https://wl.nobook.com/console/junior/2-414"
             ]
           }
         ],
@@ -186,26 +353,21 @@
             "第三章 光的折射 透镜",
             "第四章 物态变化",
             "第五章 物体的运动",
-            "拓展 · 由质量和体积求密度",
-            "拓展 · 画重力与支持力示意图",
-            "拓展 · 分析二力平衡条件",
-            "拓展 · 比较受力面积与压强",
-            "拓展 · 根据排水体积估算浮力",
-            "拓展 · 扩散现象与粒子运动"
+            "第六章 物质的物理属性",
+            "第七章 力",
+            "第八章 力与运动",
+            "第九章 压强和浮力",
+            "第十章 从粒子到宇宙"
           ],
           "9": [
-            "杠杆平衡与力臂",
-            "计算功和功率",
-            "机械效率与额外功",
-            "动能和势能的转化",
-            "用比热容比较吸热量",
-            "识别串联与并联电路",
-            "从电流电压图像求电阻",
-            "电功率与用电量换算",
-            "分析电流热效应的影响因素",
-            "辨别电磁感应现象",
-            "电磁波与信息传输",
-            "比较能源利用效率"
+            "第十一章 简单机械和功",
+            "第十二章 机械能和内能",
+            "第十三章 简单电路",
+            "第十四章 欧姆定律",
+            "第十五章 电功和电热",
+            "第十六章 电和磁",
+            "第十七章 电磁波与现代通信",
+            "第十八章 能源与可持续发展"
           ]
         }
       },

@@ -176,6 +176,7 @@ void main() {
 
     test('Chapter edits update automatic tasks and survive restart', () async {
       final subject = deck.exam.subjects.first;
+      final initialCount = subject.chapters.length;
       final first = subject.chapters.first;
       deck.putChapter(subject, 'Shapes', replace: first);
       expect(deck.tasks.first.topic, 'Shapes');
@@ -189,7 +190,7 @@ void main() {
       expect(saved.first.done, isTrue);
       expect(saved.first.title, 'Shapes');
       expect(saved.last.title, 'Extension');
-      expect(saved.length, 10);
+      expect(saved.length, initialCount);
       expect(deck.language, 'en');
       expect(deck.needsSetup, isFalse);
     });

@@ -1,4 +1,4 @@
-# FocusDeck 1.2.0+3
+# FocusDeck 1.2.1+4
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -35,16 +35,16 @@ Every 60 frames, a median frame time above 20 ms lowers the rendering tier by on
 
 ## Curriculum and sources
 
-The catalog has **16 region choices, 78 subject outlines and 3,650 chapter or topic entries** across 440 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
+The catalog has **16 region choices, 78 subject outlines and 3,647 chapter or topic entries** across 440 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
 
 The book-level `sourceLevel` describes the whole outline. A `verified-outline` cites a published directory or curriculum standard. FocusDeck selects practice topics and suggests year groupings for standards-based outlines. A `framework` contains original study suggestions and may include a separately checked volume. Only the titles and order within a `verified` volume have been checked against its cited directory. The remaining entries inherit the book's level.
 
 | Region | Coverage | Source and scope |
 | --- | --- | --- |
-| China | Mathematics, 苏科版 | Six chapters from the [grade 7 first volume](https://www.kebenwang.cn/book/1834). |
+| China | Mathematics, 苏科版 | 27 chapters across 七上、七下、八上、八下 and 九下. 九上 remains a study framework. |
 | China | Mathematics, 人教版 | Retained the 2011-standard [29-chapter outline](https://www.renjiaoshe.com/chuzhongshuxue.html), with [grade 9 second volume](https://www.pep.com.cn/products/jc/czjks/201602/t20160228_1258442.shtml) checked against the publisher. |
-| China | English, 译林版 | Eight units from the [grade 7 first volume](https://www.kebenwang.cn/book/524). [Second directory](https://www.cozylingo.com/content/wxt_761) confirms the spelling of “School days” and punctuation. |
-| China | Physics, 苏科版 | Five chapters from the [grade 8 first volume](https://www.kebenwang.cn/book/1827), revised for the 2022 standards. Grade 7 provides introductory practice. |
+| China | English, 译林版 | 44 numbered units across all six volumes for grades 7–9. Projects and appendices are excluded. |
+| China | Physics, 苏科版 | 18 chapters across all four volumes for grades 8–9. Grade 7 provides introductory practice. |
 | China | Six additional subjects | Original editable frameworks for Chinese, history, geography, biology, chemistry and civics. |
 | United States | Mathematics and English language arts | Suggested topics based on Common Core [mathematics](https://www.thecorestandards.org/Math/) and [ELA](https://www.thecorestandards.org/ELA-Literacy/). Grade 9 uses selected high school standards. |
 | United Kingdom | Maths, English, science, history and geography | [England’s National Curriculum](https://www.gov.uk/government/collections/national-curriculum), [Key Stage 3](https://www.gov.uk/national-curriculum/key-stage-3-and-4). FocusDeck suggests the year groupings. Other UK nations have separate curricula. |
@@ -64,7 +64,13 @@ The book-level `sourceLevel` describes the whole outline. A `verified-outline` c
 
 The 12 expanded regions include mathematics, science, English and history or social studies. Germany, France, Japan, South Korea, Brazil, Mexico, Indonesia, Pakistan and Russia also have a separate local language outline. Senior science combines topics from multiple courses. Students can remove topics outside their chosen track.
 
-The three first volumes above follow the 2025 public listings. Each record in a book's optional `volumes` array identifies the `grade`, `term`, zero-based `offset` into that grade's list and `count` of checked entries. Checked volumes and verified outlines carry a short `source` note and a `sourceUrls` array. Run `flutter test test/curriculum_test.dart` to check the titles, source metadata, region coverage and byte parity.
+### Chinese textbook checks
+
+Version 1.2.1 adds 12 volumes and 70 entries to the checked set, bringing the three series to **15 of 16 volumes and 89 chapter or unit titles**. The [2024 national textbook list](https://www.moe.gov.cn/srcsite/a26/s8001/202408/W020240805496325238752.pdf) identifies the series revised for the 2022 standards. Each volume's `edition` gives the series year and the relevant school term or public listing year. The 2026 listings for mathematics and English 九下 establish the chapter or unit order only. Their print dates remain unconfirmed.
+
+The [revised mathematics 七上 directory](https://www.jiaocaixiazai.com/book/01e365c7-9178-4155-8640-c862c5eff5e6.html) and [second listing](https://www.kebenwang.cn/book/1821) correct chapters 1, 5 and 6 in the previous release. For 九上, [教习网](https://www.51jiaoxi.com/books/3002581/) puts 一元二次方程 first, while a [2026 teaching plan](https://www.renrendoc.com/paper/535577374.html) starts with 反比例函数. The six practice topics before 九下 inherit `framework` pending confirmation.
+
+All three books retain `framework`. Each checked record in the [catalog](assets/curriculum.json) lists its `grade`, `term`, zero-based `offset` into that grade's list, `count`, `edition`, `source` and `sourceUrls`. The current records each cite at least two matching sources. Run `flutter test test/curriculum_test.dart` to check the title sequences, volume boundaries, source metadata, region coverage and byte parity.
 
 ## Optional catalog updates and privacy
 
