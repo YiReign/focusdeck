@@ -27,6 +27,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Fill missing platform scaffold files
         run: |
           flutter create --platforms=android,ios --project-name focusdeck --org com.focusdeck /tmp/focusdeck_scaffold
@@ -65,6 +71,12 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Fill missing platform scaffold files
         run: |
