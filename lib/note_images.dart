@@ -24,25 +24,30 @@ class NoteImages {
     return File('${(await documents()).path}/$path');
   }
 
-  Future<({String path, bool enhanced})> importPhoto(String source) async {
+  Future<({String path, bool cropFailed})> importPhoto(String source, {PhotoCrop? crop}) async {
     final name = 'mistakes/${DateTime.now().microsecondsSinceEpoch}';
     final jpeg = await file('$name.jpg');
     await jpeg.parent.create(recursive: true);
-    try {
-      final bytes = await _enhanceFile(source);
-      await jpeg.writeAsBytes(bytes, flush: true);
-      return (path: '$name.jpg', enhanced: true);
-    } catch (_) {
-      await delete('$name.jpg');
-      final suffix = RegExp(r'\.[a-z0-9]{1,8}$').stringMatch(source.toLowerCase());
-      final path = '$name-original${suffix ?? '.img'}';
+    final shouldCrop = crop != null && !crop.isWhole;
+    if (shouldCrop) {
       try {
-        await File(source).copy((await file(path)).path);
-        return (path: path, enhanced: false);
+        final bytes = await compute(_cropFile, (source, crop)) ?? await _cropNative(source, crop);
+        await jpeg.writeAsBytes(bytes, flush: true);
+        return (path: '$name.jpg', cropFailed: false);
       } catch (_) {
-        await delete(path);
-        rethrow;
+        await delete('$name.jpg');
       }
+    }
+
+    // Whole photos and failed crops keep the original encoding and EXIF.
+    final suffix = RegExp(r'\.[a-z0-9]{1,8}$').stringMatch(source.toLowerCase());
+    final path = '$name-original${suffix ?? '.img'}';
+    try {
+      await File(source).copy((await file(path)).path);
+      return (path: path, cropFailed: shouldCrop);
+    } catch (_) {
+      await delete(path);
+      rethrow;
     }
   }
 
@@ -76,41 +81,50 @@ class NoteImages {
   }
 }
 
-// Let the platform codec handle orientation and native formats such as HEIC.
-// Bound just the working copy, leaving the picked file intact for fallback.
-Future<Uint8List> _enhanceFile(String source) async {
-  final codec = await ui.instantiateImageCodecWithSize(
+Uint8List? _cropFile((String, PhotoCrop) input) {
+  final (source, crop) = input;
+  final decoded = img.decodeImage(File(source).readAsBytesSync(), frame: 0);
+  return decoded == null ? null : cropQuestion(decoded, crop);
+}
+
+// The platform decoder supplies upright pixels, including for native formats
+// such as HEIC. Use the intrinsic size for both preview and crop.
+Future<ui.Image> loadPhoto(String source) async {
+  final codec = await ui.instantiateImageCodecFromBuffer(
     await ui.ImmutableBuffer.fromFilePath(source),
-    getTargetSize: (width, height) {
-      if (width <= 2560 && height <= 2560) return const ui.TargetImageSize();
-      return width > height
-          ? const ui.TargetImageSize(width: 2560)
-          : const ui.TargetImageSize(height: 2560);
-    },
   );
   try {
-    final image = (await codec.getNextFrame()).image;
-    try {
-      final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
-      if (data == null) throw const FormatException('无法读取图片');
-      return compute(_enhancePixels, (
-        width: image.width,
-        height: image.height,
-        pixels: TransferableTypedData.fromList([data]),
-      ));
-    } finally {
-      image.dispose();
-    }
+    return (await codec.getNextFrame()).image;
   } finally {
     codec.dispose();
   }
 }
 
-Uint8List _enhancePixels(({int width, int height, TransferableTypedData pixels}) frame) {
-  return enhanceQuestion(img.Image.fromBytes(
-    width: frame.width,
-    height: frame.height,
-    bytes: frame.pixels.materialize(),
-    numChannels: 4,
-  ));
+Future<Uint8List> _cropNative(String source, PhotoCrop crop) async {
+  final image = await loadPhoto(source);
+  final area = crop.bounds;
+  final TransferableTypedData pixels;
+  try {
+    crop.checkSize(image.width, image.height);
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+    if (data == null) throw const FormatException('无法读取图片');
+    // Transfer only the selected RGBA rows, avoiding another full-size copy.
+    final stride = image.width * 4;
+    final start = area.top.toInt() * stride + area.left.toInt() * 4;
+    final length = area.width.toInt() * 4;
+    pixels = TransferableTypedData.fromList([
+      for (var y = 0; y < area.height.toInt(); y++)
+        Uint8List.sublistView(data, start + y * stride, start + y * stride + length),
+    ]);
+  } finally {
+    image.dispose();
+  }
+  return compute(_encodePixels, (area.width.toInt(), area.height.toInt(), pixels));
+}
+
+Uint8List _encodePixels((int, int, TransferableTypedData) input) {
+  final (width, height, pixels) = input;
+  return enhanceQuestion(
+    img.Image.fromBytes(width: width, height: height, bytes: pixels.materialize(), numChannels: 4),
+  );
 }

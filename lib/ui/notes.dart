@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../deck.dart';
+import '../scan.dart';
 import '../session.dart';
 import '../study.dart';
 import 'design.dart';
 import 'focus.dart';
 import 'note_photo.dart';
+import 'photo_crop.dart';
 
 // Android can reclaim the activity while the system camera/picker is open.
 Future<XFile?> _lostPhoto() async {
@@ -334,7 +336,9 @@ class _NoteEditorState extends State<_NoteEditor> {
     _imagePath = widget.run?.draftImagePath;
     _manual = _text.text.isNotEmpty;
     if (widget.recovered != null) {
-      _import(recovered: widget.recovered);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_active) _import(recovered: widget.recovered);
+      });
     } else if (widget.run != null && _imagePath == null) {
       _restorePhoto();
     }
@@ -370,11 +374,21 @@ class _NoteEditorState extends State<_NoteEditor> {
     try {
       photo ??= await ImagePicker().pickImage(
         source: source!,
+        imageQuality: 100,
         requestFullMetadata: false,
       );
-      if (!_active || photo == null) return;
-      setState(() => _loading = '正在生成高清版…');
-      final saved = await images.importPhoto(photo.path);
+      if (!mounted || !_active || photo == null) return;
+      final path = photo.path;
+      final route = MaterialPageRoute<PhotoCrop>(
+        fullscreenDialog: true,
+        builder: (_) => PhotoCropPage(path),
+      );
+      final crop = await Navigator.of(context).push(route);
+      // Release the full-size preview before decoding again for a crop.
+      if (crop != null && !crop.isWhole) await route.completed;
+      if (!_active || crop == null) return;
+      setState(() => _loading = '正在保存图片…');
+      final saved = await images.importPhoto(path, crop: crop);
       if (!_active) {
         await images.delete(saved.path);
         return;
@@ -383,7 +397,7 @@ class _NoteEditorState extends State<_NoteEditor> {
       setState(() {
         _imagePath = saved.path;
         _loading = '正在识别题目文字…';
-        if (!saved.enhanced) _message = '高清处理失败，已保留原图。';
+        if (saved.cropFailed) _message = '裁剪失败，已保留原图。';
       });
       String text;
       try {

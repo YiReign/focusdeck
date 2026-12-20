@@ -39,13 +39,9 @@ class _NotePhotoState extends State<NotePhoto> {
             children: [
               InteractiveViewer(
                 maxScale: 8,
-                child: Image(
-                  image: ResizeImage(
-                    FileImage(file),
-                    width: 3200,
-                    height: 3200,
-                    policy: ResizeImagePolicy.fit,
-                  ),
+                child: Image.file(
+                  file,
+                  filterQuality: FilterQuality.high,
                   fit: BoxFit.contain,
                   semanticLabel: '错题大图，双指缩放',
                   errorBuilder: (_, __, ___) => const Center(
@@ -87,13 +83,9 @@ class _NotePhotoState extends State<NotePhoto> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image(
-                      image: ResizeImage(
-                        FileImage(file),
-                        width: widget.thumbnail ? 720 : 1440,
-                        height: widget.thumbnail ? 480 : 1600,
-                        policy: ResizeImagePolicy.fit,
-                      ),
+                    Image.file(
+                      file,
+                      filterQuality: FilterQuality.high,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => _missing(),
                     ),
