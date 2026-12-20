@@ -4,11 +4,14 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'note_images.dart';
 import 'session.dart';
 import 'study.dart';
 
 class Deck extends ChangeNotifier {
-  Deck(this._prefs, {DateTime Function()? clock}) : now = clock ?? DateTime.now {
+  Deck(this._prefs, {DateTime Function()? clock, NoteImages? images})
+      : now = clock ?? DateTime.now,
+        images = images ?? NoteImages() {
     today = dateOnly(now());
     final saved = _prefs.getString(_key);
     if (saved == null) {
@@ -25,7 +28,9 @@ class Deck extends ChangeNotifier {
       for (final entry in (data['done'] as Json).entries) {
         _done[entry.key] = Set<String>.from(entry.value as List);
       }
-      tab = data['tab'] as int;
+      // Older snapshots may point at the former settings tab.
+      final savedTab = data['tab'] as int;
+      tab = savedTab >= 0 && savedTab < tabCount ? savedTab : 0;
       preset = data['preset'] as int;
       freeSubject = data['freeSubject'] as String;
       if (data['session'] != null) {
@@ -37,6 +42,8 @@ class Deck extends ChangeNotifier {
 
   static const _key = 'focusdeck.study.v1';
   final SharedPreferences _prefs;
+  final NoteImages images;
+  final Set<String> _pendingDeletes = {};
   final DateTime Function() now;
   late DateTime today;
   late Exam exam;
@@ -49,6 +56,7 @@ class Deck extends ChangeNotifier {
   bool _writing = false;
   String? _pending;
 
+  static const tabCount = 4;
   int tab = 0;
   int preset = 25;
   String freeSubject = '';
@@ -67,7 +75,7 @@ class Deck extends ChangeNotifier {
     ..sort((a, b) => a.due.compareTo(b.due));
 
   void go(int index) {
-    if (session != null || index == tab) return;
+    if (session != null || index == tab || index < 0 || index >= tabCount) return;
     tab = index;
     _changed();
   }
@@ -115,24 +123,31 @@ class Deck extends ChangeNotifier {
 
   String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
 
-  void _insertNote(String subject, String content) {
+  void _insertNote(String subject, String content, String? imagePath) {
     notes.insert(0, Mistake(
       _newId(),
       subject.isEmpty ? '未分类' : subject,
       content.trim(),
       shiftDate(today, 1),
+      imagePath: imagePath,
     ));
   }
 
-  void addNote(String subject, String content) {
-    if (content.trim().isEmpty) return;
-    _insertNote(subject, content);
+  void addNote(String subject, String content, {String? imagePath}) {
+    if (content.trim().isEmpty && imagePath == null) return;
+    _insertNote(subject, content, imagePath);
+    _changed();
+  }
+
+  void correctText(Mistake note, String text) {
+    if (!notes.contains(note) || note.imagePath == null) return;
+    note.text = text.trim();
     _changed();
   }
 
   void removeNote(Mistake note) {
-    if (session != null) return;
-    notes.remove(note);
+    if (session != null || !notes.remove(note)) return;
+    if (note.imagePath != null) _pendingDeletes.add(note.imagePath!);
     _changed();
   }
 
@@ -187,15 +202,26 @@ class Deck extends ChangeNotifier {
     if (subject != null) notifyListeners();
   }
 
+  void setDraftImage(String? path) {
+    final run = session;
+    if (run == null || run.stage != Stage.note || path == run.draftImagePath) return;
+    if (run.draftImagePath != null) _pendingDeletes.add(run.draftImagePath!);
+    run.draftImagePath = path;
+    _save();
+  }
+
   void startRest({required bool saveNote}) {
     final run = session;
     if (run == null || run.stage != Stage.note) return;
     if (saveNote) {
-      if (run.draft.trim().isEmpty) return;
-      _insertNote(run.noteSubject, run.draft);
+      if (run.draft.trim().isEmpty && run.draftImagePath == null) return;
+      _insertNote(run.noteSubject, run.draft, run.draftImagePath);
       run.added = true;
+    } else if (run.draftImagePath != null) {
+      _pendingDeletes.add(run.draftImagePath!);
     }
     run.draft = '';
+    run.draftImagePath = null;
     run.stage = Stage.rest;
     run.sinceMs = now().millisecondsSinceEpoch;
     _changed();
@@ -260,6 +286,7 @@ class Deck extends ChangeNotifier {
     if (run == null) return;
     // Leaving an unfinished timer banks time without checking off its task.
     if (run.stage == Stage.focus) run.settle(now(), dailyMs);
+    if (run.draftImagePath != null) _pendingDeletes.add(run.draftImagePath!);
     if (run.stage == Stage.summary && !run.reviewOnly) tab = 0;
     session = null;
     _changed();
@@ -320,12 +347,25 @@ class Deck extends ChangeNotifier {
     _writing = true;
     while (_pending != null) {
       final data = _pending!;
+      final deletes = _pendingDeletes.toList();
       _pending = null;
       bool failed;
       try {
         failed = !await _prefs.setString(_key, data);
       } catch (_) {
         failed = true;
+      }
+      // Only remove files once the snapshot dropping their references is safe.
+      if (!failed) {
+        for (final path in deletes) {
+          if (session?.draftImagePath == path || notes.any((n) => n.imagePath == path)) {
+            _pendingDeletes.remove(path);
+          } else if (await images.delete(path)) {
+            _pendingDeletes.remove(path);
+          } else {
+            failed = true;
+          }
+        }
       }
       if (failed != saveFailed && !_disposed) {
         saveFailed = failed;

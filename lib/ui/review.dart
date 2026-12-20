@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../deck.dart';
 import '../session.dart';
 import 'design.dart';
+import 'note_photo.dart';
 
 class ReviewPage extends StatelessWidget {
   const ReviewPage(this.deck, this.run, {super.key});
@@ -57,7 +58,38 @@ class ReviewPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 22),
-                  Text(note.text, style: type(20, height: 1.65, weight: FontWeight.w600)),
+                  if (note.imagePath != null) ...[
+                    NotePhoto(
+                      deck.images,
+                      note.imagePath!,
+                      height: (MediaQuery.sizeOf(context).height * 0.4).clamp(220.0, 380.0).toDouble(),
+                    ),
+                    if (note.text.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Press(
+                        label: '查看完整题目文字',
+                        onTap: () => showPanel<void>(
+                          context,
+                          '题目文字',
+                          SelectableText(note.text, style: bodyStyle),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                note.text,
+                                style: type(15, height: 1.55, color: muted),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded, color: quiet, size: 18),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ] else
+                    Text(note.text, style: type(20, height: 1.65, weight: FontWeight.w600)),
                 ],
               ),
             ),

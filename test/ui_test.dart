@@ -32,6 +32,9 @@ void main() {
     await press('继续');
     await press('结束');
     expect(find.text('记录错题'), findsOneWidget);
+    expect(find.text('拍照'), findsOneWidget);
+    expect(find.text('相册选图'), findsOneWidget);
+    expect(find.text('手动输入'), findsOneWidget);
     await press('跳过，直接休息');
     await press('跳过休息，开始回看');
     await press('记住了');
@@ -44,8 +47,37 @@ void main() {
     expect(find.text('之后回看'), findsOneWidget);
     await press('进度');
     expect(find.text('近 7 天专注'), findsOneWidget);
-    await press('设置');
+    expect(find.text('设置'), findsNothing);
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
     expect(find.text('科目与权重'), findsOneWidget);
+    await press('返回');
+    expect(find.text('近 7 天专注'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('错题面板先显示图片入口，仍能手动添加纯文字', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const FocusDeckApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('错题'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('新增错题'));
+    await tester.pumpAndSettle();
+    expect(find.text('拍照'), findsOneWidget);
+    expect(find.text('相册选图'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('手动输入'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '检查题干中的单位');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('保存错题'));
+    await tester.tap(find.text('保存错题'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('检查题干中的单位'), 180);
+    expect(find.text('检查题干中的单位'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

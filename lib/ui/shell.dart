@@ -29,6 +29,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (deck.session == null && deck.tab == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) restoreNotePanel(context, deck);
+      });
+    }
   }
 
   @override
@@ -46,7 +51,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final run = deck.session;
     if (run == null) return;
     final focusing = run.stage == Stage.focus;
-    if (focusing || (run.stage == Stage.note && run.draft.trim().isNotEmpty)) {
+    final hasDraft = run.draft.trim().isNotEmpty || run.draftImagePath != null;
+    if (focusing || (run.stage == Stage.note && hasDraft)) {
       final leave = await confirm(
         context,
         focusing ? '退出本次专注？' : '放弃这条错题？',
@@ -68,11 +74,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       };
     }
     return switch (deck.tab) {
-      0 => TodayPage(deck),
       1 => FocusPage(deck),
       2 => NotesPage(deck),
       3 => ProgressPage(deck),
-      _ => SettingsPage(deck),
+      _ => TodayPage(deck),
     };
   }
 
@@ -219,6 +224,37 @@ class _TopBar extends StatelessWidget {
                               ),
                             ),
                           ),
+                          const SizedBox(width: 10),
+                          PopupMenuButton<String>(
+                            tooltip: '更多',
+                            position: PopupMenuPosition.under,
+                            color: paper,
+                            surfaceTintColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                              side: const BorderSide(color: Colors.white),
+                            ),
+                            onSelected: (_) => openSettings(context, deck),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'settings',
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.settings_outlined, size: 20),
+                                    const SizedBox(width: 10),
+                                    Text('设置', style: bodyStyle),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            child: const SizedBox.square(
+                              dimension: 44,
+                              child: Glass(
+                                radius: 22,
+                                child: Icon(Icons.more_horiz_rounded),
+                              ),
+                            ),
+                          ),
                         ],
                       )
                     : Row(
@@ -296,7 +332,6 @@ class _Tabs extends StatelessWidget {
     (Icons.timer_outlined, '专注'),
     (Icons.menu_book_rounded, '错题'),
     (Icons.bar_chart_rounded, '进度'),
-    (Icons.settings_outlined, '设置'),
   ];
 
   @override

@@ -40,10 +40,9 @@ jobs:
           rsync -a --ignore-existing /tmp/focusdeck_scaffold/ios/ ios/
           cp /tmp/focusdeck_scaffold/android/settings.gradle.kts android/settings.gradle.kts
           cp /tmp/focusdeck_scaffold/android/build.gradle.kts android/build.gradle.kts
-          cp /tmp/focusdeck_scaffold/android/app/build.gradle.kts android/app/build.gradle.kts
+          # Keep the app module's minSdk, bundled OCR model and release rules.
           cp /tmp/focusdeck_scaffold/android/gradle.properties android/gradle.properties
           cp /tmp/focusdeck_scaffold/android/gradle/wrapper/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
-          sed -i "s/com.focusdeck.focusdeck/com.focusdeck.app/g" android/app/build.gradle.kts
           grep -h "distributionUrl" android/gradle/wrapper/gradle-wrapper.properties
           grep -h "com.android.application\|org.jetbrains.kotlin" android/settings.gradle.kts
 

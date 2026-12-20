@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/session.dart';
@@ -30,6 +32,50 @@ void main() {
       await prefs.reload();
       deck = Deck(prefs, clock: () => time);
     }
+
+    test('旧设置标签回到今日，纯文字数据仍可回看', () async {
+      const key = 'focusdeck.study.v1';
+      await Future<void>.delayed(Duration.zero);
+      final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+      saved['tab'] = 4;
+      await prefs.setString(key, jsonEncode(saved));
+      await reopen();
+      expect(deck.tab, 0);
+      expect(deck.notes.every((note) => note.imagePath == null), isTrue);
+      deck.openReviews();
+      expect(deck.session!.queue, hasLength(2));
+    });
+
+    test('图片草稿重启后保留科目，无文字也能保存，修正文字不重置间隔', () async {
+      const path = 'mistakes/123.jpg';
+      final task = deck.tasks.first;
+      deck.start(task: task);
+      deck.finishFocus();
+      deck.setDraftImage(path);
+      await reopen();
+      expect(deck.session!.draftImagePath, path);
+      deck.startRest(saveNote: true);
+      expect(deck.session!.draftImagePath, isNull);
+      expect(deck.notes.first.subject, task.subject);
+      expect(deck.notes.first.text, isEmpty);
+      expect(deck.notes.first.isDue(deck.today), isFalse);
+      deck.leave();
+      time = time.add(const Duration(days: 1));
+      await reopen();
+      final note = deck.notes.first;
+      expect(note.imagePath, path);
+      deck.openReviews();
+      while (deck.session!.queue.first != note.id) {
+        deck.answer();
+      }
+      deck.answer(remembered: true);
+      deck.leave();
+      deck.correctText(note, '  求 x 的值  ');
+      await reopen();
+      expect(deck.notes.first.text, '求 x 的值');
+      expect(deck.notes.first.interval, 3);
+      expect(deck.notes.first.imagePath, path);
+    });
 
     test('绑定任务，重启后结算，休息，复习，汇总，返回今日', () async {
       final task = deck.tasks.first;

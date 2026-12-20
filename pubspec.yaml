@@ -4,12 +4,17 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
-  flutter: ">=3.27.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  # The CocoaPods release supports the Chinese model on iOS as well as Android.
+  google_mlkit_text_recognition: ^0.17.1
+  image: ^4.13.1
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
   shared_preferences: ^2.2.0
 
 dev_dependencies:

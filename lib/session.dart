@@ -28,6 +28,7 @@ class Session {
   int? sinceMs;
   String noteSubject;
   String draft = '';
+  String? draftImagePath;
   bool added = false;
   List<String> queue = [];
   int remembered = 0;
@@ -77,6 +78,7 @@ class Session {
         'sinceMs': sinceMs,
         'noteSubject': noteSubject,
         'draft': draft,
+        if (draftImagePath != null) 'draftImagePath': draftImagePath,
         'added': added,
         'queue': queue,
         'remembered': remembered,
@@ -97,6 +99,7 @@ class Session {
         ..sinceMs = json['sinceMs'] as int?
         ..noteSubject = json['noteSubject'] as String
         ..draft = json['draft'] as String
+        ..draftImagePath = json['draftImagePath'] as String?
         ..added = json['added'] as bool
         ..queue = List<String>.from(json['queue'] as List)
         ..remembered = json['remembered'] as int

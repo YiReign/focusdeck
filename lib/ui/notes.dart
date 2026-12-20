@@ -1,10 +1,32 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../deck.dart';
 import '../session.dart';
 import '../study.dart';
 import 'design.dart';
 import 'focus.dart';
+import 'note_photo.dart';
+
+// Android can reclaim the activity while the system camera/picker is open.
+Future<XFile?> _lostPhoto() async {
+  if (!Platform.isAndroid) return null;
+  try {
+    final files = (await ImagePicker().retrieveLostData()).files;
+    return files == null || files.isEmpty ? null : files.first;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> restoreNotePanel(BuildContext context, Deck deck) async {
+  final photo = await _lostPhoto();
+  if (photo == null || !context.mounted || deck.session != null || deck.tab != 2) return;
+  await showPanel<void>(context, '新增错题', _NoteEditor(deck, recovered: photo));
+}
 
 class NotesPage extends StatelessWidget {
   const NotesPage(this.deck, {super.key});
@@ -106,6 +128,32 @@ class _NoteRow extends StatelessWidget {
   final Deck deck;
   final Mistake note;
 
+  Future<void> _correct(BuildContext context) async {
+    var text = note.text;
+    final result = await showPanel<String>(
+      context,
+      '编辑题目文字',
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              initialValue: text,
+              minLines: 3,
+              maxLines: 9,
+              style: bodyStyle,
+              decoration: fieldDecoration('补充或修正题目文字'),
+              onChanged: (value) => text = value,
+            ),
+            const SizedBox(height: 16),
+            ActionButton('保存', onTap: () => Navigator.pop(context, text)),
+          ],
+        ),
+      ),
+    );
+    if (result != null && context.mounted) deck.correctText(note, result);
+  }
+
   Future<void> _detail(BuildContext context) async {
     final remove = await showPanel<bool>(
       context,
@@ -114,7 +162,16 @@ class _NoteRow extends StatelessWidget {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(note.text, style: type(18, height: 1.65)),
+            if (note.imagePath != null) ...[
+              NotePhoto(deck.images, note.imagePath!),
+              const SizedBox(height: 14),
+              ListenableBuilder(
+                listenable: deck,
+                builder: (_, __) => Text(note.text, style: bodyStyle),
+              ),
+              PlainAction('编辑题目文字', icon: Icons.edit_outlined, onTap: () => _correct(context)),
+            ] else
+              Text(note.text, style: type(18, height: 1.65)),
             const SizedBox(height: 20),
             Text('回看日期  ${longDate(note.due)}', style: captionStyle),
             const SizedBox(height: 6),
@@ -127,7 +184,10 @@ class _NoteRow extends StatelessWidget {
       ),
     );
     if (remove != true || !context.mounted) return;
-    if (await confirm(context, '删除这道错题？', '该题的回看记录也会删除。', '删除')) {
+    final message = note.imagePath == null
+        ? '该题的回看记录也会删除。'
+        : '该题保存的图片和回看记录也会删除。';
+    if (await confirm(context, '删除这道错题？', message, '删除') && context.mounted) {
       deck.removeNote(note);
     }
   }
@@ -162,7 +222,14 @@ class _NoteRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(note.text, style: bodyStyle, maxLines: 3, overflow: TextOverflow.ellipsis),
+          if (note.imagePath != null) ...[
+            NotePhoto(deck.images, note.imagePath!, thumbnail: true),
+            if (note.text.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(note.text, style: captionStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ] else
+            Text(note.text, style: bodyStyle, maxLines: 3, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 19),
           const Rule(),
         ],
@@ -235,10 +302,11 @@ class RecordPage extends StatelessWidget {
 }
 
 class _NoteEditor extends StatefulWidget {
-  const _NoteEditor(this.deck, {this.run});
+  const _NoteEditor(this.deck, {this.run, this.recovered});
 
   final Deck deck;
   final Session? run;
+  final XFile? recovered;
 
   @override
   State<_NoteEditor> createState() => _NoteEditorState();
@@ -247,18 +315,116 @@ class _NoteEditor extends StatefulWidget {
 class _NoteEditorState extends State<_NoteEditor> {
   late String _subject;
   late final TextEditingController _text;
+  String? _imagePath;
+  String? _loading;
+  String? _message;
+  String? _recognized;
+  bool _manual = false;
+  bool _submitted = false;
+
+  bool get _active => mounted && !_submitted &&
+      (widget.run == null ||
+          (widget.run == widget.deck.session && widget.run!.stage == Stage.note));
 
   @override
   void initState() {
     super.initState();
     _subject = widget.run?.noteSubject ?? '';
     _text = TextEditingController(text: widget.run?.draft ?? '');
+    _imagePath = widget.run?.draftImagePath;
+    _manual = _text.text.isNotEmpty;
+    if (widget.recovered != null) {
+      _import(recovered: widget.recovered);
+    } else if (widget.run != null && _imagePath == null) {
+      _restorePhoto();
+    }
+  }
+
+  Future<void> _restorePhoto() async {
+    final photo = await _lostPhoto();
+    if (_active && photo != null && _loading == null && _imagePath == null) {
+      await _import(recovered: photo);
+    }
   }
 
   @override
   void dispose() {
+    // The session owns its persisted draft. A dismissed standalone panel
+    // owns its unsaved copy until the user actually submits it.
+    if (widget.run == null && !_submitted && _imagePath != null) {
+      unawaited(widget.deck.images.delete(_imagePath!));
+    }
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _import({ImageSource? source, XFile? recovered}) async {
+    if (_loading != null || !_active) return;
+    final images = widget.deck.images;
+    if (source != null) FocusScope.of(context).unfocus();
+    setState(() {
+      _loading = '正在读取图片…';
+      _message = null;
+    });
+    XFile? photo = recovered;
+    try {
+      photo ??= await ImagePicker().pickImage(
+        source: source!,
+        requestFullMetadata: false,
+      );
+      if (!_active || photo == null) return;
+      setState(() => _loading = '正在生成高清版…');
+      final saved = await images.importPhoto(photo.path);
+      if (!_active) {
+        await images.delete(saved.path);
+        return;
+      }
+      if (widget.run != null) widget.deck.setDraftImage(saved.path);
+      setState(() {
+        _imagePath = saved.path;
+        _loading = '正在识别题目文字…';
+        if (!saved.enhanced) _message = '高清处理失败，已保留原图。';
+      });
+      String text;
+      try {
+        text = await images.recognize(saved.path).timeout(const Duration(seconds: 10));
+      } catch (_) {
+        text = '';
+      }
+      if (!_active) return;
+      if (text.isEmpty) {
+        _message = '${_message ?? ''}未识别到文字，可直接保存图片或手动补充。';
+      } else {
+        _recognized = text;
+        _text.text = _text.text.isEmpty ? text : '$text\n${_text.text}';
+        if (widget.run != null) widget.deck.updateDraft(text: _text.text);
+      }
+    } catch (_) {
+      if (!_active) return;
+      _message = photo == null
+          ? '无法打开相机或相册，请检查权限或改用手动输入。'
+          : '无法保存图片，请检查存储空间后重试，也可以手动输入。';
+    } finally {
+      if (_active) setState(() => _loading = null);
+    }
+  }
+
+  void _removeImage() {
+    final path = _imagePath;
+    if (path == null || _loading != null) return;
+    if (_text.text == _recognized) _text.clear();
+    if (widget.run != null) {
+      widget.deck.setDraftImage(null);
+      widget.deck.updateDraft(text: _text.text);
+    } else {
+      unawaited(widget.deck.images.delete(path));
+    }
+    setState(() {
+      _imagePath = null;
+      _recognized = null;
+      _message = null;
+      _manual = _text.text.isNotEmpty;
+    });
   }
 
   Future<void> _pick() async {
@@ -270,11 +436,13 @@ class _NoteEditorState extends State<_NoteEditor> {
   }
 
   void _submit() {
+    if (!_active || (_imagePath == null && _text.text.trim().isEmpty)) return;
+    _submitted = true;
     FocusScope.of(context).unfocus();
     if (widget.run != null) {
       widget.deck.startRest(saveNote: true);
     } else {
-      widget.deck.addNote(_subject, _text.text);
+      widget.deck.addNote(_subject, _text.text, imagePath: _imagePath);
       Navigator.pop(context);
     }
   }
@@ -282,6 +450,9 @@ class _NoteEditorState extends State<_NoteEditor> {
   @override
   Widget build(BuildContext context) {
     final inSession = widget.run != null;
+    final path = _imagePath;
+    final busy = _loading != null;
+    final recognizing = busy && path != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -308,23 +479,84 @@ class _NoteEditorState extends State<_NoteEditor> {
           ),
         ),
         const SizedBox(height: 10),
-        TextField(
-          controller: _text,
-          minLines: 5,
-          maxLines: 9,
-          maxLength: 500,
-          style: bodyStyle,
-          decoration: fieldDecoration('题目、出错原因或正确解法'),
-          onChanged: inSession ? (text) => widget.deck.updateDraft(text: text) : null,
-        ),
+        if (path != null) ...[
+          NotePhoto(widget.deck.images, path, height: 190),
+          if (!busy)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(path.contains('-original.') ? '原图' : '高清版', style: linkStyle),
+                PlainAction('移除图片', icon: Icons.close_rounded, onTap: _removeImage),
+              ],
+            ),
+        ] else if (!busy) ...[
+          Row(
+            children: [
+              Expanded(
+                child: ActionButton(
+                  '拍照',
+                  icon: Icons.photo_camera_outlined,
+                  compact: true,
+                  onTap: () => _import(source: ImageSource.camera),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ActionButton(
+                  '相册选图',
+                  icon: Icons.photo_library_outlined,
+                  compact: true,
+                  secondary: true,
+                  onTap: () => _import(source: ImageSource.gallery),
+                ),
+              ),
+            ],
+          ),
+          if (!_manual)
+            PlainAction('手动输入', icon: Icons.edit_outlined, onTap: () => setState(() => _manual = true)),
+        ],
+        if (busy)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(color: pine, strokeWidth: 2),
+                ),
+                const SizedBox(width: 10),
+                Text(_loading!, style: linkStyle),
+              ],
+            ),
+          ),
+        if (_message != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(_message!, style: type(14, color: pine)),
+          ),
+        if (!busy && (_manual || path != null)) ...[
+          if (path != null) Text('题目文字 · 可修改', style: captionStyle),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _text,
+            minLines: path == null ? 5 : 2,
+            maxLines: 9,
+            style: bodyStyle,
+            decoration: fieldDecoration(path == null ? '题目、出错原因或正确解法' : '可选，补充或修正题目文字'),
+            onChanged: inSession ? (text) => widget.deck.updateDraft(text: text) : null,
+          ),
+        ],
         const SizedBox(height: 6),
         Text('首次回看安排在明天，之后按 1、3、7、14 天的间隔复习。', style: captionStyle),
         const SizedBox(height: 26),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _text,
           builder: (context, value, _) => ActionButton(
-            inSession ? '保存并开始休息' : '保存错题',
-            onTap: value.text.trim().isEmpty ? null : _submit,
+            recognizing
+                ? (inSession ? '跳过识别，保存并休息' : '跳过识别，保存图片')
+                : (inSession ? '保存并开始休息' : '保存错题'),
+            onTap: path == null && (busy || value.text.trim().isEmpty) ? null : _submit,
           ),
         ),
         if (inSession) ...[

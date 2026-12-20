@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../deck.dart';
 import '../study.dart';
 import 'design.dart';
+import 'settings.dart';
 
 class TodayPage extends StatelessWidget {
   const TodayPage(this.deck, {super.key});
@@ -100,7 +101,7 @@ class _Countdown extends StatelessWidget {
     final days = daysBetween(deck.today, exam.date);
     return Press(
       label: '前往考试设置',
-      onTap: () => deck.go(4),
+      onTap: () => openSettings(context, deck),
       scale: 0.99,
       child: Row(
         children: [
@@ -388,7 +389,10 @@ class _PlanEmpty extends StatelessWidget {
           Icon(complete ? Icons.check_circle_outline_rounded : Icons.menu_book_rounded, size: 40, color: pine),
           const SizedBox(height: 10),
           Text(complete ? '今日任务已全部完成' : '添加科目后生成计划', style: sectionStyle),
-          PlainAction(complete ? '自由专注' : '前往设置', onTap: () => deck.go(complete ? 1 : 4)),
+          PlainAction(
+            complete ? '自由专注' : '前往设置',
+            onTap: complete ? () => deck.go(1) : () => openSettings(context, deck),
+          ),
         ],
       ),
     );

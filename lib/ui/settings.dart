@@ -8,6 +8,45 @@ import '../deck.dart';
 import '../study.dart';
 import 'design.dart';
 
+void openSettings(BuildContext context, Deck deck) {
+  Navigator.of(context).push(MaterialPageRoute<void>(
+    builder: (context) => Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 5),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PlainAction(
+                      '返回',
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      onTap: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 24),
+                    child: ListenableBuilder(
+                      listenable: deck,
+                      builder: (_, __) => SettingsPage(deck),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ));
+}
+
 class SettingsPage extends StatelessWidget {
   const SettingsPage(this.deck, {super.key});
 
@@ -39,6 +78,8 @@ class SettingsPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Heading('设置', large: true),
+        if (deck.saveFailed)
+          PlainAction('保存失败，点此重试', onTap: deck.retrySave),
         const SizedBox(height: 30),
         const Heading('考试安排'),
         const SizedBox(height: 13),

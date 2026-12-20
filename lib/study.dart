@@ -173,12 +173,13 @@ List<StudyTask> makePlan(Exam exam, DateTime day) {
 }
 
 class Mistake {
-  Mistake(this.id, this.subject, this.text, this.due, {this.level = 0});
+  Mistake(this.id, this.subject, this.text, this.due, {this.level = 0, this.imagePath});
 
   static const intervals = [1, 3, 7, 14];
   final String id;
   final String subject;
-  final String text;
+  String text;
+  final String? imagePath;
   DateTime due;
   int level;
 
@@ -196,6 +197,7 @@ class Mistake {
         'id': id,
         'subject': subject,
         'text': text,
+        if (imagePath != null) 'imagePath': imagePath,
         'due': dayKey(due),
         'level': level,
       };
@@ -206,6 +208,7 @@ class Mistake {
         json['text'] as String,
         DateTime.parse(json['due'] as String),
         level: json['level'] as int,
+        imagePath: json['imagePath'] as String?,
       );
 }
 
