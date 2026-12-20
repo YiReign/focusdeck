@@ -46,9 +46,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (run.stage == Stage.focus) {
       final leave = await confirm(
         context,
-        '退出本次专注？',
-        '已用时间会计入进度，未完成的任务仍会保留。',
-        '退出',
+        context.tr('Leave this session?', '退出本次专注？'),
+        context.tr(
+          'Your focus time will count. The task stays on your plan.',
+          '已用时间会计入进度，未完成的任务仍会保留。',
+        ),
+        context.tr('Exit', '退出'),
       );
       if (!mounted || !leave || !identical(deck.session, run)) return;
     }
@@ -128,12 +131,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                     child: _content(run),
                   ),
                   Positioned(
-                    top: 0, left: 0, right: 0,
+                    top: 0,
+                    left: 0,
+                    right: 0,
                     child: _TopBar(deck, onExit: _exit),
                   ),
                   if (run == null)
                     Positioned(
-                      left: 16, right: 16,
+                      left: 16,
+                      right: 16,
                       bottom: 12 + MediaQuery.paddingOf(context).bottom,
                       child: Center(
                         child: ConstrainedBox(
@@ -145,10 +151,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   if (deck.saveFailed)
                     Positioned(
                       top: MediaQuery.paddingOf(context).top + barHeight,
-                      left: 0, right: 0,
+                      left: 0,
+                      right: 0,
                       child: ColoredBox(
                         color: tint,
-                        child: PlainAction('保存失败，点此重试', onTap: deck.retrySave),
+                        child: PlainAction(
+                          context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
+                          onTap: deck.retrySave,
+                        ),
                       ),
                     ),
                 ],
@@ -190,21 +200,32 @@ class _TopBar extends StatelessWidget {
                         children: [
                           const _Mark(),
                           const SizedBox(width: 9),
-                          Text('FocusDeck', style: type(18, weight: FontWeight.w800, spacing: -0.7)),
+                          Text(
+                            'FocusDeck',
+                            style: type(
+                              18,
+                              weight: FontWeight.w800,
+                              spacing: -0.7,
+                            ),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: FittedBox(
                               alignment: Alignment.centerRight,
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                '${shortDate(deck.today)}  ${weekDay(deck.today)}',
-                                style: type(14, color: muted, weight: FontWeight.w600),
+                                '${context.shortDate(deck.today)}  ${context.weekDay(deck.today)}',
+                                style: type(
+                                  14,
+                                  color: muted,
+                                  weight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 10),
                           PopupMenuButton<String>(
-                            tooltip: '更多',
+                            tooltip: context.tr('More', '更多'),
                             position: PopupMenuPosition.under,
                             color: paper,
                             surfaceTintColor: Colors.transparent,
@@ -218,9 +239,15 @@ class _TopBar extends StatelessWidget {
                                 value: 'settings',
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.settings_outlined, size: 20),
+                                    const Icon(
+                                      Icons.settings_outlined,
+                                      size: 20,
+                                    ),
                                     const SizedBox(width: 10),
-                                    Text('设置', style: bodyStyle),
+                                    Text(
+                                      context.tr('Settings', '设置'),
+                                      style: bodyStyle,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -238,7 +265,9 @@ class _TopBar extends StatelessWidget {
                     : Row(
                         children: [
                           PlainAction(
-                            run.stage == Stage.rest ? '返回' : '退出',
+                            run.stage == Stage.rest
+                                ? context.tr('Back', '返回')
+                                : context.tr('Exit', '退出'),
                             icon: Icons.close_rounded,
                             onTap: onExit,
                           ),
@@ -250,7 +279,9 @@ class _TopBar extends StatelessWidget {
                               width: stage == run.stage ? 26 : 16,
                               margin: const EdgeInsets.symmetric(horizontal: 2),
                               decoration: BoxDecoration(
-                                color: stage.index <= run.stage.index ? pine : line,
+                                color: stage.index <= run.stage.index
+                                    ? pine
+                                    : line,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                             ),
@@ -304,14 +335,15 @@ class _Tabs extends StatelessWidget {
   const _Tabs(this.deck);
 
   final Deck deck;
-  static const _items = [
-    (Icons.today_outlined, '今日'),
-    (Icons.timer_outlined, '专注'),
-    (Icons.bar_chart_rounded, '进度'),
+  List<(IconData, String)> items(BuildContext context) => [
+    (Icons.today_outlined, context.tr('Today', '今日')),
+    (Icons.timer_outlined, context.tr('Focus', '专注')),
+    (Icons.bar_chart_rounded, context.tr('Progress', '进度')),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final tabs = items(context);
     return Glass(
       radius: 42,
       floating: true,
@@ -323,17 +355,22 @@ class _Tabs extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               AnimatedAlign(
-                alignment: Alignment(-1.0 + 2 * deck.tab / (_items.length - 1), 0),
+                alignment: Alignment(
+                  -1.0 + 2 * deck.tab / (tabs.length - 1),
+                  0,
+                ),
                 duration: const Duration(milliseconds: 340),
                 curve: Curves.easeOutQuart,
                 child: FractionallySizedBox(
-                  widthFactor: 1 / _items.length,
+                  widthFactor: 1 / tabs.length,
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: tint.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(36),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.88)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
                     ),
                   ),
                 ),
@@ -341,7 +378,7 @@ class _Tabs extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var i = 0; i < _items.length; i++)
+                  for (var i = 0; i < tabs.length; i++)
                     Expanded(
                       child: Press(
                         onTap: () => deck.go(i),
@@ -351,14 +388,21 @@ class _Tabs extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(_items[i].$1,
-                                  size: 24, color: i == deck.tab ? pine : muted),
+                              Icon(
+                                tabs[i].$1,
+                                size: 24,
+                                color: i == deck.tab ? pine : muted,
+                              ),
                               const SizedBox(height: 3),
                               Text(
-                                _items[i].$2,
-                                style: type(11.5,
-                                    color: i == deck.tab ? pine : muted,
-                                    weight: i == deck.tab ? FontWeight.w700 : FontWeight.w500),
+                                tabs[i].$2,
+                                style: type(
+                                  11.5,
+                                  color: i == deck.tab ? pine : muted,
+                                  weight: i == deck.tab
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
                               ),
                             ],
                           ),

@@ -34,3 +34,7 @@ ios/Runner.xcodeproj/
 .vscode/
 *.iml
 .DS_Store
+
+# Generated Flutter plugin registration
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+ios/Runner/GeneratedPluginRegistrant.*

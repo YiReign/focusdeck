@@ -30,7 +30,7 @@ class _ProgressPageState extends State<ProgressPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Heading('进度', large: true),
+        Heading(context.tr('Progress', '进度'), large: true),
         const SizedBox(height: 22),
         Glass(
           child: Padding(
@@ -40,7 +40,10 @@ class _ProgressPageState extends State<ProgressPage> {
               children: [
                 Row(
                   children: [
-                    Text('近 7 天专注', style: type(16, weight: FontWeight.w700)),
+                    Text(
+                      context.tr('Last 7 days', '近 7 天专注'),
+                      style: type(16, weight: FontWeight.w700),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: FittedBox(
@@ -59,9 +62,15 @@ class _ProgressPageState extends State<ProgressPage> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text('${total ~/ 60000}', style: type(44, weight: FontWeight.w700, spacing: -1.5)),
+                    Text(
+                      '${total ~/ 60000}',
+                      style: type(44, weight: FontWeight.w700, spacing: -1.5),
+                    ),
                     const SizedBox(width: 7),
-                    Text('分钟', style: type(16, color: muted)),
+                    Text(
+                      context.tr('min', '分钟'),
+                      style: type(16, color: muted),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -79,7 +88,10 @@ class _ProgressPageState extends State<ProgressPage> {
                                 children: [
                                   SizedBox(
                                     width: 34,
-                                    child: Text('${step * i}', style: type(11, color: quiet)),
+                                    child: Text(
+                                      '${step * i}',
+                                      style: type(11, color: quiet),
+                                    ),
                                   ),
                                   const Expanded(child: Rule()),
                                 ],
@@ -88,15 +100,26 @@ class _ProgressPageState extends State<ProgressPage> {
                         ),
                       ),
                       Positioned.fill(
-                        top: 7, left: 34,
+                        top: 7,
+                        left: 34,
                         child: Row(
                           children: [
                             for (var i = 0; i < 7; i++)
                               Expanded(
                                 child: _Bar(
                                   ratio: values[i] / (step * 3 * 60000),
-                                  label: i == 6 ? '今' : weekdays[dates[i].weekday - 1],
-                                  description: '${shortDate(dates[i])}，专注 ${focusLabel(values[i])}',
+                                  label: i == 6
+                                      ? context.tr('Today', '今')
+                                      : context.tr(
+                                          context
+                                              .weekDay(dates[i])
+                                              .substring(0, 1),
+                                          weekdays[dates[i].weekday - 1],
+                                        ),
+                                  description: context.tr(
+                                    '${context.shortDate(dates[i])}, ${context.focusLabel(values[i])} focused',
+                                    '${context.shortDate(dates[i])}，专注 ${context.focusLabel(values[i])}',
+                                  ),
                                   selected: _selected == i,
                                   onTap: () => setState(() => _selected = i),
                                 ),
@@ -112,9 +135,15 @@ class _ProgressPageState extends State<ProgressPage> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Text('${shortDate(selected)}  ${weekDay(selected)}', style: captionStyle),
+                    Text(
+                      '${context.shortDate(selected)}  ${context.weekDay(selected)}',
+                      style: captionStyle,
+                    ),
                     const Spacer(),
-                    Text(focusLabel(values[_selected]), style: linkStyle),
+                    Text(
+                      context.focusLabel(values[_selected]),
+                      style: linkStyle,
+                    ),
                   ],
                 ),
               ],
@@ -122,20 +151,30 @@ class _ProgressPageState extends State<ProgressPage> {
           ),
         ),
         const SizedBox(height: 30),
-        const Heading('累计进度'),
+        Heading(context.tr('All time', '累计进度')),
         const SizedBox(height: 19),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Stat('专注分钟', deck.focusMs ~/ 60000),
-            _Stat('完成任务', deck.completed),
-            _Stat('连续打卡', deck.streak, unit: '天'),
+            _Stat(context.tr('Minutes', '专注分钟'), deck.focusMs ~/ 60000),
+            _Stat(context.tr('Tasks done', '完成任务'), deck.completed),
+            _Stat(
+              context.tr('Streak', '连续打卡'),
+              deck.streak,
+              unit: context.tr('days', '天'),
+            ),
           ],
         ),
         const SizedBox(height: 20),
         const Rule(),
         const SizedBox(height: 14),
-        Text('每天专注或完成一项任务即可打卡。专注时长按实际用时累计，暂停时间不计入。', style: captionStyle),
+        Text(
+          context.tr(
+            'Focus or finish a task each day to keep your streak. Pauses and breaks are excluded.',
+            '每天专注或完成一项任务即可打卡。专注时长按实际用时累计，暂停时间不计入。',
+          ),
+          style: captionStyle,
+        ),
       ],
     );
   }
@@ -174,7 +213,9 @@ class _Bar extends StatelessWidget {
               child: Container(
                 height: math.max(3.0, value * 154),
                 decoration: BoxDecoration(
-                  color: selected ? pine : (ratio == 0 ? track : const Color(0xFF99C7BB)),
+                  color: selected
+                      ? pine
+                      : (ratio == 0 ? track : const Color(0xFF99C7BB)),
                   borderRadius: BorderRadius.circular(7),
                 ),
               ),
@@ -185,7 +226,14 @@ class _Bar extends StatelessWidget {
             height: 21,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label, style: type(13, weight: FontWeight.w600, color: selected ? pine : quiet)),
+              child: Text(
+                label,
+                style: type(
+                  13,
+                  weight: FontWeight.w600,
+                  color: selected ? pine : quiet,
+                ),
+              ),
             ),
           ),
         ],

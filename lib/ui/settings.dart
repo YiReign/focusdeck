@@ -4,47 +4,60 @@ import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../curriculum.dart';
 import '../deck.dart';
+import 'editors.dart';
+import 'setup.dart';
 import '../study.dart';
 import 'design.dart';
 
 void openSettings(BuildContext context, Deck deck) {
-  Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (context) => Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: gutter, vertical: 5),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: PlainAction(
-                      '返回',
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      onTap: () => Navigator.pop(context),
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: gutter,
+                      vertical: 5,
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: PlainAction(
+                        context.tr('Back', '返回'),
+                        icon: Icons.arrow_back_ios_new_rounded,
+                        onTap: () => Navigator.pop(context),
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 24),
-                    child: ListenableBuilder(
-                      listenable: deck,
-                      builder: (_, __) => SettingsPage(deck),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        gutter,
+                        16,
+                        gutter,
+                        24,
+                      ),
+                      child: ListenableBuilder(
+                        listenable: deck,
+                        builder: (_, __) => SettingsPage(deck),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
+  );
 }
 
 class SettingsPage extends StatelessWidget {
@@ -55,15 +68,21 @@ class SettingsPage extends StatelessWidget {
   void _subject(BuildContext context, [Subject? subject]) {
     showPanel<void>(
       context,
-      subject == null ? '添加科目' : '编辑科目',
+      subject == null
+          ? context.tr('Add subject', '添加科目')
+          : context.tr('Edit subject', '编辑科目'),
       _FieldEditor(
         initial: subject?.name ?? '',
-        hint: '科目名称',
+        hint: context.tr('Subject name', '科目名称'),
         weight: subject?.weight ?? 3,
         remove: subject == null ? null : () => deck.deleteSubject(subject),
         save: (name, weight) {
-          final exists = deck.exam.subjects.any((s) => s != subject && s.name == name);
-          if (exists) return '已有同名科目';
+          final exists = deck.exam.subjects.any(
+            (s) => s != subject && s.name == name,
+          );
+          if (exists) {
+            return context.tr('This subject already exists', '已有同名科目');
+          }
           deck.putSubject(name, weight, replace: subject);
           return null;
         },
@@ -77,11 +96,33 @@ class SettingsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Heading('设置', large: true),
+        Heading(context.tr('Settings', '设置'), large: true),
+        _SettingRow(
+          context.tr('Language', '语言'),
+          deck.language == 'zh' ? '中文' : 'English',
+          onTap: () => deck.setLanguage(deck.language == 'zh' ? 'en' : 'zh'),
+        ),
+        _SettingRow(
+          context.tr('Courses', '课程'),
+          '${deck.region} · ${deck.grade}',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
+          ),
+        ),
+        _SettingRow(
+          context.tr('Chapters', '章节'),
+          context.tr('Manage', '管理'),
+          onTap: () => openChapters(context, deck),
+        ),
+        _SyncSettings(deck.curriculum),
         if (deck.saveFailed)
-          PlainAction('保存失败，点此重试', onTap: deck.retrySave),
+          PlainAction(
+            context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
+            onTap: deck.retrySave,
+          ),
         const SizedBox(height: 30),
-        const Heading('考试安排'),
+        Heading(context.tr('Exam', '考试安排')),
         const SizedBox(height: 13),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -94,14 +135,14 @@ class SettingsPage extends StatelessWidget {
             child: Column(
               children: [
                 _SettingRow(
-                  '考试名称',
+                  context.tr('Exam name', '考试名称'),
                   exam.name,
                   onTap: () => showPanel<void>(
                     context,
-                    '考试名称',
+                    context.tr('Exam name', '考试名称'),
                     _FieldEditor(
                       initial: exam.name,
-                      hint: '输入考试名称',
+                      hint: context.tr('Enter an exam name', '输入考试名称'),
                       save: (value, _) {
                         deck.setExam(name: value);
                         return null;
@@ -111,25 +152,32 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const Rule(),
                 _SettingRow(
-                  '考试日期',
-                  longDate(exam.date),
-                  onTap: () => showPanel<void>(context, '考试日期', _DateEditor(deck)),
+                  context.tr('Exam date', '考试日期'),
+                  context.longDate(exam.date),
+                  onTap: () => showPanel<void>(
+                    context,
+                    context.tr('Exam date', '考试日期'),
+                    _DateEditor(deck),
+                  ),
                 ),
                 const Rule(),
                 _SettingRow(
-                  '每日可用',
-                  '${exam.minutes} 分钟',
+                  context.tr('Daily time', '每日可用'),
+                  context.tr('${exam.minutes} min', '${exam.minutes} 分钟'),
                   onTap: () => showPanel<void>(
                     context,
-                    '每日可用时间',
+                    context.tr('Daily study time', '每日可用时间'),
                     _FieldEditor(
                       initial: '${exam.minutes}',
-                      hint: '1 到 1440',
+                      hint: context.tr('1 to 1440', '1 到 1440'),
                       minutes: true,
                       save: (value, _) {
                         final minutes = int.tryParse(value);
                         if (minutes == null || minutes < 1 || minutes > 1440) {
-                          return '请输入 1 到 1440 之间的整数';
+                          return context.tr(
+                            'Enter a whole number from 1 to 1440',
+                            '请输入 1 到 1440 之间的整数',
+                          );
                         }
                         deck.setExam(minutes: minutes);
                         return null;
@@ -143,16 +191,32 @@ class SettingsPage extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         Heading(
-          '科目与权重',
-          trailing: PlainAction('添加科目', icon: Icons.add_rounded, onTap: () => _subject(context)),
+          context.tr('Subjects', '科目与权重'),
+          trailing: PlainAction(
+            context.tr('Add subject', '添加科目'),
+            icon: Icons.add_rounded,
+            onTap: () => _subject(context),
+          ),
         ),
         const SizedBox(height: 5),
-        Text('权重从 1 到 5，数字越大，分配的时间越多。点科目名称可修改或删除。', style: captionStyle),
+        Text(
+          context.tr(
+            'Higher weights (1–5) get more time. Tap a name to edit or remove it.',
+            '权重从 1 到 5，数字越大，分配的时间越多。点科目名称可修改或删除。',
+          ),
+          style: captionStyle,
+        ),
         const SizedBox(height: 12),
         if (exam.subjects.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Text('还没有科目，仍可使用自由专注。', style: bodyStyle),
+            child: Text(
+              context.tr(
+                'No subjects yet. You can still use free focus.',
+                '还没有科目，仍可使用自由专注。',
+              ),
+              style: bodyStyle,
+            ),
           ),
         for (final subject in exam.subjects) ...[
           Padding(
@@ -166,9 +230,18 @@ class SettingsPage extends StatelessWidget {
                       constraints: const BoxConstraints(minHeight: 46),
                       child: Row(
                         children: [
-                          Flexible(child: Text(subject.name, style: type(17, weight: FontWeight.w600))),
+                          Flexible(
+                            child: Text(
+                              subject.name,
+                              style: type(17, weight: FontWeight.w600),
+                            ),
+                          ),
                           const SizedBox(width: 5),
-                          const Icon(Icons.chevron_right_rounded, color: quiet, size: 18),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: quiet,
+                            size: 18,
+                          ),
                         ],
                       ),
                     ),
@@ -177,7 +250,8 @@ class SettingsPage extends StatelessWidget {
                 const SizedBox(width: 12),
                 _Weight(
                   value: subject.weight,
-                  change: (w) => deck.putSubject(subject.name, w, replace: subject),
+                  change: (w) =>
+                      deck.putSubject(subject.name, w, replace: subject),
                 ),
               ],
             ),
@@ -185,7 +259,13 @@ class SettingsPage extends StatelessWidget {
           const Rule(),
         ],
         const SizedBox(height: 20),
-        Text('更改后会自动更新今日计划，已记录的专注时间会保留。', style: captionStyle),
+        Text(
+          context.tr(
+            'Changes update the automatic plan. Your edited tasks and recorded time stay saved.',
+            '更改后会自动更新今日计划，已记录的专注时间会保留。',
+          ),
+          style: captionStyle,
+        ),
       ],
     );
   }
@@ -206,9 +286,17 @@ class _SettingRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 19),
         child: Row(
           children: [
-            Text(title, style: type(16, weight: FontWeight.w600)),
+            Flexible(
+              child: Text(title, style: type(16, weight: FontWeight.w600)),
+            ),
             const SizedBox(width: 18),
-            Expanded(child: Text(value, style: type(15, color: muted), textAlign: TextAlign.end)),
+            Expanded(
+              child: Text(
+                value,
+                style: type(15, color: muted),
+                textAlign: TextAlign.end,
+              ),
+            ),
             const SizedBox(width: 5),
             const Icon(Icons.chevron_right_rounded, size: 19, color: quiet),
           ],
@@ -229,12 +317,18 @@ class _Weight extends StatelessWidget {
     Widget step(int delta) {
       final next = value + delta;
       return Press(
-        label: delta > 0 ? '增加权重' : '降低权重',
+        label: delta > 0
+            ? context.tr('Increase weight', '增加权重')
+            : context.tr('Decrease weight', '降低权重'),
         onTap: next >= 1 && next <= 5 ? () => change(next) : null,
         child: SizedBox(
           width: 44,
           height: 44,
-          child: Icon(delta > 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18, color: pine),
+          child: Icon(
+            delta > 0 ? Icons.add_rounded : Icons.remove_rounded,
+            size: 18,
+            color: pine,
+          ),
         ),
       );
     }
@@ -251,7 +345,11 @@ class _Weight extends StatelessWidget {
           step(-1),
           SizedBox(
             width: 29,
-            child: Text('$value', style: type(17, weight: FontWeight.w700), textAlign: TextAlign.center),
+            child: Text(
+              '$value',
+              style: type(17, weight: FontWeight.w700),
+              textAlign: TextAlign.center,
+            ),
           ),
           step(1),
         ],
@@ -291,7 +389,10 @@ class _FieldEditorState extends State<_FieldEditor> {
     super.initState();
     _weight = widget.weight ?? 3;
     _controller = TextEditingController(text: widget.initial);
-    _controller.selection = TextSelection(baseOffset: 0, extentOffset: widget.initial.length);
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: widget.initial.length,
+    );
   }
 
   @override
@@ -302,7 +403,9 @@ class _FieldEditorState extends State<_FieldEditor> {
 
   void _save() {
     final value = _controller.text.trim();
-    final error = value.isEmpty ? '内容不能为空' : widget.save(value, _weight);
+    final error = value.isEmpty
+        ? context.tr('Enter a value', '内容不能为空')
+        : widget.save(value, _weight);
     if (error != null) {
       setState(() => _error = error);
     } else {
@@ -311,7 +414,12 @@ class _FieldEditorState extends State<_FieldEditor> {
   }
 
   Future<void> _delete() async {
-    final yes = await confirm(context, '删除${widget.initial}？', '该科目的专注记录会保留。', '删除');
+    final yes = await confirm(
+      context,
+      context.tr('Delete ${widget.initial}?', '删除${widget.initial}？'),
+      context.tr('Your focus time will stay saved.', '该科目的专注记录会保留。'),
+      context.tr('Delete', '删除'),
+    );
     if (!mounted || !yes) return;
     widget.remove?.call();
     Navigator.pop(context);
@@ -328,28 +436,42 @@ class _FieldEditorState extends State<_FieldEditor> {
           autofocus: true,
           style: bodyStyle,
           maxLength: widget.minutes ? 4 : (widget.weight == null ? 30 : 14),
-          keyboardType: widget.minutes ? TextInputType.number : TextInputType.text,
-          inputFormatters: widget.minutes ? [FilteringTextInputFormatter.digitsOnly] : null,
+          keyboardType: widget.minutes
+              ? TextInputType.number
+              : TextInputType.text,
+          inputFormatters: widget.minutes
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _save(),
-          decoration: fieldDecoration(widget.hint,
-              error: _error, suffix: widget.minutes ? '分钟' : null),
+          decoration: fieldDecoration(
+            widget.hint,
+            error: _error,
+            suffix: widget.minutes ? context.tr('min', '分钟') : null,
+          ),
         ),
         if (widget.weight != null) ...[
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('权重', style: bodyStyle),
-              _Weight(value: _weight, change: (w) => setState(() => _weight = w)),
+              Text(context.tr('Weight', '权重'), style: bodyStyle),
+              _Weight(
+                value: _weight,
+                change: (w) => setState(() => _weight = w),
+              ),
             ],
           ),
         ],
         const SizedBox(height: 22),
-        ActionButton('保存', onTap: _save),
+        ActionButton(context.tr('Save', '保存'), onTap: _save),
         if (widget.remove != null) ...[
           const SizedBox(height: 8),
-          PlainAction('删除科目', icon: Icons.delete_outline_rounded, onTap: _delete),
+          PlainAction(
+            context.tr('Delete subject', '删除科目'),
+            icon: Icons.delete_outline_rounded,
+            onTap: _delete,
+          ),
         ],
       ],
     );
@@ -418,14 +540,19 @@ class _DateEditorState extends State<_DateEditor> {
     ValueChanged<int> change,
   ) {
     return Expanded(
-      flex: suffix == '年' ? 4 : 3,
+      flex: controller == _years ? 4 : 3,
       child: CupertinoPicker(
         scrollController: controller,
         itemExtent: 44,
         onSelectedItemChanged: (index) => change(index + offset),
         children: [
           for (var i = 0; i < count; i++)
-            Center(child: Text('${i + offset}$suffix', style: type(19, weight: FontWeight.w600))),
+            Center(
+              child: Text(
+                '${i + offset}$suffix',
+                style: type(19, weight: FontWeight.w600),
+              ),
+            ),
         ],
       ),
     );
@@ -443,27 +570,140 @@ class _DateEditorState extends State<_DateEditor> {
           height: 210,
           child: Row(
             children: [
-              _wheel(_years, 101, _firstYear, '年', (v) => _update(year: v)),
-              _wheel(_months, 12, 1, '月', (v) => _update(month: v)),
-              _wheel(_days, _length, 1, '日', (v) => _update(day: v)),
+              _wheel(
+                _years,
+                101,
+                _firstYear,
+                context.tr(' yr', '年'),
+                (v) => _update(year: v),
+              ),
+              _wheel(
+                _months,
+                12,
+                1,
+                context.tr(' mo', '月'),
+                (v) => _update(month: v),
+              ),
+              _wheel(
+                _days,
+                _length,
+                1,
+                context.tr(' d', '日'),
+                (v) => _update(day: v),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
         Text(
-          invalid ? '请选择今天或之后的日期' : '${longDate(selected)}  ${weekDay(selected)}',
+          invalid
+              ? context.tr('Choose today or a future date', '请选择今天或之后的日期')
+              : '${context.longDate(selected)}  ${context.weekDay(selected)}',
           style: captionStyle,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),
         ActionButton(
-          '保存日期',
-          onTap: invalid ? null : () {
-            widget.deck.setExam(date: selected);
-            Navigator.pop(context);
-          },
+          context.tr('Save date', '保存日期'),
+          onTap: invalid
+              ? null
+              : () {
+                  widget.deck.setExam(date: selected);
+                  Navigator.pop(context);
+                },
         ),
       ],
+    );
+  }
+}
+
+class _SyncSettings extends StatelessWidget {
+  const _SyncSettings(this.curriculum);
+  final Curriculum curriculum;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: curriculum,
+    builder: (context, _) {
+      final status = switch (curriculum.status) {
+        CatalogStatus.bundled => context.tr('Built in', '内置'),
+        CatalogStatus.fetching => context.tr('Updating…', '更新中…'),
+        CatalogStatus.cached => context.tr('Cached', '已缓存'),
+        CatalogStatus.updated => context.tr('Updated', '已更新'),
+        CatalogStatus.offline =>
+          identical(curriculum.books, curriculum.bundled)
+              ? context.tr('Offline · built in', '离线 · 内置')
+              : context.tr('Offline · cached', '离线 · 缓存'),
+      };
+      return _SettingRow(
+        context.tr('Curriculum URL', '课程网址'),
+        status,
+        onTap: () => _edit(context),
+      );
+    },
+  );
+
+  void _edit(BuildContext context) {
+    var value = curriculum.url;
+    String? error;
+    var busy = false;
+    showPanel<void>(
+      context,
+      context.tr('Curriculum URL', '课程网址'),
+      StatefulBuilder(
+        builder: (context, update) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.tr(
+                  'Enter a direct HTTPS link to update the book list at startup. Leave blank to use built-in books. Choose courses again to apply new chapters.',
+                  '输入 HTTPS 直链，启动时更新书目。留空使用内置书目。重新选择课程可应用新章节。',
+                ),
+                style: captionStyle,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                initialValue: value,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                onChanged: (v) => value = v.trim(),
+                decoration: fieldDecoration(
+                  'https://…/focusdeck-curriculum.json',
+                  error: error,
+                ),
+              ),
+              const SizedBox(height: 18),
+              ActionButton(
+                context.tr('Save', '保存'),
+                onTap: busy
+                    ? null
+                    : () async {
+                        if (value.isNotEmpty && !validUrl(value)) {
+                          update(
+                            () => error = context.tr(
+                              'Enter a valid HTTPS address',
+                              '请输入有效的 HTTPS 网址',
+                            ),
+                          );
+                          return;
+                        }
+                        update(() => busy = true);
+                        final ok = await curriculum.configure(value);
+                        if (!context.mounted) return;
+                        if (ok) {
+                          Navigator.pop(context);
+                        } else {
+                          update(() {
+                            busy = false;
+                            error = context.tr('Could not save URL', '无法保存网址');
+                          });
+                        }
+                      },
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

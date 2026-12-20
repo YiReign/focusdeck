@@ -25,13 +25,14 @@ class Session {
   int workedMs = 0;
   int? sinceMs;
 
-  int get durationMs => stage == Stage.rest
-      ? breakMs
-      : minutes * Duration.millisecondsPerMinute;
+  int get durationMs =>
+      stage == Stage.rest ? breakMs : minutes * Duration.millisecondsPerMinute;
 
   int remaining(DateTime now) {
     final start = sinceMs;
-    final run = start == null ? 0 : math.max(0, now.millisecondsSinceEpoch - start);
+    final run = start == null
+        ? 0
+        : math.max(0, now.millisecondsSinceEpoch - start);
     final previous = stage == Stage.focus ? workedMs : 0;
     return math.max(0, durationMs - previous - run);
   }
@@ -47,8 +48,11 @@ class Session {
     while (cursor < end) {
       final date = DateTime.fromMillisecondsSinceEpoch(cursor);
       final next = math.min(end, shiftDate(date, 1).millisecondsSinceEpoch);
-      dailyMs.update(dayKey(date), (v) => v + next - cursor,
-          ifAbsent: () => next - cursor);
+      dailyMs.update(
+        dayKey(date),
+        (v) => v + next - cursor,
+        ifAbsent: () => next - cursor,
+      );
       cursor = next;
     }
     workedMs += elapsed;
@@ -56,23 +60,24 @@ class Session {
   }
 
   Json toJson() => {
-        'minutes': minutes,
-        'subject': subject,
-        'startDay': startDay,
-        'topic': topic,
-        'taskId': taskId,
-        'stage': stage.name,
-        'workedMs': workedMs,
-        'sinceMs': sinceMs,
-      };
+    'minutes': minutes,
+    'subject': subject,
+    'startDay': startDay,
+    'topic': topic,
+    'taskId': taskId,
+    'stage': stage.name,
+    'workedMs': workedMs,
+    'sinceMs': sinceMs,
+  };
 
-  factory Session.fromJson(Json json) => Session(
-        minutes: json['minutes'] as int,
-        subject: json['subject'] as String,
-        startDay: json['startDay'] as String,
-        topic: json['topic'] as String,
-        taskId: json['taskId'] as String?,
-      )
+  factory Session.fromJson(Json json) =>
+      Session(
+          minutes: json['minutes'] as int,
+          subject: json['subject'] as String,
+          startDay: json['startDay'] as String,
+          topic: json['topic'] as String,
+          taskId: json['taskId'] as String?,
+        )
         ..stage = Stage.values.byName(json['stage'] as String)
         ..workedMs = json['workedMs'] as int
         ..sinceMs = json['sinceMs'] as int?;

@@ -1,109 +1,74 @@
-# FocusDeck
+# FocusDeck 1.1.0+2
 
-FocusDeck is a mobile exam-review planner for all middle-school and high-school students preparing for any important exam. Students define the exam name, date, daily available time, subjects, and each subject's weight. FocusDeck turns those choices into a practical daily plan, connects each task to a guided focus loop, schedules spaced mistake review, and tracks progress locally.
+FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
-This project was created for the **Cosmo Hacks 2026 Middle/High School division** under the theme **Tech for Student & Community Life**.
+## Start with today’s plan
 
-## Core experience
+1. Choose China, United States, United Kingdom or Other. Pick a book, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. All chapters are editable.
+2. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
+3. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
+4. Tap a task to focus. After a five-minute break, check it off if you finished it. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
+5. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks and your streak.
 
-The primary demo narrative is one stateful loop rather than a collection of disconnected tools:
+The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English. Tap **Language** to switch. Book titles, chapter names and your own text keep their original language.
 
-1. Choose a task from 今日计划.
-2. Start 番茄钟专注 with that task's subject and topic attached.
-3. At the natural end—or after 提前结束—save the actual focus minutes and open 记录这节的错题 with the subject prefilled.
-4. Save or skip the mistake, then take an adjustable five-minute break.
-5. When the break ends, review due mistakes one at a time from the spaced-review queue; reveal the correct idea, then mark 记住了 or 还不熟.
-6. Finish the loop to check off the bound task automatically, refresh today's completion rate, and return to 今日计划.
+## How scheduling works
 
-The bottom navigation remains available for free browsing. Exiting a loop resets its transient phase cleanly, while any focus minutes already recorded stay in today's progress.
+The automatic plan divides the daily budget by subject weight (1–5), rotating subjects when time is short. It interleaves unfinished chapters and increases the number of rounds as the exam approaches. The maximum automatic session drops from 45 to 30 minutes in the last week and to 20 in the final three days.
 
-## Features
+Task edits, order and deletions apply to the current day. A new plan takes over at local midnight. Chapter changes, exam settings, focus history and completion records persist. A running timer recovers from saved timestamps after a restart. Pauses and breaks are excluded, and focus across midnight is credited to the corresponding dates.
 
-- **User-defined exam setup:** edit the exam name and date, daily available minutes, and an arbitrary subject list with 1–5 weights. The neutral starting subjects are 语文、数学、英语、物理、化学、历史 and remain fully editable.
-- **Weighted daily plan:** deterministic daily tasks favor higher-weight subjects. Built-in topic banks cover 语文、数学、英语、物理、化学、生物、历史、地理、政治; custom subjects rotate through generic chapter review, practice, and mistake-review topics.
-- **Connected focus loop:** task-bound 15/25/40-minute presets plus minute controls, partial-minute recording on early finish, a mistake prompt, break countdown, due-mistake queue, and automatic task completion.
-- **Spaced mistake review:** persistent summaries and correct approaches follow a 1/3/7/14-day cadence. “还不熟” returns an item the next day.
-- **Progress and streaks:** seven-day task completion, focus minutes, streak count, and a dependency-free bar chart.
-- **Local-first storage:** settings and user activity are JSON-encoded in `shared_preferences`, with safe example fallbacks if stored data is corrupt.
-- **Restrained native-style interface:** liquid-glass header and navigation capsules, grouped rows, hairline dividers, system typography, and a single deep-green `#1F7A4D` accent keep information dense and legible.
+The interface uses a liquid-glass header, floating navigation, a drawn calendar and a focus dial. The task list keeps its controls and text on simple surfaces.
 
-## Interface design
+## Curriculum and sources
 
-The visual system uses translucent white surfaces, moderate background blur, one-pixel highlight borders, and capsule geometry for the floating page headers and bottom navigation. Content scrolls behind both glass bars. Only prominent surfaces use `BackdropFilter`; repeated task and mistake rows use lightweight translucent fills and hairlines to avoid stacking blur work in long Android lists. There are no decorative glow blobs, purple gradients, emoji icons, or piles of identical cards.
+The catalog covers grades or years 7–9. It contains 20 book and framework entries across four regions, with 301 chapter or topic entries counted across grades. The outlines are starting points. Check the edition and adjust them to your class.
 
-## Demo data and privacy
+| Region | Coverage | Source and scope |
+| --- | --- | --- |
+| China | Mathematics, 人教版 | 29 chapters, grades 7–9, both volumes per grade. [Mathematics directory](https://www.renjiaoshe.com/chuzhongshuxue.html) |
+| China | English, 译林版 | 44 units, grades 7–9, grouped by semester. [English directory](https://www.renjiaoshe.com/yingyu/yilinban/) |
+| China | Physics, 苏科版 | 18 chapters in grades 8–9. Grade 7 has three original introductory topics because this series starts in grade 8. [Physics directory](https://www.renjiaoshe.com/wuli/sukeban/) |
+| China | Six additional subjects | Original editable frameworks for Chinese, history, geography, biology, chemistry and civics. |
+| United States | Mathematics and English language arts | Suggested topics based on Common Core [mathematics](https://www.thecorestandards.org/Math/) and [ELA](https://www.thecorestandards.org/ELA-Literacy/). Grade 9 uses selected high school standards. |
+| United Kingdom | Maths, English, science, history and geography | [England’s National Curriculum](https://www.gov.uk/government/collections/national-curriculum), [Key Stage 3](https://www.gov.uk/national-curriculum/key-stage-3-and-4). FocusDeck suggests the year groupings. Other UK nations have separate curricula. |
+| Other | Mathematics, language arts, science and social studies | Original generic frameworks for adaptation to local courses. |
 
-The first launch uses the fictional exam name **期末考试（示例）** with a date computed about three weeks from the current day. Bundled mistakes and six prior progress records are fictional and labeled as examples in the app; they do not describe a real student.
+The three Chinese textbook series follow the 2011 curriculum editions. Newer editions may differ. The catalog contains titles and source notes only. All cover designs are original.
 
-FocusDeck has no account system, network service, analytics, or bundled credentials. Version 1 data remains on the device.
+## Optional catalog updates and privacy
 
-## Tech stack
+The app works offline. It stores settings, chapters, tasks, progress and timer state locally using shared preferences. There are no accounts or analytics. The only optional network request downloads the catalog. Study records stay on the device.
 
-- Flutter and Dart, with one codebase for Android and iOS
-- Material 3
-- `shared_preferences` as the only runtime package
-- Pure Dart plan-generation logic with unit tests
-- GitHub Actions release builds
+- The bundled [asset](assets/curriculum.json) and [hosting copy](curriculum/focusdeck-curriculum.json) must be byte-identical. Edit the asset, then run `cp assets/curriculum.json curriculum/focusdeck-curriculum.json`.
+- Serve the hosting copy directly over HTTPS as UTF-8 JSON. Set **Settings → Curriculum URL** or configure `defaultCurriculumUrl` in [lib/curriculum.dart](lib/curriculum.dart) for a US deployment. The default is empty. Clearing the field disables downloads.
+- At startup the app opens the last valid catalog for that URL or the bundled copy, then refreshes in the background. The request has an eight-second timeout and a 1 MiB limit. Redirects, failed downloads and invalid documents leave the local catalog available.
+- The version 1 schema requires `regions` with `CN`, `US`, `UK` and `OTHER` arrays. Each book needs a region-unique `id` and `name`, an `edition`, a `source` note and a `grades` map with nonempty title lists for `7`, `8` and `9`.
+- Downloads update the book picker. Existing courses remain independent so personal edits survive. **Settings → Courses** lets you explicitly replace subjects, chapters and today’s edits after confirmation. Exam settings and past activity are retained.
 
-The supported baseline is Dart `>=3.4.0 <4.0.0` and Flutter `>=3.27.0`. This Flutter baseline supports the `Color.withValues(alpha:)` API used throughout the interface.
+## Development
 
-## Local setup and builds
-
-Install a stable Flutter SDK, then fill in generated platform files that are intentionally not stored in this repository:
+Use Flutter 3.44 or later and Dart 3.12 or later within Dart 3. Run the checks from the repository root.
 
 ```bash
-flutter create --platforms=android,ios --project-name focusdeck --org com.focusdeck /tmp/focusdeck_scaffold
-rsync -a --ignore-existing /tmp/focusdeck_scaffold/android/ android/
-rsync -a --ignore-existing /tmp/focusdeck_scaffold/ios/ ios/
 flutter pub get
 flutter test
-flutter analyze
+flutter analyze --no-fatal-infos
 ```
 
-Build Android on Linux or macOS:
+Tests cover chapter scheduling, timer recovery, legacy data, daily edits, catalog parity and fallback, onboarding, language switching and narrow screens. The SDK Material and Cupertino imports support Flutter 3.44 and produce informational deprecation notices on Flutter 3.50.
+
+The repository omits generated Gradle wrappers and the Xcode project. To fill in the Android scaffold and build a demo APK locally, use a fresh temporary project.
 
 ```bash
+flutter create --platforms=android --project-name focusdeck --org com.focusdeck /tmp/focusdeck_scaffold
+rsync -a --ignore-existing /tmp/focusdeck_scaffold/android/ android/
+flutter pub get
 flutter build apk --release
 ```
 
-Build iOS on macOS with Xcode installed:
+The demo APK uses debug signing. Use a private release key before distribution. The [build workflow](.github/workflows/build.yml) builds Android on pushes to main. The unsigned iOS artifact requires a manual workflow run and separate signing.
 
-```bash
-flutter build ios --release --no-codesign
-```
+## AI disclosure
 
-The checked-in Android release configuration uses debug signing so CI can produce a hackathon demo APK without secrets. Use a private release keystore before publishing to an app store.
-
-## Platform scaffold fill-in
-
-Flutter-generated projects contain generated or binary files that should not be recreated by hand. In particular, this repository intentionally omits:
-
-- `android/gradlew`, `android/gradlew.bat`, and `android/gradle/wrapper/gradle-wrapper.jar`
-- `android/local.properties`
-- `ios/Runner.xcodeproj` and the generated iOS Flutter configuration
-
-The workflow runs `flutter create` in a temporary directory with project name `focusdeck` and organization `com.focusdeck`, then uses `rsync --ignore-existing` to copy only missing Android and iOS scaffold files. The hand-written source, manifests, Gradle configuration, plist, storyboards, and icons always win. A potentially fragile hand-written `project.pbxproj` is deliberately avoided; Flutter's installed stable SDK supplies its matching Xcode project.
-
-## Continuous integration artifacts
-
-Every push to `main` builds only the Android artifact. The `FocusDeck-Android-APK` artifact contains `app-release.apk`; a push never queues a macOS runner.
-
-iOS is the final, manual build step. In GitHub, open **Actions → Build mobile apps → Run workflow** to trigger `workflow_dispatch`. That manual run builds Android and then the `FocusDeck-iOS-Unsigned-IPA` artifact containing `FocusDeck.ipa`.
-
-The IPA is **unsigned**. It cannot be installed directly and must be signed by the user with their own Apple Developer identity and provisioning profile. No signing credentials are stored in this project.
-
-`flutter analyze` remains `continue-on-error` in the Android job as first-build safety because the project was authored in an environment without Flutter. The actual Android and iOS build steps are strict and fail the workflow if compilation fails; analysis should become strict after the first successful CI feedback cycle.
-
-## Tests
-
-`test/plan_engine_test.dart` verifies deterministic rotation, complete time allocation, date-based changes, empty inputs, custom-subject fallback topics, and weight-sensitive scheduling. `test/widget_test.dart` uses mocked shared preferences and verifies the generic exam setup and today-plan interface.
-
-## AI tools disclosure
-
-Code was written with AI assistance from **Codex/GPT and Muse** during the official build window, then reviewed and tested by the student author. AI assistance was used for implementation, design iteration, and documentation; project decisions and submission responsibility remain with the student author.
-
-## Roadmap
-
-- Add optional reminders and an export/import backup.
-- Add accessibility and larger-text testing on physical devices.
-- Replace demo signing with documented production signing for a public release.
+The student project used Codex/GPT and Muse for development, design iteration and documentation. Codex also assisted with the planner, original cover widgets, curriculum outlines, translations and tests in this update. Scheduling runs locally with deterministic Dart rules. The app does not call an AI service.

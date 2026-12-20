@@ -1,0 +1,594 @@
+{
+  "version": 1,
+  "regions": {
+    "CN": [
+      {
+        "id": "math",
+        "name": "数学",
+        "edition": "人教版 · 2011 课标",
+        "source": "人民教育出版社初中数学上下册目录，按第 1 至 29 章排列。",
+        "grades": {
+          "7": [
+            "有理数",
+            "整式的加减",
+            "一元一次方程",
+            "几何图形初步",
+            "相交线与平行线",
+            "实数",
+            "平面直角坐标系",
+            "二元一次方程组",
+            "不等式与不等式组",
+            "数据的收集、整理与描述"
+          ],
+          "8": [
+            "三角形",
+            "全等三角形",
+            "轴对称",
+            "整式的乘法与因式分解",
+            "分式",
+            "二次根式",
+            "勾股定理",
+            "平行四边形",
+            "一次函数",
+            "数据的分析"
+          ],
+          "9": [
+            "一元二次方程",
+            "二次函数",
+            "旋转",
+            "圆",
+            "概率初步",
+            "反比例函数",
+            "相似",
+            "锐角三角函数",
+            "投影与视图"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "英语",
+        "edition": "译林版 · 2011 课标",
+        "source": "译林出版社初中英语上下册单元目录，按学期编号。",
+        "grades": {
+          "7": [
+            "上 Unit 1 · This is me!",
+            "上 Unit 2 · Let's play sports!",
+            "上 Unit 3 · Welcome to our school!",
+            "上 Unit 4 · My day",
+            "上 Unit 5 · Let's celebrate!",
+            "上 Unit 6 · Food and lifestyle",
+            "上 Unit 7 · Shopping",
+            "上 Unit 8 · Fashion",
+            "下 Unit 1 · Dream homes",
+            "下 Unit 2 · Neighbours",
+            "下 Unit 3 · Welcome to Sunshine Town!",
+            "下 Unit 4 · Finding your way",
+            "下 Unit 5 · Amazing things",
+            "下 Unit 6 · Outdoor fun",
+            "下 Unit 7 · Abilities",
+            "下 Unit 8 · Pets"
+          ],
+          "8": [
+            "上 Unit 1 · Friends",
+            "上 Unit 2 · School life",
+            "上 Unit 3 · A day out",
+            "上 Unit 4 · Do it yourself",
+            "上 Unit 5 · Wild animals",
+            "上 Unit 6 · Birdwatching",
+            "上 Unit 7 · Seasons",
+            "上 Unit 8 · Natural disasters",
+            "下 Unit 1 · Past and present",
+            "下 Unit 2 · Travelling",
+            "下 Unit 3 · Online tours",
+            "下 Unit 4 · A good read",
+            "下 Unit 5 · Good manners",
+            "下 Unit 6 · Sunshine for all",
+            "下 Unit 7 · International charities",
+            "下 Unit 8 · A green world"
+          ],
+          "9": [
+            "上 Unit 1 · Know yourself",
+            "上 Unit 2 · Colours",
+            "上 Unit 3 · Teenage problems",
+            "上 Unit 4 · Growing up",
+            "上 Unit 5 · Art world",
+            "上 Unit 6 · TV programmes",
+            "上 Unit 7 · Films",
+            "上 Unit 8 · Detective stories",
+            "下 Unit 1 · Asia",
+            "下 Unit 2 · Great people",
+            "下 Unit 3 · Robots",
+            "下 Unit 4 · Life on Mars"
+          ]
+        }
+      },
+      {
+        "id": "physics",
+        "name": "物理",
+        "edition": "苏科版 · 2011 课标",
+        "source": "江苏凤凰科学技术出版社八、九年级物理目录。七年级为自编启蒙框架，无对应教材。",
+        "grades": {
+          "7": [
+            "启蒙 · 测量与单位",
+            "启蒙 · 观察声音与光",
+            "启蒙 · 记录实验数据"
+          ],
+          "8": [
+            "声现象",
+            "物态变化",
+            "光现象",
+            "光的折射 透镜",
+            "物体的运动",
+            "物质的物理属性",
+            "从粒子到宇宙",
+            "力",
+            "力与运动",
+            "压强和浮力"
+          ],
+          "9": [
+            "简单机械和功",
+            "机械能和内能",
+            "电路初探",
+            "欧姆定律",
+            "电功和电热",
+            "电磁转换",
+            "电磁波与现代通信",
+            "能源与可持续发展"
+          ]
+        }
+      },
+      {
+        "id": "chinese",
+        "name": "语文",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "现代文阅读",
+            "古诗词",
+            "文言文",
+            "写作"
+          ],
+          "8": [
+            "现代文阅读",
+            "古诗词",
+            "文言文",
+            "写作"
+          ],
+          "9": [
+            "现代文阅读",
+            "古诗词",
+            "文言文",
+            "写作"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "历史",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "时代背景",
+            "重要事件",
+            "史料分析",
+            "影响与联系"
+          ],
+          "8": [
+            "时代背景",
+            "重要事件",
+            "史料分析",
+            "影响与联系"
+          ],
+          "9": [
+            "时代背景",
+            "重要事件",
+            "史料分析",
+            "影响与联系"
+          ]
+        }
+      },
+      {
+        "id": "geography",
+        "name": "地理",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "地图与地形",
+            "气候",
+            "人口与区域",
+            "资源环境"
+          ],
+          "8": [
+            "地图与地形",
+            "气候",
+            "人口与区域",
+            "资源环境"
+          ],
+          "9": [
+            "地图与地形",
+            "气候",
+            "人口与区域",
+            "资源环境"
+          ]
+        }
+      },
+      {
+        "id": "biology",
+        "name": "生物",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "细胞",
+            "生命活动",
+            "遗传与变异",
+            "生态系统"
+          ],
+          "8": [
+            "细胞",
+            "生命活动",
+            "遗传与变异",
+            "生态系统"
+          ],
+          "9": [
+            "细胞",
+            "生命活动",
+            "遗传与变异",
+            "生态系统"
+          ]
+        }
+      },
+      {
+        "id": "chemistry",
+        "name": "化学",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "物质与性质",
+            "原子与分子",
+            "化学反应",
+            "实验探究"
+          ],
+          "8": [
+            "物质与性质",
+            "原子与分子",
+            "化学反应",
+            "实验探究"
+          ],
+          "9": [
+            "物质与性质",
+            "原子与分子",
+            "化学反应",
+            "实验探究"
+          ]
+        }
+      },
+      {
+        "id": "civics",
+        "name": "道德与法治",
+        "edition": "可编辑框架",
+        "source": "FocusDeck 自编学习主题，非教材目录。",
+        "grades": {
+          "7": [
+            "个人与集体",
+            "规则与权利",
+            "社会责任",
+            "法治实践"
+          ],
+          "8": [
+            "个人与集体",
+            "规则与权利",
+            "社会责任",
+            "法治实践"
+          ],
+          "9": [
+            "个人与集体",
+            "规则与权利",
+            "社会责任",
+            "法治实践"
+          ]
+        }
+      }
+    ],
+    "US": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "Common Core",
+        "source": "FocusDeck topic outline based on CCSS. Grade 9 uses selected high school standards.",
+        "grades": {
+          "7": [
+            "Ratios and percent change",
+            "Signed numbers",
+            "Expressions and inequalities",
+            "Circles and scale drawings",
+            "Samples and probability"
+          ],
+          "8": [
+            "Irrational numbers",
+            "Exponents and roots",
+            "Linear systems",
+            "Functions and graphs",
+            "Transformations and the Pythagorean theorem",
+            "Scatter plots"
+          ],
+          "9": [
+            "Real numbers and units",
+            "Polynomial expressions",
+            "Equations and inequalities",
+            "Linear and exponential models",
+            "Congruence",
+            "Data distributions"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English Language Arts",
+        "edition": "Common Core",
+        "source": "FocusDeck topic outline based on CCSS. Grade 9 uses selected high school standards.",
+        "grades": {
+          "7": [
+            "Text evidence and inference",
+            "Themes in fiction",
+            "Comparing arguments",
+            "Writing a claim",
+            "Discussion and language"
+          ],
+          "8": [
+            "Character and dialogue",
+            "Text structure",
+            "Evaluating evidence",
+            "Research and citation",
+            "Presenting a position"
+          ],
+          "9": [
+            "Literary analysis",
+            "Rhetoric and purpose",
+            "Comparing media",
+            "Argument and counterclaim",
+            "Narrative technique",
+            "Academic vocabulary"
+          ]
+        }
+      }
+    ],
+    "UK": [
+      {
+        "id": "math",
+        "name": "Maths",
+        "edition": "National Curriculum · KS3",
+        "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "grades": {
+          "7": [
+            "Integers and fractions",
+            "Algebraic notation",
+            "Angles and shapes",
+            "Averages"
+          ],
+          "8": [
+            "Ratio and proportion",
+            "Linear graphs",
+            "Area and volume",
+            "Probability"
+          ],
+          "9": [
+            "Powers and roots",
+            "Simultaneous equations",
+            "Pythagoras and trigonometry",
+            "Interpreting data"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "English",
+        "edition": "National Curriculum · KS3",
+        "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "grades": {
+          "7": [
+            "Fiction and inference",
+            "Poetry and imagery",
+            "Narrative writing",
+            "Speaking clearly"
+          ],
+          "8": [
+            "Drama and Shakespeare",
+            "Non-fiction texts",
+            "Persuasive writing",
+            "Debate"
+          ],
+          "9": [
+            "Comparative reading",
+            "Literary context",
+            "Critical essays",
+            "Formal presentations"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "National Curriculum · KS3",
+        "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "grades": {
+          "7": [
+            "Cells and tissues",
+            "Particles",
+            "Forces",
+            "Earth and space"
+          ],
+          "8": [
+            "Digestion",
+            "Chemical reactions",
+            "Light and sound",
+            "Electricity"
+          ],
+          "9": [
+            "Genetics and evolution",
+            "Ecosystems",
+            "The periodic table",
+            "Energy and motion"
+          ]
+        }
+      },
+      {
+        "id": "history",
+        "name": "History",
+        "edition": "National Curriculum · KS3",
+        "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "grades": {
+          "7": [
+            "Medieval power",
+            "Church and society",
+            "Early modern change"
+          ],
+          "8": [
+            "British political change",
+            "Industrialisation",
+            "Empire and trade"
+          ],
+          "9": [
+            "The world wars",
+            "The Holocaust",
+            "Post-war Britain"
+          ]
+        }
+      },
+      {
+        "id": "geography",
+        "name": "Geography",
+        "edition": "National Curriculum · KS3",
+        "source": "England, Key Stage 3. FocusDeck suggests the year grouping.",
+        "grades": {
+          "7": [
+            "Maps and scale",
+            "Rivers",
+            "Settlements"
+          ],
+          "8": [
+            "Coasts",
+            "Climate regions",
+            "Migration"
+          ],
+          "9": [
+            "Plate tectonics",
+            "Global development",
+            "Changing climate"
+          ]
+        }
+      }
+    ],
+    "OTHER": [
+      {
+        "id": "math",
+        "name": "Mathematics",
+        "edition": "General framework",
+        "source": "Original FocusDeck outline. Adapt to your course.",
+        "grades": {
+          "7": [
+            "Numbers",
+            "Algebra",
+            "Geometry",
+            "Data"
+          ],
+          "8": [
+            "Numbers",
+            "Algebra",
+            "Geometry",
+            "Data"
+          ],
+          "9": [
+            "Numbers",
+            "Algebra",
+            "Geometry",
+            "Data"
+          ]
+        }
+      },
+      {
+        "id": "english",
+        "name": "Language Arts",
+        "edition": "General framework",
+        "source": "Original FocusDeck outline. Adapt to your course.",
+        "grades": {
+          "7": [
+            "Reading",
+            "Grammar",
+            "Writing",
+            "Speaking"
+          ],
+          "8": [
+            "Reading",
+            "Grammar",
+            "Writing",
+            "Speaking"
+          ],
+          "9": [
+            "Reading",
+            "Grammar",
+            "Writing",
+            "Speaking"
+          ]
+        }
+      },
+      {
+        "id": "science",
+        "name": "Science",
+        "edition": "General framework",
+        "source": "Original FocusDeck outline. Adapt to your course.",
+        "grades": {
+          "7": [
+            "Observation",
+            "Life science",
+            "Matter",
+            "Energy"
+          ],
+          "8": [
+            "Observation",
+            "Life science",
+            "Matter",
+            "Energy"
+          ],
+          "9": [
+            "Observation",
+            "Life science",
+            "Matter",
+            "Energy"
+          ]
+        }
+      },
+      {
+        "id": "social",
+        "name": "Social Studies",
+        "edition": "General framework",
+        "source": "Original FocusDeck outline. Adapt to your course.",
+        "grades": {
+          "7": [
+            "Maps",
+            "People and places",
+            "Historical sources",
+            "Citizenship"
+          ],
+          "8": [
+            "Maps",
+            "People and places",
+            "Historical sources",
+            "Citizenship"
+          ],
+          "9": [
+            "Maps",
+            "People and places",
+            "Historical sources",
+            "Citizenship"
+          ]
+        }
+      }
+    ]
+  }
+}

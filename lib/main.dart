@@ -1,18 +1,25 @@
+import 'dart:async';
+
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'curriculum.dart';
 import 'deck.dart';
+import 'ui/setup.dart';
 import 'ui/design.dart';
 import 'ui/shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark.copyWith(
-    statusBarColor: Colors.transparent,
-    systemNavigationBarColor: paper,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle.dark.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: paper,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
   runApp(const FocusDeckApp());
 }
 
@@ -36,8 +43,13 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final asset = await rootBundle.loadString(
+        'assets/curriculum.json',
+        cache: false,
+      );
       if (!mounted) return;
-      final deck = Deck(prefs);
+      final deck = Deck(prefs, Curriculum(prefs, asset));
+      unawaited(deck.curriculum.refresh());
       setState(() => _deck = deck);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
@@ -53,44 +65,59 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
   @override
   Widget build(BuildContext context) {
     final deck = _deck;
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FocusDeck',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: paper,
-        colorScheme: ColorScheme.fromSeed(seedColor: pine).copyWith(
-          primary: pine,
-          onPrimary: Colors.white,
-          surface: paper,
-          onSurface: ink,
-          error: pine,
+    return ListenableBuilder(
+      listenable: deck ?? const AlwaysStoppedAnimation(null),
+      builder: (_, _) => MaterialApp(
+        locale: Locale(deck?.language ?? 'en'),
+        supportedLocales: const [Locale('en'), Locale('zh')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        debugShowCheckedModeBanner: false,
+        title: 'FocusDeck',
+        theme: ThemeData(
+          useMaterial3: true,
+          scaffoldBackgroundColor: paper,
+          colorScheme: ColorScheme.fromSeed(seedColor: pine).copyWith(
+            primary: pine,
+            onPrimary: Colors.white,
+            surface: paper,
+            onSurface: ink,
+            error: pine,
+          ),
+          iconTheme: const IconThemeData(color: ink),
+          textSelectionTheme: const TextSelectionThemeData(
+            cursorColor: pine,
+            selectionColor: tint,
+            selectionHandleColor: pine,
+          ),
         ),
-        iconTheme: const IconThemeData(color: ink),
-        textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: pine,
-          selectionColor: tint,
-          selectionHandleColor: pine,
-        ),
-      ),
-      home: deck != null
-          ? Shell(deck)
-          : Scaffold(
-              body: Center(
-                child: _failed
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('无法读取本地复习记录', style: bodyStyle),
-                          PlainAction('重试', onTap: () {
-                            setState(() => _failed = false);
-                            _load();
-                          }),
-                        ],
-                      )
-                    : const CircularProgressIndicator(color: pine, strokeWidth: 2),
+        home: deck != null
+            ? (deck.needsSetup ? SetupPage(deck) : Shell(deck))
+            : Scaffold(
+                body: Center(
+                  child: _failed
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Could not load your plan · 无法读取计划',
+                              style: bodyStyle,
+                            ),
+                            PlainAction(
+                              'Retry · 重试',
+                              onTap: () {
+                                setState(() => _failed = false);
+                                _load();
+                              },
+                            ),
+                          ],
+                        )
+                      : const CircularProgressIndicator(
+                          color: pine,
+                          strokeWidth: 2,
+                        ),
+                ),
               ),
-            ),
+      ),
     );
   }
 }

@@ -1,7 +1,7 @@
 name: focusdeck
-description: A focused exam-review planner for middle and high school students.
+description: A focused exam planner for middle and high school students.
 publish_to: "none"
-version: 1.0.1+2
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.12.0 <4.0.0"
@@ -10,11 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The CocoaPods release supports the Chinese model on iOS as well as Android.
-  google_mlkit_text_recognition: ^0.17.1
-  image: ^4.13.1
-  image_picker: ^1.2.4
-  path_provider: ^2.1.6
+  flutter_localizations:
+    sdk: flutter
   shared_preferences: ^2.2.0
 
 dev_dependencies:
@@ -24,3 +21,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/curriculum.json

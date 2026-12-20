@@ -18,20 +18,39 @@ int daysBetween(DateTime from, DateTime to) {
 
 typedef Json = Map<String, dynamic>;
 
+class Chapter {
+  Chapter(this.id, this.title, {this.done = false});
+  final String id;
+  String title;
+  bool done;
+  Json toJson() => {'id': id, 'title': title, 'done': done};
+  factory Chapter.fromJson(Json data) =>
+      Chapter(data['id'], data['title'], done: data['done']);
+}
+
 class Subject {
-  const Subject(this.id, this.name, this.weight);
+  const Subject(this.id, this.name, this.weight, {this.chapters = const []});
 
   final String id;
   final String name;
   final int weight;
+  final List<Chapter> chapters;
 
-  Json toJson() => {'id': id, 'name': name, 'weight': weight};
+  Json toJson() => {
+    'id': id,
+    'name': name,
+    'weight': weight,
+    'chapters': chapters.map((c) => c.toJson()).toList(),
+  };
 
   factory Subject.fromJson(Json json) => Subject(
-        json['id'] as String,
-        json['name'] as String,
-        json['weight'] as int,
-      );
+    json['id'] as String,
+    json['name'] as String,
+    json['weight'] as int,
+    chapters: [
+      for (final item in json['chapters'] ?? []) Chapter.fromJson(item),
+    ],
+  );
 }
 
 class Exam {
@@ -42,86 +61,87 @@ class Exam {
   int minutes;
   final List<Subject> subjects;
 
-  factory Exam.example(DateTime today) => Exam(
-        '期末考试',
-        shiftDate(today, 21),
-        90,
-        [
-          const Subject('math', '数学', 5),
-          const Subject('english', '英语', 4),
-          const Subject('chinese', '语文', 3),
-          const Subject('physics', '物理', 3),
-        ],
-      );
+  factory Exam.example(DateTime today) =>
+      Exam('Final exam', shiftDate(today, 21), 90, []);
 
   Json toJson() => {
-        'name': name,
-        'date': dayKey(date),
-        'minutes': minutes,
-        'subjects': subjects.map((s) => s.toJson()).toList(),
-      };
+    'name': name,
+    'date': dayKey(date),
+    'minutes': minutes,
+    'subjects': subjects.map((s) => s.toJson()).toList(),
+  };
 
   factory Exam.fromJson(Json json) => Exam(
-        json['name'] as String,
-        DateTime.parse(json['date'] as String),
-        json['minutes'] as int,
-        (json['subjects'] as List)
-            .map((item) => Subject.fromJson(item as Json))
-            .toList(),
-      );
+    json['name'] as String,
+    DateTime.parse(json['date'] as String),
+    json['minutes'] as int,
+    (json['subjects'] as List)
+        .map((item) => Subject.fromJson(item as Json))
+        .toList(),
+  );
 }
 
 class StudyTask {
-  const StudyTask(this.id, this.subject, this.topic, this.minutes);
+  const StudyTask(
+    this.id,
+    this.subject,
+    this.topic,
+    this.minutes, {
+    this.subjectId,
+    this.chapterId,
+  });
 
   final String id;
   final String subject;
   final String topic;
   final int minutes;
+  final String? subjectId;
+  final String? chapterId;
+  Json toJson() => {
+    'id': id,
+    'subject': subject,
+    'topic': topic,
+    'minutes': minutes,
+    'subjectId': subjectId,
+    'chapterId': chapterId,
+  };
+  factory StudyTask.fromJson(Json j) => StudyTask(
+    j['id'],
+    j['subject'],
+    j['topic'],
+    j['minutes'],
+    subjectId: j['subjectId'],
+    chapterId: j['chapterId'],
+  );
 }
 
-const _topics = {
-  '数学': ['函数图像与性质', '几何辅助线', '方程与实际问题', '概率与统计'],
-  '英语': ['阅读细节定位', '易混词辨析', '时态与语态', '写作句型替换'],
-  '语文': ['古诗文默写', '阅读主旨归纳', '文言实词整理', '作文素材提炼'],
-  '物理': ['受力分析', '电路图与计算', '实验数据处理', '能量转化'],
-  '化学': ['方程式配平', '实验现象辨析', '物质分类', '溶液浓度计算'],
-  '生物': ['细胞结构', '遗传规律', '实验对照设计', '生态系统'],
-  '历史': ['事件时间线', '史料关键信息', '历史事件因果', '相近概念辨析'],
-  '地理': ['地图判读', '气候图分析', '区域特征比较', '区位因素归纳'],
-};
-
-String _topic(String name, int days, int index) {
-  if (days <= 0) return ['要点速览', '整理易忘知识点'][index % 2];
-  if (days <= 3) {
-    return ['限时练习重点题型', '闭卷回忆核心要点', '核对易错细节'][index % 3];
-  }
-  if (days <= 7) {
-    return ['限时练习与订正', '模拟题失分分析', '重练薄弱题型'][index % 3];
-  }
-  final pool = _topics[name] ??
-      const ['梳理核心概念', '独立重做例题', '回忆章节要点', '练习薄弱题型'];
-  return pool[index % pool.length];
-}
-
-List<StudyTask> makePlan(Exam exam, DateTime day) {
+List<StudyTask> makePlan(
+  Exam exam,
+  DateTime day, {
+  bool chinese = true,
+  DateTime? start,
+}) {
   if (exam.minutes < 1 || exam.subjects.isEmpty) return [];
   final days = daysBetween(day, exam.date);
-  final subjects = [...exam.subjects];
+  final subjects = exam.subjects
+      .where((s) => s.chapters.isEmpty || s.chapters.any((c) => !c.done))
+      .toList();
+  if (subjects.isEmpty) return [];
   // On short days rotate the subjects. Heavier subjects occupy more slots
   // in the rotation so even a one-block budget covers every subject in time.
   final capacity = math.max(1, exam.minutes ~/ (days <= 7 ? 10 : 15));
   if (capacity < subjects.length) {
     // Space each subject's turns across the cycle, instead of grouping
     // all five turns of a weight-five subject on consecutive days.
-    final slots = [
-      for (var s = 0; s < subjects.length; s++)
-        for (var i = 0; i < subjects[s].weight; i++)
-          (index: s, position: (i + 0.5) / subjects[s].weight),
-    ]..sort((a, b) {
-        final cmp = a.position.compareTo(b.position);
-        return cmp != 0 ? cmp : a.index.compareTo(b.index);
-      });
+    final slots =
+        [
+          for (var s = 0; s < subjects.length; s++)
+            for (var i = 0; i < subjects[s].weight; i++)
+              (index: s, position: (i + 0.5) / subjects[s].weight),
+        ]..sort((a, b) {
+          final cmp = a.position.compareTo(b.position);
+          return cmp != 0 ? cmp : a.index.compareTo(b.index);
+        });
     final offset = daysBetween(DateTime(2020), day) % slots.length;
     final chosen = <Subject>{};
     for (var i = 0; i < slots.length && chosen.length < capacity; i++) {
@@ -150,23 +170,44 @@ List<StudyTask> makePlan(Exam exam, DateTime day) {
 
   // Near the exam use shorter rounds. Interleave rounds across subjects.
   final block = days <= 3 ? 20 : (days <= 7 ? 30 : 45);
-  final rounds = [for (final m in minutes) (m / block).ceil()];
+  // Spread outstanding chapters over the remaining days when time allows.
+  final pending = [
+    for (final s in subjects) s.chapters.where((c) => !c.done).toList(),
+  ];
+  final rounds = [
+    for (final (i, m) in minutes.indexed)
+      math.max(
+        (m / block).ceil(),
+        math.min(m, (pending[i].length / math.max(1, days)).ceil()),
+      ),
+  ];
+  final elapsed = start == null ? 0 : math.max(0, daysBetween(start, day));
   final tasks = <StudyTask>[];
-  for (var round = 0; round < rounds[order.first]; round++) {
+  for (var round = 0; round < rounds.reduce(math.max); round++) {
     for (final index in order) {
       final count = rounds[index];
       if (round >= count) continue;
       final subject = subjects[index];
       final length = minutes[index] ~/ count;
       final extra = round < minutes[index] % count ? 1 : 0;
-      final seed = subject.id.codeUnits.fold<int>(0, (a, b) => a + b);
-      final topic = _topic(subject.name, days, days.abs() + round + seed);
-      tasks.add(StudyTask(
-        '${subject.id}/$round/$topic',
-        subject.name,
-        topic,
-        length + extra,
-      ));
+      final chapters = pending[index];
+      final chapter = chapters.isEmpty
+          ? null
+          : chapters[(elapsed * count + round) % chapters.length];
+      // Identify each pass over a chapter independently of its current
+      // position, so completing another chapter cannot move a checkmark.
+      final pass = chapters.isEmpty ? round : round ~/ chapters.length;
+      final topic = chapter?.title ?? (chinese ? '要点复习' : 'Review key ideas');
+      tasks.add(
+        StudyTask(
+          '${subject.id}/$pass/${chapter?.id ?? 'general'}',
+          subject.name,
+          topic,
+          length + extra,
+          subjectId: subject.id,
+          chapterId: chapter?.id,
+        ),
+      );
     }
   }
   return tasks;

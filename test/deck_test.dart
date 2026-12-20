@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:focusdeck/curriculum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/session.dart';
@@ -12,6 +14,7 @@ void main() {
 
   test('计划、打卡和计时遵循纯 Dart 规则', pure.main);
 
+  final raw = File('assets/curriculum.json').readAsStringSync();
   late DateTime time;
   late SharedPreferences prefs;
   late Deck deck;
@@ -21,7 +24,9 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
       time = DateTime(2026, 12, 20, 10);
-      deck = Deck(prefs, clock: () => time);
+      deck = Deck(prefs, Curriculum(prefs, raw), clock: () => time);
+      expect(deck.needsSetup, isTrue);
+      deck.setup('CN', 8, deck.curriculum.books['CN']!.take(3).toList());
     });
 
     tearDown(() => deck.dispose());
@@ -30,10 +35,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       deck.dispose();
       await prefs.reload();
-      deck = Deck(prefs, clock: () => time);
+      deck = Deck(prefs, Curriculum(prefs, raw), clock: () => time);
     }
 
-    test('旧版进度标签迁移，无法继续的阶段安全返回今日', () async {
+    test('升级后保留进度，旧标签和无法继续的阶段安全返回今日', () async {
       const key = 'focusdeck.study.v1';
       deck.toggle(deck.tasks.first);
       await Future<void>.delayed(Duration.zero);
@@ -42,9 +47,11 @@ void main() {
       saved['tab'] = 3;
       await prefs.setString(key, jsonEncode(saved));
       await reopen();
-      expect(deck.tab, 2);
+      expect(deck.tab, 0);
+      expect(deck.completed, 1);
+      deck.go(2);
       await reopen();
-      expect(deck.tab, 2);
+      expect(deck.tab, 0);
 
       saved['session'] = {'stage': 'obsolete'};
       await prefs.setString(key, jsonEncode(saved));
@@ -118,7 +125,7 @@ void main() {
       expect(deck.session, isNull);
     });
 
-    test('调权保留已完成的同一主题，重新安排后的新主题不继承勾选', () async {
+    test('调权和调整日期后保留相同章节的完成记录', () async {
       final first = deck.tasks.first;
       deck.toggle(first);
       final subject = deck.exam.subjects.first;
@@ -126,7 +133,7 @@ void main() {
       expect(deck.tasks.where(deck.isDone), hasLength(1));
       deck.setExam(date: time.add(const Duration(days: 2)), minutes: 75);
       await reopen();
-      expect(deck.tasks.where(deck.isDone), isEmpty);
+      expect(deck.tasks.where(deck.isDone), hasLength(1));
       expect(deck.exam.minutes, 75);
       expect(deck.exam.subjects.first.weight, 4);
       expect(deck.completed, 1);
@@ -147,5 +154,82 @@ void main() {
       expect(deck.focusMs, 180000);
       expect(deck.completed, 0);
     });
+
+    test('Chapter edits update automatic tasks and survive restart', () async {
+      final subject = deck.exam.subjects.first;
+      final first = subject.chapters.first;
+      deck.putChapter(subject, 'Shapes', replace: first);
+      expect(deck.tasks.first.topic, 'Shapes');
+      deck.toggleChapter(first);
+      expect(deck.tasks.first.chapterId, isNot(first.id));
+      deck.putChapter(subject, 'Extension');
+      deck.deleteChapter(subject, subject.chapters[1]);
+      deck.setLanguage('en');
+      await reopen();
+      final saved = deck.exam.subjects.first.chapters;
+      expect(saved.first.done, isTrue);
+      expect(saved.first.title, 'Shapes');
+      expect(saved.last.title, 'Extension');
+      expect(saved.length, 10);
+      expect(deck.language, 'en');
+      expect(deck.needsSetup, isFalse);
+    });
+
+    test(
+      'Today overrides, order and deleted tasks expire at midnight',
+      () async {
+        final subject = deck.exam.subjects.last;
+        final first = deck.tasks.first;
+        deck.putTask('Lab', 17, subject, replace: first);
+        deck.putTask('Write', 14, null);
+        deck.moveTask(deck.tasks.length - 1, 0);
+        deck.deleteTask(deck.tasks.last);
+        deck.setExam(name: 'Final');
+        await reopen();
+        expect(deck.tasks.map((t) => t.topic), [
+          'Write',
+          'Lab',
+          deck.exam.subjects[1].chapters.first.title,
+        ]);
+        expect(deck.tasks[1].minutes, 17);
+        expect(deck.tasks[1].subject, subject.name);
+        time = time.add(const Duration(days: 1));
+        deck.refresh();
+        expect(deck.tasks.map((t) => t.topic), isNot(contains('Lab')));
+        expect(deck.tasks.every((t) => t.chapterId != null), isTrue);
+      },
+    );
+
+    test('The countdown increases coverage and excludes finished chapters', () {
+      deck.setup('US', 8, [deck.curriculum.books['US']!.first]);
+      final subject = deck.exam.subjects.single;
+      expect(deck.tasks.length, 2);
+      deck.setExam(date: time.add(const Duration(days: 1)));
+      expect(
+        deck.tasks.map((t) => t.topic),
+        subject.chapters.map((c) => c.title),
+      );
+      for (final chapter in subject.chapters) {
+        deck.toggleChapter(chapter);
+        expect(deck.tasks.where((t) => t.chapterId == chapter.id), isEmpty);
+      }
+      expect(deck.tasks, isEmpty);
+      deck.putTask('Independent reading', 25, null);
+      expect(deck.tasks.single.topic, 'Independent reading');
+    });
+
+    test(
+      'A new course keeps activity without inheriting task checkmarks',
+      () async {
+        deck.toggle(deck.tasks.first);
+        deck.setExam(name: '期末考试');
+        deck.setup('US', 8, [deck.curriculum.books['US']!.first]);
+        await reopen();
+        expect(deck.completed, 1);
+        expect(deck.tasks.where(deck.isDone), isEmpty);
+        expect(deck.exam.name, '期末考试');
+        expect(deck.language, 'en');
+      },
+    );
   });
 }

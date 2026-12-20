@@ -4,15 +4,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'curriculum.dart';
 import 'session.dart';
 import 'study.dart';
 
 class Deck extends ChangeNotifier {
-  Deck(this._prefs, {DateTime Function()? clock}) : now = clock ?? DateTime.now {
+  Deck(this._prefs, this.curriculum, {DateTime Function()? clock})
+    : now = clock ?? DateTime.now {
     today = dateOnly(now());
     final saved = _prefs.getString(_key);
     if (saved == null) {
       exam = Exam.example(today);
+      needsSetup = true;
       _save();
     } else {
       final data = jsonDecode(saved) as Json;
@@ -21,31 +24,45 @@ class Deck extends ChangeNotifier {
       for (final entry in (data['done'] as Json).entries) {
         _done[entry.key] = Set<String>.from(entry.value as List);
       }
-      final legacy = data['version'] == null;
-      final savedTab = data['tab'] as int;
-      if (legacy) {
-        // Progress moved from the fourth tab to the third.
-        tab = switch (savedTab) { 1 => 1, 3 => 2, _ => 0 };
-      } else if (savedTab >= 0 && savedTab < tabCount) {
-        tab = savedTab;
+      needsSetup = data['needsSetup'] ?? false;
+      _defaultExamName = data['defaultExamName'] ?? false;
+      region = data['region'] ?? 'CN';
+      language = data['language'] ?? (region == 'CN' ? 'zh' : 'en');
+      grade = data['grade'] ?? 7;
+      planStart = DateTime.tryParse(data['planStart'] ?? '') ?? today;
+      if (data['editDay'] == _day) {
+        for (final item in data['edits']) {
+          final task = StudyTask.fromJson(item);
+          _edits[task.id] = task;
+        }
+        _removed.addAll(List<String>.from(data['removed']));
+        _order.addAll(List<String>.from(data['order']));
       }
       preset = data['preset'] as int;
       freeSubject = data['freeSubject'] as String;
       final savedRun = data['session'] as Json?;
-      if (savedRun != null) {
-        if (Stage.values.any((stage) => stage.name == savedRun['stage'])) {
-          session = Session.fromJson(savedRun);
-        } else {
-          tab = 0;
-        }
+      // Every launch opens Today unless there is a live timer to recover.
+      if (savedRun != null &&
+          Stage.values.any((stage) => stage.name == savedRun['stage'])) {
+        session = Session.fromJson(savedRun);
       }
-      if (legacy) _save();
+      if (data['version'] != 3) _save();
     }
     refresh();
   }
 
   static const _key = 'focusdeck.study.v1';
   final SharedPreferences _prefs;
+  final Curriculum curriculum;
+  bool needsSetup = false;
+  bool _defaultExamName = true;
+  String region = 'CN';
+  String language = 'en';
+  int grade = 7;
+  late DateTime planStart = today;
+  final Map<String, StudyTask> _edits = {};
+  final Set<String> _removed = {};
+  final List<String> _order = [];
   final DateTime Function() now;
   late DateTime today;
   late Exam exam;
@@ -65,18 +82,129 @@ class Deck extends ChangeNotifier {
   Session? session;
 
   String get _day => dayKey(today);
-  List<StudyTask> get tasks => makePlan(exam, today);
+  // Store only today's overrides. Untouched tasks follow the exam settings.
+  List<StudyTask> get tasks {
+    final plan = <String, StudyTask>{
+      for (final task in makePlan(
+        exam,
+        today,
+        chinese: language == 'zh',
+        start: planStart,
+      ))
+        if (!_removed.contains(task.id)) task.id: task,
+      ..._edits,
+    };
+    return [
+      for (final id in _order)
+        if (plan.containsKey(id)) plan.remove(id)!,
+      ...plan.values,
+    ];
+  }
+
+  void _clearEdits() {
+    _edits.clear();
+    _removed.clear();
+    _order.clear();
+    recentTaskId = null;
+  }
+
+  void setup(String code, int year, List<Book> books) {
+    region = code;
+    grade = year;
+    _changeLanguage(code == 'CN' ? 'zh' : 'en');
+    // A new course must not inherit today's completions from the old one.
+    final instance = '${_newId()}/';
+    exam.subjects
+      ..clear()
+      ..addAll(books.map((b) => b.subject(year, instance: instance)));
+    freeSubject = '';
+    needsSetup = false;
+    planStart = today;
+    tab = 0;
+    _clearEdits();
+    _changed();
+  }
+
+  void _changeLanguage(String value) {
+    if (_defaultExamName) {
+      exam.name = value == 'zh' ? '期末考试' : 'Final exam';
+    }
+    language = value;
+  }
+
+  void setLanguage(String value) {
+    _changeLanguage(value);
+    _changed();
+  }
+
+  void putTask(
+    String title,
+    int minutes,
+    Subject? subject, {
+    StudyTask? replace,
+  }) {
+    final id = replace?.id ?? _newId();
+    _edits[id] = StudyTask(
+      id,
+      subject?.name ?? '',
+      title,
+      minutes,
+      subjectId: subject?.id,
+    );
+    _changed();
+  }
+
+  void deleteTask(StudyTask task) {
+    _edits.remove(task.id);
+    _removed.add(task.id);
+    _order.remove(task.id);
+    _done[_day]?.remove(task.id);
+    _changed();
+  }
+
+  void moveTask(int from, int to) {
+    final list = tasks;
+    list.insert(to, list.removeAt(from));
+    _order
+      ..clear()
+      ..addAll(list.map((t) => t.id));
+    recentTaskId = null;
+    _changed();
+  }
+
+  void putChapter(Subject subject, String title, {Chapter? replace}) {
+    if (replace == null) {
+      subject.chapters.add(Chapter(_newId(), title));
+    } else {
+      replace.title = title;
+    }
+    _changed();
+  }
+
+  void deleteChapter(Subject subject, Chapter chapter) {
+    subject.chapters.remove(chapter);
+    _changed();
+  }
+
+  void toggleChapter(Chapter chapter) {
+    chapter.done = !chapter.done;
+    _changed();
+  }
+
   bool isDone(StudyTask task) => _done[_day]?.contains(task.id) ?? false;
-  int get completed => _done.values.fold<int>(0, (sum, ids) => sum + ids.length);
+  int get completed =>
+      _done.values.fold<int>(0, (sum, ids) => sum + ids.length);
   int get focusMs => dailyMs.values.fold<int>(0, (sum, ms) => sum + ms);
   int get streak => streakDays(today, (day) {
-        return (dailyMs[day] ?? 0) > 0 || (_done[day]?.isNotEmpty ?? false);
-      });
+    return (dailyMs[day] ?? 0) > 0 || (_done[day]?.isNotEmpty ?? false);
+  });
 
   void go(int index) {
-    if (session != null || index == tab || index < 0 || index >= tabCount) return;
+    if (session != null || index == tab || index < 0 || index >= tabCount) {
+      return;
+    }
     tab = index;
-    _changed();
+    notifyListeners();
   }
 
   void chooseSubject(String name) {
@@ -85,7 +213,10 @@ class Deck extends ChangeNotifier {
   }
 
   void setExam({String? name, DateTime? date, int? minutes}) {
-    exam.name = name ?? exam.name;
+    if (name != null) {
+      exam.name = name;
+      _defaultExamName = false;
+    }
     exam.date = date ?? exam.date;
     exam.minutes = minutes ?? exam.minutes;
     _changed();
@@ -93,18 +224,52 @@ class Deck extends ChangeNotifier {
 
   void putSubject(String name, int weight, {Subject? replace}) {
     if (replace == null) {
-      exam.subjects.add(Subject(_newId(), name, weight));
+      exam.subjects.add(
+        Subject(
+          _newId(),
+          name,
+          weight,
+          chapters: [
+            for (final topic
+                in language == 'zh'
+                    ? ['核心概念', '例题', '综合练习']
+                    : ['Key concepts', 'Worked examples', 'Practice'])
+              Chapter(_newId(), topic),
+          ],
+        ),
+      );
     } else {
       final index = exam.subjects.indexOf(replace);
       if (index < 0) return;
-      exam.subjects[index] = Subject(replace.id, name, weight);
+      exam.subjects[index] = Subject(
+        replace.id,
+        name,
+        weight,
+        chapters: replace.chapters,
+      );
+      _renameTasks(replace.id, name);
       if (freeSubject == replace.name) freeSubject = name;
     }
     _changed();
   }
 
+  void _renameTasks(String id, String? name) {
+    _edits.updateAll(
+      (_, t) => t.subjectId == id
+          ? StudyTask(
+              t.id,
+              name ?? '',
+              t.topic,
+              t.minutes,
+              subjectId: name == null ? null : id,
+            )
+          : t,
+    );
+  }
+
   void deleteSubject(Subject subject) {
     exam.subjects.remove(subject);
+    _renameTasks(subject.id, null);
     if (freeSubject == subject.name) freeSubject = '';
     _changed();
   }
@@ -116,7 +281,8 @@ class Deck extends ChangeNotifier {
     _changed();
   }
 
-  String _newId() => DateTime.now().microsecondsSinceEpoch.toString();
+  int _serial = 0;
+  String _newId() => '${DateTime.now().microsecondsSinceEpoch}-${_serial++}';
 
   void start({StudyTask? task, int? minutes}) {
     if (session != null) return;
@@ -181,7 +347,7 @@ class Deck extends ChangeNotifier {
   void refresh() {
     final time = now();
     final date = dateOnly(time);
-    if (date != today) recentTaskId = null;
+    if (date != today) _clearEdits();
     today = date;
     final run = session;
     if (run != null && run.sinceMs != null && run.remaining(time) == 0) {
@@ -216,11 +382,20 @@ class Deck extends ChangeNotifier {
 
   void _save() {
     _pending = jsonEncode({
-      'version': 2,
+      'version': 3,
+      'needsSetup': needsSetup,
+      'defaultExamName': _defaultExamName,
+      'region': region,
+      'language': language,
+      'grade': grade,
+      'planStart': dayKey(planStart),
+      'editDay': _day,
+      'edits': _edits.values.map((t) => t.toJson()).toList(),
+      'removed': _removed.toList(),
+      'order': _order,
       'exam': exam.toJson(),
       'dailyMs': dailyMs,
       'done': _done.map((key, ids) => MapEntry(key, ids.toList())),
-      'tab': tab,
       'preset': preset,
       'freeSubject': freeSubject,
       'session': session?.toJson(),
@@ -252,6 +427,7 @@ class Deck extends ChangeNotifier {
 
   @override
   void dispose() {
+    curriculum.dispose();
     _disposed = true;
     _alarm?.cancel();
     super.dispose();

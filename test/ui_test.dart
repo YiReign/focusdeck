@@ -12,6 +12,18 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pump();
 }
 
+Future<void> onboard(WidgetTester tester, {bool us = false}) async {
+  await tester.pumpWidget(const FocusDeckApp());
+  await tester.pumpAndSettle();
+  await press(tester, us ? 'United States' : '中国 · China');
+  await press(tester, us ? 'Mathematics' : '数学');
+  await press(tester, '8');
+  final create = find.text(us ? 'Create my plan' : '生成计划');
+  await tester.scrollUntilVisible(create, 200);
+  await tester.tap(create);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -21,8 +33,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(const FocusDeckApp());
-    await tester.pumpAndSettle();
+    await onboard(tester);
     expect(find.text('下一个任务'), findsOneWidget);
     expect(find.byIcon(Icons.today_outlined), findsOneWidget);
     expect(find.byIcon(Icons.timer_outlined), findsOneWidget);
@@ -58,8 +69,7 @@ void main() {
   });
 
   testWidgets('自由专注可先选科目，点击默认时长也立即开始', (tester) async {
-    await tester.pumpWidget(const FocusDeckApp());
-    await tester.pumpAndSettle();
+    await onboard(tester);
     await press(tester, '专注');
     await press(tester, '选择科目（可选）');
     await press(tester, '数学');
@@ -81,8 +91,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 900);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(const FocusDeckApp());
-    await tester.pumpAndSettle();
+    await onboard(tester);
     final deck = tester.widget<Shell>(find.byType(Shell)).deck;
     final task = deck.tasks[1];
     await press(tester, task.topic);
@@ -100,4 +109,71 @@ void main() {
     expect(deck.completed, 1);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('English setup, edit and reorder a task, then switch language', (
+    tester,
+  ) async {
+    await onboard(tester, us: true);
+    final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+    expect(find.text('Today’s plan'), findsOneWidget);
+    expect(find.text('Irrational numbers'), findsOneWidget);
+    await press(tester, 'Add task');
+    await tester.enterText(find.byType(TextField).first, 'Quiz');
+    await tester.enterText(find.byType(TextField).last, '16');
+    await tester.tap(find.byTooltip('Move up'));
+    await tester.pump();
+    await press(tester, 'Save');
+    expect(deck.tasks[1].topic, 'Quiz');
+    expect(deck.tasks[1].minutes, 16);
+    await tester.tap(find.byTooltip('Edit task').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Review');
+    await press(tester, 'Save');
+    expect(deck.tasks.first.topic, 'Review');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await press(tester, 'Settings');
+    await press(tester, 'Language');
+    await tester.pumpAndSettle();
+    expect(find.text('课程网址'), findsOneWidget);
+    await press(tester, '返回');
+    expect(find.text('今日计划'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Manage chapters and replace courses on a narrow English screen',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await onboard(tester, us: true);
+      final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await press(tester, 'Settings');
+      await press(tester, 'Chapters');
+      await tester.tap(find.byType(Checkbox).first);
+      await tester.pumpAndSettle();
+      expect(deck.exam.subjects.first.chapters.first.done, isTrue);
+      await press(tester, 'Irrational numbers');
+      await tester.enterText(find.byType(TextField), 'Roots');
+      await press(tester, 'Save');
+      expect(deck.exam.subjects.first.chapters.first.title, 'Roots');
+      await tester.tap(find.byIcon(Icons.close_rounded).last);
+      await tester.pumpAndSettle();
+      await press(tester, 'Courses');
+      await tester.ensureVisible(find.text('United Kingdom'));
+      await press(tester, 'United Kingdom');
+      await press(tester, 'Maths');
+      await tester.scrollUntilVisible(find.text('Create my plan'), 200);
+      await press(tester, 'Create my plan');
+      await press(tester, 'Replace');
+      await tester.pumpAndSettle();
+      expect(deck.region, 'UK');
+      expect(find.text('Today’s plan'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 }

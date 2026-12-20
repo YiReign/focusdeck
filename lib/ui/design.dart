@@ -15,14 +15,20 @@ const track = Color(0xFFE2EAE7);
 const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
 const gutter = 22.0;
 
-String shortDate(DateTime day) => '${day.month}月${day.day}日';
-String weekDay(DateTime day) => '周${weekdays[day.weekday - 1]}';
-String longDate(DateTime day) => '${day.year}年${shortDate(day)}';
-
-String focusLabel(int ms) {
-  if (ms == 0) return '0 分钟';
-  if (ms < 60000) return '${(ms / 1000).ceil()} 秒';
-  return '${ms ~/ 60000} 分钟';
+extension Copy on BuildContext {
+  String tr(String en, String zh) =>
+      Localizations.localeOf(this).languageCode == 'zh' ? zh : en;
+  String shortDate(DateTime d) =>
+      tr('${d.month}/${d.day}', '${d.month}月${d.day}日');
+  String weekDay(DateTime d) => tr(
+    const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1],
+    '周${weekdays[d.weekday - 1]}',
+  );
+  String longDate(DateTime d) => tr(dayKey(d), '${d.year}年${shortDate(d)}');
+  String focusLabel(int ms) {
+    if (ms > 0 && ms < 60000) return '${(ms / 1000).ceil()} ${tr("sec", "秒")}';
+    return '${ms ~/ 60000} ${tr("min", "分钟")}';
+  }
 }
 
 String clockDigits(int ms) {
@@ -36,15 +42,14 @@ TextStyle type(
   FontWeight weight = FontWeight.w500,
   double spacing = 0,
   double height = 1.32,
-}) =>
-    TextStyle(
-      fontSize: size,
-      fontWeight: weight,
-      height: height,
-      color: color,
-      letterSpacing: spacing,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+}) => TextStyle(
+  fontSize: size,
+  fontWeight: weight,
+  height: height,
+  color: color,
+  letterSpacing: spacing,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
 
 TextStyle get titleStyle =>
     type(34, weight: FontWeight.w800, spacing: -1, height: 1.18);
@@ -162,7 +167,10 @@ class ActionButton extends StatelessWidget {
           color: secondary ? tint : pine,
           borderRadius: BorderRadius.circular(40),
         ),
-        padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20, vertical: 9),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 16 : 20,
+          vertical: 9,
+        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
@@ -175,7 +183,11 @@ class ActionButton extends StatelessWidget {
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: type(compact ? 15 : 17, weight: FontWeight.w700, color: color),
+                style: type(
+                  compact ? 15 : 17,
+                  weight: FontWeight.w700,
+                  color: color,
+                ),
               ),
             ),
           ],
@@ -206,7 +218,9 @@ class PlainAction extends StatelessWidget {
               Icon(icon, color: pine, size: 18),
               const SizedBox(width: 4),
             ],
-            Flexible(child: Text(text, style: linkStyle, textAlign: TextAlign.center)),
+            Flexible(
+              child: Text(text, style: linkStyle, textAlign: TextAlign.center),
+            ),
           ],
         ),
       ),
@@ -283,8 +297,9 @@ class Glass extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withValues(alpha: 0.92),
-                  (accent ? const Color(0xFFD6EEE7) : Colors.white)
-                      .withValues(alpha: floating ? 0.68 : 0.85),
+                  (accent ? const Color(0xFFD6EEE7) : Colors.white).withValues(
+                    alpha: floating ? 0.68 : 0.85,
+                  ),
                 ],
               ),
             ),
@@ -319,9 +334,9 @@ class Rule extends StatelessWidget {
 
 InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
   OutlineInputBorder border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: color),
-      );
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: color),
+  );
   return InputDecoration(
     hintText: hint,
     hintStyle: type(15, color: quiet),
@@ -337,11 +352,7 @@ InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
   );
 }
 
-Future<T?> showPanel<T>(
-  BuildContext context,
-  String title,
-  Widget body,
-) {
+Future<T?> showPanel<T>(BuildContext context, String title, Widget body) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -354,7 +365,10 @@ Future<T?> showPanel<T>(
       top: false,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          gutter, 10, gutter, 24 + MediaQuery.viewInsetsOf(context).bottom,
+          gutter,
+          10,
+          gutter,
+          24 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Center(
           child: ConstrainedBox(
@@ -378,7 +392,7 @@ Future<T?> showPanel<T>(
                   title,
                   trailing: RoundIcon(
                     Icons.close_rounded,
-                    '关闭',
+                    context.tr('Close', '关闭'),
                     onTap: () => Navigator.pop(context),
                   ),
                 ),
@@ -409,7 +423,7 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('取消'),
+          child: Text(context.tr('Cancel', '取消')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
@@ -426,6 +440,9 @@ const barHeight = 54.0;
 EdgeInsets contentInsets(BuildContext context, {required bool flow}) {
   final safe = MediaQuery.paddingOf(context);
   return EdgeInsets.fromLTRB(
-    gutter, safe.top + barHeight + 16, gutter, safe.bottom + (flow ? 24 : 110),
+    gutter,
+    safe.top + barHeight + 16,
+    gutter,
+    safe.bottom + (flow ? 24 : 110),
   );
 }

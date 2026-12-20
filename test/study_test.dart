@@ -42,8 +42,10 @@ void main() {
     final task = makePlan(exam, shiftDate(today, i)).single;
     rotation.update(task.subject, (n) => n + 1, ifAbsent: () => 1);
   }
-  check(rotation['数学'] == 5 && rotation['地理'] == 3 && rotation['自选科目'] == 2,
-      '短计划应按权重轮换');
+  check(
+    rotation['数学'] == 5 && rotation['地理'] == 3 && rotation['自选科目'] == 2,
+    '短计划应按权重轮换',
+  );
   check(makePlan(Exam('空计划', today, 90, []), today).isEmpty, '空科目列表');
   check(daysBetween(today, DateTime(2028, 3)) == 2, '闰日应计入倒计时');
 
@@ -52,8 +54,10 @@ void main() {
     ..sinceMs = begin.millisecondsSinceEpoch;
   final totals = <String, int>{};
   timer.settle(begin.add(const Duration(minutes: 3)), totals);
-  check(totals['2028-02-28'] == 120000 && totals['2028-02-29'] == 60000,
-      '跨午夜应分摊到两个自然日');
+  check(
+    totals['2028-02-28'] == 120000 && totals['2028-02-29'] == 60000,
+    '跨午夜应分摊到两个自然日',
+  );
   final resume = begin.add(const Duration(minutes: 10));
   check(timer.remaining(resume) == 12 * 60000, '暂停不应扣时');
   timer.sinceMs = resume.millisecondsSinceEpoch;
@@ -63,6 +67,9 @@ void main() {
   copy.settle(later, totals);
   check(copy.workedMs == 15 * 60000, '重启后应封顶且只结算一次');
   check(totals['2028-02-29'] == 13 * 60000, '跨日恢复计时错误');
-  check(streakDays(DateTime(2028, 3), totals.containsKey) == 2, '今日未打卡时保留昨天的连续记录');
+  check(
+    streakDays(DateTime(2028, 3), totals.containsKey) == 2,
+    '今日未打卡时保留昨天的连续记录',
+  );
   check(streakDays(DateTime(2028, 3, 2), totals.containsKey) == 0, '中断后归零');
 }

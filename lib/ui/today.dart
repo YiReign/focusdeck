@@ -4,6 +4,7 @@ import '../deck.dart';
 import '../study.dart';
 import 'design.dart';
 import 'settings.dart';
+import 'editors.dart';
 
 class TodayPage extends StatelessWidget {
   const TodayPage(this.deck, {super.key});
@@ -14,54 +15,65 @@ class TodayPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final tasks = deck.tasks;
     final done = tasks.where(deck.isDone).toList();
-    final todo = tasks.where((t) => !deck.isDone(t)).toList();
-    final recent = todo.indexWhere((task) => task.id == deck.recentTaskId);
-    if (recent > 0) todo.insert(0, todo.removeAt(recent));
+    final minutes = tasks.fold<int>(0, (sum, t) => sum + t.minutes);
+    final next =
+        tasks
+            .where((t) => t.id == deck.recentTaskId && !deck.isDone(t))
+            .firstOrNull ??
+        tasks.where((t) => !deck.isDone(t)).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Heading('今日', large: true),
-        const SizedBox(height: 22),
+        Heading(context.tr('Today’s plan', '今日计划'), large: true),
+        const SizedBox(height: 16),
         _Countdown(deck),
-        const SizedBox(height: 32),
-        Heading(
-          '今日计划',
-          trailing: Text(
-            tasks.isEmpty ? '尚未安排' : '已完成 ${done.length}/${tasks.length}  ·  ${deck.exam.minutes} 分钟',
-            style: captionStyle,
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (tasks.isNotEmpty) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: TweenAnimationBuilder<double>(
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutCubic,
-              tween: Tween<double>(begin: 0, end: done.length / tasks.length),
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value, minHeight: 5, color: pine, backgroundColor: line,
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.tr(
+                  '${done.length}/${tasks.length} done · $minutes min',
+                  '已完成 ${done.length}/${tasks.length} · $minutes 分钟',
+                ),
+                style: captionStyle,
               ),
             ),
-          ),
-          const SizedBox(height: 17),
-        ],
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 240),
-          child: todo.isNotEmpty
-              ? _NextTask(deck, todo.first, key: ValueKey(todo.first.id))
-              : _PlanEmpty(deck, complete: done.isNotEmpty),
+            PlainAction(
+              context.tr('Add task', '添加任务'),
+              icon: Icons.add_rounded,
+              onTap: () => editTask(context, deck),
+            ),
+          ],
         ),
-        if (todo.length > 1) ...[
-          const SizedBox(height: 12),
-          for (final task in todo.skip(1)) _TaskRow(deck, task, done: false),
-        ],
-        if (done.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text('已完成  ${done.length}', style: captionStyle),
-          const SizedBox(height: 4),
-          for (final task in done) _TaskRow(deck, task, done: true),
-        ],
+        LinearProgressIndicator(
+          value: tasks.isEmpty ? 0 : done.length / tasks.length,
+          minHeight: 4,
+          color: pine,
+          backgroundColor: line,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        const SizedBox(height: 12),
+        if (next == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              tasks.isEmpty
+                  ? context.tr(
+                      'No tasks yet. Add a task or select more chapters.',
+                      '暂无任务，请添加任务或选择更多章节。',
+                    )
+                  : context.tr('All done for today', '今日任务已全部完成'),
+              style: sectionStyle,
+            ),
+          ),
+        for (final task in tasks) _TaskRow(deck, task, task == next),
+        const SizedBox(height: 12),
+        PlainAction(
+          context.tr('Manage chapters', '管理章节'),
+          icon: Icons.menu_book_outlined,
+          onTap: () => openChapters(context, deck),
+        ),
       ],
     );
   }
@@ -77,7 +89,7 @@ class _Countdown extends StatelessWidget {
     final exam = deck.exam;
     final days = daysBetween(deck.today, exam.date);
     return Press(
-      label: '前往考试设置',
+      label: context.tr('Edit exam', '前往考试设置'),
       onTap: () => openSettings(context, deck),
       scale: 0.99,
       child: Row(
@@ -87,7 +99,9 @@ class _Countdown extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  days > 0 ? '距离${exam.name}' : exam.name,
+                  days > 0
+                      ? context.tr('Until ${exam.name}', '距离${exam.name}')
+                      : exam.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: type(18, weight: FontWeight.w600, color: muted),
@@ -100,15 +114,35 @@ class _Countdown extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text('$days', style: type(90, weight: FontWeight.w700, spacing: -4, height: 1.04)),
+                        Text(
+                          '$days',
+                          style: type(
+                            68,
+                            weight: FontWeight.w700,
+                            spacing: -4,
+                            height: 1.04,
+                          ),
+                        ),
                         const SizedBox(width: 10),
-                        Text('天', style: type(24, weight: FontWeight.w600)),
+                        Text(
+                          context.tr(days == 1 ? 'day' : 'days', '天'),
+                          style: type(24, weight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   )
                 else ...[
-                  Text(days == 0 ? '考试日' : '已结束', style: titleStyle),
-                  if (days < 0) Text('设置下一场考试 ›', style: linkStyle),
+                  Text(
+                    days == 0
+                        ? context.tr('Exam day', '考试日')
+                        : context.tr('Exam ended', '已结束'),
+                    style: titleStyle,
+                  ),
+                  if (days < 0)
+                    Text(
+                      context.tr('Set next exam ›', '设置下一场考试 ›'),
+                      style: linkStyle,
+                    ),
                 ],
               ],
             ),
@@ -134,10 +168,11 @@ class _DeskCalendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(20);
     return Semantics(
-      label: '${longDate(date)} ${weekDay(date)}',
+      label: '${context.longDate(date)} ${context.weekDay(date)}',
       excludeSemantics: true,
       child: SizedBox(
-        width: 110, height: 120,
+        width: 100,
+        height: 106,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -162,7 +197,11 @@ class _DeskCalendar extends StatelessWidget {
                   borderRadius: radius,
                   border: Border.all(color: Colors.white, width: 1.5),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x24132F2A), offset: Offset(0, 8), blurRadius: 14),
+                    BoxShadow(
+                      color: Color(0x24132F2A),
+                      offset: Offset(0, 8),
+                      blurRadius: 14,
+                    ),
                   ],
                 ),
                 child: Stack(
@@ -175,14 +214,21 @@ class _DeskCalendar extends StatelessWidget {
                           height: 35,
                           decoration: const BoxDecoration(
                             color: pine,
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(18),
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               '${date.year} · ${two(date.month)}',
-                              style: type(13, weight: FontWeight.w700, color: Colors.white, spacing: 1),
+                              style: type(
+                                13,
+                                weight: FontWeight.w700,
+                                color: Colors.white,
+                                spacing: 1,
+                              ),
                             ),
                           ),
                         ),
@@ -192,8 +238,23 @@ class _DeskCalendar extends StatelessWidget {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('${date.day}', style: type(44, weight: FontWeight.w700, spacing: -1.5, height: 1.1)),
-                                Text(weekDay(date), style: type(12, color: muted, weight: FontWeight.w600)),
+                                Text(
+                                  '${date.day}',
+                                  style: type(
+                                    36,
+                                    weight: FontWeight.w700,
+                                    spacing: -1.5,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                Text(
+                                  context.weekDay(date),
+                                  style: type(
+                                    12,
+                                    color: muted,
+                                    weight: FontWeight.w600,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -205,7 +266,8 @@ class _DeskCalendar extends StatelessWidget {
                         left: x,
                         top: -6,
                         child: Container(
-                          width: 6, height: 13,
+                          width: 6,
+                          height: 13,
                           decoration: BoxDecoration(
                             color: const Color(0xFFC7DFD9),
                             borderRadius: BorderRadius.circular(4),
@@ -224,156 +286,121 @@ class _DeskCalendar extends StatelessWidget {
   }
 }
 
-class _NextTask extends StatelessWidget {
-  const _NextTask(this.deck, this.task, {super.key});
-
+class _TaskRow extends StatelessWidget {
+  const _TaskRow(this.deck, this.task, this.next);
   final Deck deck;
   final StudyTask task;
+  final bool next;
 
   @override
   Widget build(BuildContext context) {
-    void begin() => deck.start(task: task);
-    return Glass(
-      accent: true,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(21, 18, 17, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Press(
-              onTap: begin,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        task.id == deck.recentTaskId ? '刚刚专注' : '下一个任务',
-                        style: linkStyle,
-                      ),
-                      const Spacer(),
-                      const Icon(Icons.schedule_rounded, color: muted, size: 16),
-                      const SizedBox(width: 5),
-                      Text('${task.minutes} 分钟', style: type(14, color: muted, weight: FontWeight.w600)),
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  Text(task.subject, style: type(26, weight: FontWeight.w700, spacing: -0.6)),
-                  const SizedBox(height: 3),
-                  Text(task.topic, style: type(16, color: muted)),
-                ],
-              ),
+    final done = deck.isDone(task);
+    final recent = !done && deck.recentTaskId == task.id;
+    final featured = next || recent;
+    final details = [
+      if (task.subject.isNotEmpty) task.subject,
+      context.tr('${task.minutes} min', '${task.minutes} 分钟'),
+    ].join(' · ');
+    void start() => deck.start(task: task);
+    void edit() => editTask(context, deck, task);
+    void toggle() => deck.toggle(task);
+    final row = Row(
+      children: [
+        if (!featured)
+          IconButton(
+            tooltip: done
+                ? context.tr('Undo', '取消完成')
+                : context.tr('Mark done', '标为完成'),
+            onPressed: toggle,
+            icon: Icon(
+              done ? Icons.check_circle_rounded : Icons.circle_outlined,
+              color: done ? pine : quiet,
             ),
-            const SizedBox(height: 19),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          ),
+        Expanded(
+          child: Press(
+            onTap: done ? edit : start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: ActionButton(
-                    '开始专注', icon: Icons.play_arrow_rounded, onTap: begin, compact: true,
+                if (featured)
+                  Text(
+                    recent
+                        ? context.tr('Just focused', '刚刚专注')
+                        : context.tr('Up next', '下一个任务'),
+                    style: linkStyle,
+                  ),
+                Text(
+                  task.topic,
+                  style: type(
+                    featured ? 21 : 16,
+                    weight: FontWeight.w700,
+                    color: done ? muted : ink,
                   ),
                 ),
-                const SizedBox(width: 10),
-                PlainAction(
-                  '标为完成',
-                  icon: Icons.check_circle_outline_rounded,
-                  onTap: () => deck.toggle(task),
-                ),
+                const SizedBox(height: 3),
+                Text(details, style: captionStyle),
               ],
             ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _TaskRow extends StatelessWidget {
-  const _TaskRow(this.deck, this.task, {required this.done});
-
-  final Deck deck;
-  final StudyTask task;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context) {
-    void toggle() => deck.toggle(task);
-    return Column(
-      children: [
-        Row(
-          children: [
-            Press(
-              onTap: toggle,
-              label: done ? '取消完成${task.subject}' : '完成${task.subject}',
-              child: SizedBox(
-                width: 44,
-                height: 56,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Icon(
-                    done ? Icons.check_circle_rounded : Icons.circle_outlined,
-                    size: 25, color: done ? pine : quiet,
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Press(
-                onTap: done ? toggle : () => deck.start(task: task),
-                scale: 0.985,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(task.subject, style: type(17, weight: FontWeight.w600, color: done ? muted : ink)),
-                            const SizedBox(height: 3),
-                            Text(task.topic, style: captionStyle),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text('${task.minutes} 分钟', style: type(14, color: muted)),
-                      if (!done) ...[
-                        const SizedBox(width: 8),
-                        const Icon(Icons.play_circle_outline_rounded, size: 23, color: pine),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+        if (!featured && !done)
+          IconButton(
+            onPressed: start,
+            tooltip: context.tr('Start focus', '开始专注'),
+            icon: const Icon(Icons.play_circle_outline_rounded, color: pine),
+          ),
+        IconButton(
+          tooltip: context.tr('Edit task', '编辑任务'),
+          icon: const Icon(Icons.edit_outlined, size: 20, color: muted),
+          onPressed: edit,
         ),
-        const Rule(indent: 44),
       ],
     );
-  }
-}
-
-class _PlanEmpty extends StatelessWidget {
-  const _PlanEmpty(this.deck, {required this.complete});
-
-  final Deck deck;
-  final bool complete;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Column(
+    if (!featured) {
+      return Column(
         children: [
-          Icon(complete ? Icons.check_circle_outline_rounded : Icons.menu_book_rounded, size: 40, color: pine),
-          const SizedBox(height: 10),
-          Text(complete ? '今日任务已全部完成' : '添加科目后生成计划', style: sectionStyle),
-          PlainAction(
-            complete ? '自由专注' : '前往设置',
-            onTap: complete ? () => deck.go(1) : () => openSettings(context, deck),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: row,
           ),
+          const Rule(),
         ],
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Glass(
+        accent: true,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              row,
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: ActionButton(
+                      context.tr('Focus now', '开始专注'),
+                      compact: true,
+                      icon: Icons.play_arrow_rounded,
+                      onTap: start,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: PlainAction(
+                      context.tr('Mark done', '标为完成'),
+                      onTap: toggle,
+                      icon: Icons.check_circle_outline_rounded,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
