@@ -1,37 +1,51 @@
 # FocusDeck
 
-FocusDeck is a mobile review planner for 初三 students preparing for 中考. It addresses three concrete problems: students often have no workable review plan, keep postponing weak subjects, and record mistakes without returning to them. FocusDeck turns subject weights and available time into a daily plan, binds a Pomodoro timer to each task, schedules spaced mistake review, and tracks progress and streaks locally.
+FocusDeck is a mobile exam-review planner for all middle-school and high-school students preparing for any important exam. Students define the exam name, date, daily available time, subjects, and each subject's weight. FocusDeck turns those choices into a practical daily plan, connects each task to a guided focus loop, schedules spaced mistake review, and tracks progress locally.
 
 This project was created for the **Cosmo Hacks 2026 Middle/High School division** under the theme **Tech for Student & Community Life**.
 
+## Core experience
+
+The primary demo narrative is one stateful loop rather than a collection of disconnected tools:
+
+1. Choose a task from 今日计划.
+2. Start 番茄钟专注 with that task's subject and topic attached.
+3. At the natural end—or after 提前结束—save the actual focus minutes and open 记录这节的错题 with the subject prefilled.
+4. Save or skip the mistake, then take an adjustable five-minute break.
+5. When the break ends, review due mistakes one at a time from the spaced-review queue; reveal the correct idea, then mark 记住了 or 还不熟.
+6. Finish the loop to check off the bound task automatically, refresh today's completion rate, and return to 今日计划.
+
+The bottom navigation remains available for free browsing. Exiting a loop resets its transient phase cleanly, while any focus minutes already recorded stay in today's progress.
+
 ## Features
 
-- **考试倒计时 + 今日计划:** an editable exam date and a deterministic daily plan generated from subject weights. Higher-weight weak subjects receive more time instead of being repeatedly postponed.
-- **任务绑定番茄钟:** a 25/5 timer with pause, resume, reset, a thin progress ring, and a link to a selected plan task.
-- **间隔错题复习:** persistent mistake entries, correct approaches, and a 1/3/7/14-day review cadence so saved mistakes are revisited.
-- **进度与连续完成:** seven-day task completion, focus minutes, streak count, and a dependency-free bar chart.
-- **Local-first storage:** all user changes are JSON-encoded in `shared_preferences`, with safe seed fallbacks if stored data is corrupt.
-- **Restrained native-style interface:** liquid-glass header and navigation capsules float over scrolling content, while grouped rows, hairline dividers, system typography, and a single deep-green accent keep information dense and legible.
+- **User-defined exam setup:** edit the exam name and date, daily available minutes, and an arbitrary subject list with 1–5 weights. The neutral starting subjects are 语文、数学、英语、物理、化学、历史 and remain fully editable.
+- **Weighted daily plan:** deterministic daily tasks favor higher-weight subjects. Built-in topic banks cover 语文、数学、英语、物理、化学、生物、历史、地理、政治; custom subjects rotate through generic chapter review, practice, and mistake-review topics.
+- **Connected focus loop:** task-bound 15/25/40-minute presets plus minute controls, partial-minute recording on early finish, a mistake prompt, break countdown, due-mistake queue, and automatic task completion.
+- **Spaced mistake review:** persistent summaries and correct approaches follow a 1/3/7/14-day cadence. “还不熟” returns an item the next day.
+- **Progress and streaks:** seven-day task completion, focus minutes, streak count, and a dependency-free bar chart.
+- **Local-first storage:** settings and user activity are JSON-encoded in `shared_preferences`, with safe example fallbacks if stored data is corrupt.
+- **Restrained native-style interface:** liquid-glass header and navigation capsules, grouped rows, hairline dividers, system typography, and a single deep-green `#1F7A4D` accent keep information dense and legible.
 
 ## Interface design
 
-The visual system uses translucent white surfaces, moderate background blur, one-pixel highlight borders, and capsule geometry for the floating page headers and bottom navigation. Content scrolls behind both glass bars. Only a few prominent surfaces use `BackdropFilter`; repeated task and mistake rows use lightweight translucent fills and hairlines to avoid stacking blur work in long Android lists. There are no decorative glow blobs, purple/blue gradients, emoji icons, or piles of identical cards.
+The visual system uses translucent white surfaces, moderate background blur, one-pixel highlight borders, and capsule geometry for the floating page headers and bottom navigation. Content scrolls behind both glass bars. Only prominent surfaces use `BackdropFilter`; repeated task and mistake rows use lightweight translucent fills and hairlines to avoid stacking blur work in long Android lists. There are no decorative glow blobs, purple gradients, emoji icons, or piles of identical cards.
 
 ## Demo data and privacy
 
-Every bundled subject result, progress record, question summary, and mistake is fictional. Demo entries are labeled **虚构示例** in the app and do not describe a real person. FocusDeck has no account system, network service, analytics, or bundled credentials; v1 data remains on the device.
+The first launch uses the fictional exam name **期末考试（示例）** with a date computed about three weeks from the current day. Bundled mistakes and six prior progress records are fictional and labeled as examples in the app; they do not describe a real student.
 
-The initial exam date (June 20, 2027) is also fictional and can be changed with the calendar button.
+FocusDeck has no account system, network service, analytics, or bundled credentials. Version 1 data remains on the device.
 
 ## Tech stack
 
-- Flutter and Dart (one codebase for Android and iOS)
+- Flutter and Dart, with one codebase for Android and iOS
 - Material 3
 - `shared_preferences` as the only runtime package
 - Pure Dart plan-generation logic with unit tests
 - GitHub Actions release builds
 
-The supported baseline is Dart `>=3.4.0 <4.0.0` and Flutter `>=3.27.0`. The Flutter baseline supports the `Color.withValues(alpha:)` API used throughout the interface.
+The supported baseline is Dart `>=3.4.0 <4.0.0` and Flutter `>=3.27.0`. This Flutter baseline supports the `Color.withValues(alpha:)` API used throughout the interface.
 
 ## Local setup and builds
 
@@ -58,7 +72,7 @@ Build iOS on macOS with Xcode installed:
 flutter build ios --release --no-codesign
 ```
 
-The checked-in Android release configuration uses the debug signing configuration so CI can produce a hackathon demo APK without secrets. Use a private release keystore before publishing to an app store.
+The checked-in Android release configuration uses debug signing so CI can produce a hackathon demo APK without secrets. Use a private release keystore before publishing to an app store.
 
 ## Platform scaffold fill-in
 
@@ -82,7 +96,7 @@ The IPA is **unsigned**. It cannot be installed directly and must be signed by t
 
 ## Tests
 
-`test/plan_engine_test.dart` verifies deterministic rotation, time allocation, date-based change, and empty input behavior. `test/widget_test.dart` uses mocked shared preferences and verifies that the app opens on the Chinese today-plan interface.
+`test/plan_engine_test.dart` verifies deterministic rotation, complete time allocation, date-based changes, empty inputs, custom-subject fallback topics, and weight-sensitive scheduling. `test/widget_test.dart` uses mocked shared preferences and verifies the generic exam setup and today-plan interface.
 
 ## AI tools disclosure
 
@@ -90,7 +104,6 @@ Code was written with AI assistance from **Codex/GPT and Muse** during the offic
 
 ## Roadmap
 
-- Let students tune subject weights and daily available minutes in the UI.
 - Add optional reminders and an export/import backup.
 - Add accessibility and larger-text testing on physical devices.
 - Replace demo signing with documented production signing for a public release.
