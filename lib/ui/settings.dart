@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoPicker;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../curriculum.dart';
@@ -116,6 +116,15 @@ class SettingsPage extends StatelessWidget {
           onTap: () => openChapters(context, deck),
         ),
         _SyncSettings(deck.curriculum),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            context.tr('Transparent controls', '透明控件'),
+            style: bodyStyle,
+          ),
+          value: deck.transparent,
+          onChanged: deck.setTransparent,
+        ),
         if (deck.saveFailed)
           PlainAction(
             context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
@@ -126,7 +135,7 @@ class SettingsPage extends StatelessWidget {
         const SizedBox(height: 13),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.75),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: Colors.white),
           ),
@@ -335,7 +344,7 @@ class _Weight extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.77),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: line),
       ),
@@ -695,7 +704,10 @@ class _SyncSettings extends StatelessWidget {
                         } else {
                           update(() {
                             busy = false;
-                            error = context.tr('Could not save URL', '无法保存网址');
+                            error = context.tr(
+                              'Could not save the URL. Try again.',
+                              '网址保存失败，请重试。',
+                            );
                           });
                         }
                       },

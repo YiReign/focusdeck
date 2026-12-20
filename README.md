@@ -1,16 +1,17 @@
-# FocusDeck 1.1.0+2
+# FocusDeck 1.2.0+3
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
 ## Start with today’s plan
 
-1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. All chapters are editable.
-2. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
-3. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
-4. Tap a task to focus. After a five-minute break, check it off if you finished it. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
-5. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks and your streak.
+1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. The chapter count updates as you choose subjects. Tap **Create my plan** to add editable chapters and open Today.
+2. Tap **Start focus** on the highlighted task. After the break, **Mark done** checks off that task. You can skip the five-step guide at any point. If you skipped course selection, **Choose courses** on Today opens it again. Free focus also works with no subjects.
+3. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
+4. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
+5. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
+6. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks and your streak.
 
-The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English. Tap **Language** to switch. Book titles, chapter names and your own text keep their original language.
+The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English on first setup. Switch language during setup or tap **Language** in Settings. Replacing courses keeps your chosen interface language. Book titles, chapter names, source notes and your own text keep their original language.
 
 ## How scheduling works
 
@@ -18,7 +19,19 @@ The automatic plan divides the daily budget by subject weight (1–5), rotating 
 
 Task edits, order and deletions apply to the current day. A new plan takes over at local midnight. Chapter changes, exam settings, focus history and completion records persist. A running timer recovers from saved timestamps after a restart. Pauses and breaks are excluded, and focus across midnight is credited to the corresponding dates.
 
-The interface uses a liquid-glass header, floating navigation, a drawn calendar and a focus dial. The task list keeps its controls and text on simple surfaces.
+## Liquid glass and device validation
+
+The floating header and bottom tabs each share a single clipped filter across their controls. The course action, menu and sheet grip can also use glass. A modal makes the controls behind it solid. Large editors, tasks, chapters and statistics use opaque surfaces. Measured bounding rectangles reserve less than 7.8% of the screen for the header and 10% for the tabs, or less than 17% for a standalone overlay. Oversized surfaces use L1 without changing layout.
+
+| Tier | Rendering | When used |
+| --- | --- | --- |
+| L3 | A sigma-13 blur feeds one [fragment shader](shaders/liquid_glass.frag). It samples three color channels along the rounded edge normal and applies saturation, tint, highlights, inner shade and antialiasing. | Shader filters supported and program loaded successfully |
+| L2 | The same blur feeds a saturation matrix. A painted gradient supplies the rim and sheen. | Unsupported backend, Android battery saver at launch, shader error or two-second loading timeout |
+| L1 | Solid fill and hairline | High contrast, **Transparent controls** switched off, oversized surfaces or route transitions |
+
+Every 60 frames, a median frame time above 20 ms lowers the rendering tier by one step for the rest of the process. Reduced motion keeps the layout, reduces press scaling and uses a short fade for sheets. Light and dark glass tokens follow system brightness independently of the paper-colored content.
+
+**Physical tablet calibration is still pending.** The lens currently assumes render-target coordinates in physical pixels. It derives the origin from the surface’s global position at paint time, converts distances to logical pixels using the device pixel ratio and flips sampling Y on Impeller GLES. Check a moving stripe and text under the capsule on both Vulkan and GLES. Verify the origin and units, any blur/compose offset and the direction of the GLES Y axis after rotation, split-screen resize and keyboard changes. Check frame pacing in profile mode. The offscreen shader test cannot validate those device behaviors. The optical values approximate Apple’s appearance and have not been matched against a physical reference device.
 
 ## Curriculum and sources
 
@@ -65,15 +78,15 @@ The app works offline. It stores settings, chapters, tasks, progress and timer s
 
 ## Development
 
-Use Flutter 3.44 or later and Dart 3.12 or later within Dart 3. Run the checks from the repository root.
+Use Flutter 3.47 or later and Dart 3.13 or later within Dart 3. The UI uses the standalone Material and Cupertino packages. Run the checks from the repository root.
 
 ```bash
 flutter pub get
 flutter test
-flutter analyze --no-fatal-infos
+flutter analyze
 ```
 
-Tests cover chapter scheduling, timer recovery, legacy data, daily edits, catalog parity and fallback, onboarding, language switching and narrow screens. The SDK Material and Cupertino imports support Flutter 3.44 and produce informational deprecation notices on Flutter 3.50.
+Tests cover chapter scheduling, timer recovery, legacy data, daily edits, catalog parity and fallback, onboarding, language switching and narrow screens. Glass tests also cover asset failure, the frame guard, filter area, high contrast and an offscreen stripe rendered through the compiled fragment program.
 
 The repository omits generated Gradle wrappers and the Xcode project. To fill in the Android scaffold and build a demo APK locally, use a fresh temporary project.
 

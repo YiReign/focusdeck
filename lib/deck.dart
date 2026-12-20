@@ -25,12 +25,15 @@ class Deck extends ChangeNotifier {
         _done[entry.key] = Set<String>.from(entry.value as List);
       }
       needsSetup = data['needsSetup'] ?? false;
+      guide = data['guide'] ?? false;
+      transparent = data['transparent'] ?? true;
       _defaultExamName = data['defaultExamName'] ?? false;
       region = data['region'] ?? 'CN';
       language = data['language'] ?? (region == 'CN' ? 'zh' : 'en');
       grade = data['grade'] ?? 7;
       planStart = DateTime.tryParse(data['planStart'] ?? '') ?? today;
       if (data['editDay'] == _day) {
+        recentTaskId = data['recentTaskId'];
         for (final item in data['edits']) {
           final task = StudyTask.fromJson(item);
           _edits[task.id] = task;
@@ -55,6 +58,9 @@ class Deck extends ChangeNotifier {
   final SharedPreferences _prefs;
   final Curriculum curriculum;
   bool needsSetup = false;
+  bool guide = false;
+  bool transparent = true;
+
   bool _defaultExamName = true;
   String region = 'CN';
   String language = 'en';
@@ -108,10 +114,23 @@ class Deck extends ChangeNotifier {
     recentTaskId = null;
   }
 
-  void setup(String code, int year, List<Book> books) {
+  void setTransparent(bool value) {
+    transparent = value;
+    _changed();
+  }
+
+  void skipGuide({String? locale}) {
+    if (locale != null) _changeLanguage(locale);
+    guide = false;
+    needsSetup = false;
+    _changed();
+  }
+
+  void setup(String code, int year, List<Book> books, {String? locale}) {
     region = code;
     grade = year;
-    _changeLanguage(code == 'CN' ? 'zh' : 'en');
+    _changeLanguage(locale ?? (code == 'CN' ? 'zh' : 'en'));
+    guide = needsSetup;
     // A new course must not inherit today's completions from the old one.
     final instance = '${_newId()}/';
     exam.subjects
@@ -277,7 +296,11 @@ class Deck extends ChangeNotifier {
   void toggle(StudyTask task) {
     final ids = _done.putIfAbsent(_day, () => <String>{});
     if (recentTaskId == task.id) recentTaskId = null;
-    if (!ids.add(task.id)) ids.remove(task.id);
+    if (ids.add(task.id)) {
+      guide = false;
+    } else {
+      ids.remove(task.id);
+    }
     _changed();
   }
 
@@ -384,6 +407,9 @@ class Deck extends ChangeNotifier {
     _pending = jsonEncode({
       'version': 3,
       'needsSetup': needsSetup,
+      'guide': guide,
+      'transparent': transparent,
+      'recentTaskId': recentTaskId,
       'defaultExamName': _defaultExamName,
       'region': region,
       'language': language,

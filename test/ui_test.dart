@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/main.dart';
+import 'package:focusdeck/ui/guide.dart';
+import 'package:focusdeck/glass/surface.dart';
 import 'package:focusdeck/ui/shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,6 +58,105 @@ Future<void> onboard(WidgetTester tester, {bool us = false}) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets(
+    'First task goes directly to focus, then returns for explicit completion',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await onboard(tester, us: true);
+      final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+      final first = deck.tasks.first;
+      expect(tester.widget<GuideSteps>(find.byType(GuideSteps)).completed, 3);
+      await press(tester, 'Start focus');
+      expect(deck.session!.taskId, first.id);
+      await press(tester, 'End');
+      await press(tester, 'Skip break and return to Today');
+      expect(tester.widget<GuideSteps>(find.byType(GuideSteps)).completed, 4);
+      expect(deck.completed, 0);
+      await press(tester, 'Mark done');
+      expect(deck.isDone(first), isTrue);
+      expect(find.byType(GuideSteps), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Skip persists and the empty plan leads back into course selection',
+    (tester) async {
+      await openSetup(tester);
+      await press(tester, '中文');
+      await press(tester, '跳过');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await openSetup(tester);
+      expect(find.text('今日计划'), findsOneWidget);
+      await press(tester, '选择课程');
+      await press(tester, '美国');
+      await press(tester, 'Mathematics');
+      await press(tester, 'Mathematics');
+      expect(find.text('至少选择一个科目，才能生成计划。'), findsOneWidget);
+      await press(tester, 'Mathematics');
+      await press(tester, '生成计划');
+      await tester.pumpAndSettle();
+      expect(find.text('今日计划'), findsOneWidget);
+      expect(find.byType(GuideSteps), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Only two bars or the current popover/sheet may sample the backdrop',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await onboard(tester, us: true);
+      void budget(int count) {
+        final filters = find.byType(BackdropFilter);
+        expect(filters, findsNWidgets(count));
+        var area = 0.0;
+        for (var i = 0; i < count; i++) {
+          final size = tester.getSize(filters.at(i));
+          area += size.width * size.height;
+          expect(
+            find.ancestor(
+              of: filters.at(i),
+              matching: find.byType(LiquidGlassSurface),
+            ),
+            findsOneWidget,
+          );
+        }
+        expect(area, lessThan(390 * 844 * .18));
+      }
+
+      budget(2);
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      budget(1);
+      await tester.tapAt(const Offset(16, 420));
+      await tester.pumpAndSettle();
+      budget(2);
+      await press(tester, 'Add task');
+      await tester.pumpAndSettle();
+      budget(1);
+      await press(tester, 'Save');
+      expect(find.text('Enter a task and 1–1440 minutes.'), findsOneWidget);
+      final grip = find.byWidgetPredicate(
+        (w) => w is LiquidGlassSurface && w.role == GlassRole.sheet,
+      );
+      await tester.fling(grip, const Offset(0, 220), 1300);
+      await tester.pumpAndSettle();
+      budget(2);
+      final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+      deck.setTransparent(false);
+      await tester.pumpAndSettle();
+      budget(0);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('Senior subjects create editable chapters on a narrow screen', (
     tester,
   ) async {
@@ -65,6 +166,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await openSetup(tester);
     await tester.scrollUntilVisible(find.text('Nigeria'), 250);
+    await tester.pumpAndSettle();
     await press(tester, 'Nigeria');
     expect(find.textContaining('NERDC curricula'), findsOneWidget);
     expect(find.text('Study framework'), findsWidgets);

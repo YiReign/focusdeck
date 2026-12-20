@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'curriculum.dart';
 import 'deck.dart';
+import 'glass/runtime.dart';
 import 'ui/setup.dart';
 import 'ui/design.dart';
 import 'ui/shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.dark.copyWith(
@@ -20,6 +20,9 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
+  final glass = GlassRuntime.instance;
+  await glass.prepare();
+  WidgetsBinding.instance.addTimingsCallback(glass.timings);
   runApp(const FocusDeckApp());
 }
 
@@ -44,9 +47,8 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
-      final asset = await DefaultAssetBundle.of(
-        context,
-      ).loadString('assets/curriculum.json', cache: false);
+      final asset = await DefaultAssetBundle.of(context)
+          .loadString('assets/curriculum.json', cache: false);
       if (!mounted) return;
       final deck = Deck(prefs, Curriculum(prefs, asset));
       unawaited(deck.curriculum.refresh());
@@ -68,6 +70,10 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
     return ListenableBuilder(
       listenable: deck ?? const AlwaysStoppedAnimation(null),
       builder: (_, _) => MaterialApp(
+        builder: (_, child) => GlassPreferences(
+          transparent: deck?.transparent ?? true,
+          child: child!,
+        ),
         locale: Locale(deck?.language ?? 'en'),
         supportedLocales: const [Locale('en'), Locale('zh')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -75,6 +81,7 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
         title: 'FocusDeck',
         theme: ThemeData(
           useMaterial3: true,
+          splashFactory: NoSplash.splashFactory,
           scaffoldBackgroundColor: paper,
           colorScheme: ColorScheme.fromSeed(seedColor: pine).copyWith(
             primary: pine,

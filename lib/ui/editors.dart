@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../deck.dart';
 import '../study.dart';
 import 'design.dart';
+import 'setup.dart';
 
 void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
   var title = task?.topic ?? '';
@@ -155,7 +156,16 @@ void openChapters(BuildContext context, Deck deck) {
             style: captionStyle,
           ),
           if (deck.exam.subjects.isEmpty)
-            Text(context.tr('Add a subject in Settings first.', '请先在设置中添加科目。')),
+            PlainAction(
+              context.tr('Choose courses', '选择课程'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.push(
+                  MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
+                );
+              },
+            ),
           for (final s in deck.exam.subjects)
             ExpansionTile(
               initiallyExpanded: s == deck.exam.subjects.first,
@@ -165,6 +175,14 @@ void openChapters(BuildContext context, Deck deck) {
                 style: sectionStyle,
               ),
               children: [
+                if (s.chapters.isEmpty)
+                  Text(
+                    context.tr(
+                      'Add a chapter to schedule it for review.',
+                      '添加章节后会自动安排复习。',
+                    ),
+                    style: captionStyle,
+                  ),
                 for (final c in s.chapters)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -212,7 +230,12 @@ void _editChapter(
             initialValue: title,
             autofocus: true,
             onChanged: (v) => update(() => title = v),
-            decoration: fieldDecoration(context.tr('Chapter title', '章节标题')),
+            decoration: fieldDecoration(
+              context.tr('Chapter title', '章节标题'),
+              error: title.isNotEmpty && title.trim().isEmpty
+                  ? context.tr('Enter a chapter title.', '请输入章节标题。')
+                  : null,
+            ),
           ),
           const SizedBox(height: 16),
           ActionButton(

@@ -38,6 +38,25 @@ void main() {
       deck = Deck(prefs, Curriculum(prefs, raw), clock: () => time);
     }
 
+    test(
+      'Guide restores the focused task and never returns after dismissal',
+      () async {
+        final task = deck.tasks.first;
+        deck.start(task: task);
+        deck.finishFocus();
+        deck.leave();
+        await reopen();
+        expect(deck.guide, isTrue);
+        expect(deck.recentTaskId, task.id);
+        deck.skipGuide();
+        deck.setTransparent(false);
+        await reopen();
+        expect(deck.guide, isFalse);
+        expect(deck.transparent, isFalse);
+        expect(deck.completed, 0);
+      },
+    );
+
     test('升级后保留进度，旧标签和无法继续的阶段安全返回今日', () async {
       const key = 'focusdeck.study.v1';
       deck.toggle(deck.tasks.first);

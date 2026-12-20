@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../deck.dart';
 import '../study.dart';
 import 'design.dart';
 import 'settings.dart';
 import 'editors.dart';
+import 'guide.dart';
+import 'setup.dart';
 
 class TodayPage extends StatelessWidget {
   const TodayPage(this.deck, {super.key});
@@ -21,59 +23,118 @@ class TodayPage extends StatelessWidget {
             .where((t) => t.id == deck.recentTaskId && !deck.isDone(t))
             .firstOrNull ??
         tasks.where((t) => !deck.isDone(t)).firstOrNull;
+    final guiding = deck.guide && next != null;
+    final recent = next != null && next.id == deck.recentTaskId;
+    final noCourses = deck.exam.subjects.isEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Heading(context.tr('Today’s plan', '今日计划'), large: true),
+        Heading(
+          context.tr('Today’s plan', '今日计划'),
+          large: true,
+          trailing: guiding
+              ? PlainAction(context.tr('Skip', '跳过'), onTap: deck.skipGuide)
+              : null,
+        ),
         const SizedBox(height: 16),
-        _Countdown(deck),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.tr(
-                  '${done.length}/${tasks.length} done · $minutes min',
-                  '已完成 ${done.length}/${tasks.length} · $minutes 分钟',
-                ),
-                style: captionStyle,
+        if (guiding) ...[
+          GuideSteps(recent ? 4 : 3),
+          const SizedBox(height: 14),
+          Text(
+            recent
+                ? context.tr(
+                    'Finished this task? Tap “Mark done”.',
+                    '这项任务做完了吗？点「标为完成」打勾。',
+                  )
+                : context.tr(
+                    'Your plan is ready. Tap “Start focus” to begin.',
+                    '计划已生成。点「开始专注」，完成第一项任务。',
+                  ),
+            style: bodyStyle,
+          ),
+          const SizedBox(height: 6),
+          _TaskRow(deck, next, true),
+        ] else if (tasks.isNotEmpty) ...[
+          _Countdown(deck),
+          const SizedBox(height: 16),
+        ],
+        if (tasks.isEmpty) ...[
+          Text(
+            noCourses
+                ? context.tr(
+                    'Choose a textbook to fill today’s plan with chapters.',
+                    '选择一本教材，自动把章节排入今日计划。',
+                  )
+                : context.tr(
+                    'Add a task for today or reopen a chapter to review.',
+                    '添加今日任务，或在管理章节中取消勾选要复习的章节。',
+                  ),
+            style: bodyStyle,
+          ),
+          const SizedBox(height: 18),
+          if (noCourses) ...[
+            ActionButton(
+              context.tr('Choose courses', '选择课程'),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
               ),
             ),
             PlainAction(
               context.tr('Add task', '添加任务'),
-              icon: Icons.add_rounded,
               onTap: () => editTask(context, deck),
             ),
-          ],
-        ),
-        LinearProgressIndicator(
-          value: tasks.isEmpty ? 0 : done.length / tasks.length,
-          minHeight: 4,
-          color: pine,
-          backgroundColor: line,
-          borderRadius: BorderRadius.circular(4),
-        ),
-        const SizedBox(height: 12),
-        if (next == null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              tasks.isEmpty
-                  ? context.tr(
-                      'No tasks yet. Add a task or select more chapters.',
-                      '暂无任务，请添加任务或选择更多章节。',
-                    )
-                  : context.tr('All done for today', '今日任务已全部完成'),
-              style: sectionStyle,
+          ] else
+            ActionButton(
+              context.tr('Add task', '添加任务'),
+              onTap: () => editTask(context, deck),
             ),
+        ] else ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.tr(
+                    '${done.length}/${tasks.length} done · $minutes min',
+                    '已完成 ${done.length}/${tasks.length} · $minutes 分钟',
+                  ),
+                  style: captionStyle,
+                ),
+              ),
+              PlainAction(
+                context.tr('Add task', '添加任务'),
+                icon: Icons.add_rounded,
+                onTap: () => editTask(context, deck),
+              ),
+            ],
           ),
-        for (final task in tasks) _TaskRow(deck, task, task == next),
+          LinearProgressIndicator(
+            value: done.length / tasks.length,
+            minHeight: 4,
+            color: pine,
+            backgroundColor: line,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          const SizedBox(height: 12),
+          if (next == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                context.tr('All done for today', '今日任务已全部完成'),
+                style: sectionStyle,
+              ),
+            ),
+          for (final task in tasks)
+            if (!guiding || task != next) _TaskRow(deck, task, task == next),
+          if (guiding) ...[const SizedBox(height: 24), _Countdown(deck)],
+        ],
         const SizedBox(height: 12),
-        PlainAction(
-          context.tr('Manage chapters', '管理章节'),
-          icon: Icons.menu_book_outlined,
-          onTap: () => openChapters(context, deck),
-        ),
+        if (!noCourses)
+          PlainAction(
+            context.tr('Manage chapters', '管理章节'),
+            icon: Icons.menu_book_outlined,
+            onTap: () => openChapters(context, deck),
+          ),
       ],
     );
   }
@@ -370,7 +431,7 @@ class _TaskRow extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Glass(
+      child: Panel(
         accent: true,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -382,18 +443,26 @@ class _TaskRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: ActionButton(
-                      context.tr('Focus now', '开始专注'),
+                      recent
+                          ? context.tr('Mark done', '标为完成')
+                          : context.tr('Start focus', '开始专注'),
                       compact: true,
-                      icon: Icons.play_arrow_rounded,
-                      onTap: start,
+                      icon: recent
+                          ? Icons.check_rounded
+                          : Icons.play_arrow_rounded,
+                      onTap: recent ? toggle : start,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Flexible(
                     child: PlainAction(
-                      context.tr('Mark done', '标为完成'),
-                      onTap: toggle,
-                      icon: Icons.check_circle_outline_rounded,
+                      recent
+                          ? context.tr('Focus again', '再专注一次')
+                          : context.tr('Mark done', '标为完成'),
+                      onTap: recent ? start : toggle,
+                      icon: recent
+                          ? Icons.replay_rounded
+                          : Icons.check_circle_outline_rounded,
                     ),
                   ),
                 ],

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../deck.dart';
 import '../study.dart';
@@ -32,7 +32,24 @@ class _ProgressPageState extends State<ProgressPage> {
       children: [
         Heading(context.tr('Progress', '进度'), large: true),
         const SizedBox(height: 22),
-        Glass(
+        if (total == 0) ...[
+          Text(
+            context.tr(
+              'Your daily focus time will appear here after a session.',
+              '完成一次专注后，这里会显示每天的专注时长。',
+            ),
+            style: bodyStyle,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: PlainAction(
+              context.tr('Choose a focus time', '选择专注时长'),
+              icon: Icons.timer_outlined,
+              onTap: () => deck.go(1),
+            ),
+          ),
+        ],
+        Panel(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(19, 20, 19, 16),
             child: Column(
@@ -50,7 +67,7 @@ class _ProgressPageState extends State<ProgressPage> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Text(
-                          '${dates.first.month}/${dates.first.day} – ${deck.today.month}/${deck.today.day}',
+                          '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
                           style: captionStyle,
                         ),
                       ),
@@ -63,12 +80,14 @@ class _ProgressPageState extends State<ProgressPage> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      '${total ~/ 60000}',
+                      '${total > 0 && total < 60000 ? (total / 1000).ceil() : total ~/ 60000}',
                       style: type(44, weight: FontWeight.w700, spacing: -1.5),
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      context.tr('min', '分钟'),
+                      total > 0 && total < 60000
+                          ? context.tr('sec', '秒')
+                          : context.tr('min', '分钟'),
                       style: type(16, color: muted),
                     ),
                   ],
@@ -153,17 +172,21 @@ class _ProgressPageState extends State<ProgressPage> {
         const SizedBox(height: 30),
         Heading(context.tr('All time', '累计进度')),
         const SizedBox(height: 19),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Stat(context.tr('Minutes', '专注分钟'), deck.focusMs ~/ 60000),
-            _Stat(context.tr('Tasks done', '完成任务'), deck.completed),
-            _Stat(
-              context.tr('Streak', '连续打卡'),
-              deck.streak,
-              unit: context.tr('days', '天'),
-            ),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Stat(context.tr('Minutes', '专注分钟'), deck.focusMs ~/ 60000),
+              const VerticalDivider(width: 20, thickness: 0, color: line),
+              _Stat(context.tr('Tasks done', '完成任务'), deck.completed),
+              const VerticalDivider(width: 20, thickness: 0, color: line),
+              _Stat(
+                context.tr('Streak', '连续打卡'),
+                deck.streak,
+                unit: context.tr('days', '天'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 20),
         const Rule(),

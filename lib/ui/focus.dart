@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../deck.dart';
+import '../glass/motion.dart';
 import '../session.dart';
 import '../study.dart';
 import 'design.dart';
@@ -128,25 +129,20 @@ class _Presets extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AnimatedAlign(
-            alignment: Alignment(options.indexOf(deck.preset) - 1.0, 0),
-            curve: Curves.easeOutCubic,
-            duration: const Duration(milliseconds: 260),
-            child: FractionallySizedBox(
-              widthFactor: 1 / 3,
-              heightFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  color: Colors.white,
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x17142B29),
-                      blurRadius: 7,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
+          SelectionPill(
+            index: options.indexOf(deck.preset),
+            count: options.length,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: Colors.white,
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x17142B29),
+                    blurRadius: 7,
+                    offset: Offset(0, 2),
+                  ),
+                ],
               ),
             ),
           ),

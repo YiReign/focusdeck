@@ -1,8 +1,8 @@
-import 'dart:ui' show FontFeature, ImageFilter;
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../study.dart';
+import '../glass/motion.dart';
+import '../glass/overlay.dart';
 
 const paper = Color(0xFFF3F6F4);
 const ink = Color(0xFF142B29);
@@ -10,7 +10,7 @@ const muted = Color(0xFF586D69);
 const quiet = Color(0xFF6B7F7B);
 const pine = Color(0xFF006F61);
 const tint = Color(0xFFDDF1EB);
-const line = Color(0x19132F2A);
+const line = Color(0x12000000);
 const track = Color(0xFFE2EAE7);
 const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
 const gutter = 22.0;
@@ -88,7 +88,7 @@ class Press extends StatefulWidget {
     required this.onTap,
     this.label,
     this.selected,
-    this.scale = 0.965,
+    this.scale = 0.97,
   });
 
   final Widget child;
@@ -101,11 +101,22 @@ class Press extends StatefulWidget {
   State<Press> createState() => _PressState();
 }
 
-class _PressState extends State<Press> {
-  bool _down = false;
+class _PressState extends State<Press> with SingleTickerProviderStateMixin {
+  late final press = AnimationController.unbounded(vsync: this);
 
   void _press(bool value) {
-    if (_down != value) setState(() => _down = value);
+    springTo(
+      press,
+      value ? 1 : 0,
+      pressSpring,
+      MediaQuery.disableAnimationsOf(context),
+    );
+  }
+
+  @override
+  void dispose() {
+    press.dispose();
+    super.dispose();
   }
 
   @override
@@ -124,15 +135,21 @@ class _PressState extends State<Press> {
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           onTapCancel: enabled ? () => _press(false) : null,
-          child: AnimatedScale(
-            duration: const Duration(milliseconds: 130),
-            curve: Curves.easeOutCubic,
-            scale: _down ? widget.scale : 1,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 130),
-              opacity: !enabled ? 0.45 : (_down ? 0.72 : 1),
-              child: widget.child,
+          child: AnimatedBuilder(
+            animation: press,
+            builder: (context, child) => Transform.scale(
+              scale:
+                  1 -
+                  (MediaQuery.disableAnimationsOf(context)
+                          ? .01
+                          : 1 - widget.scale) *
+                      press.value,
+              child: Opacity(
+                opacity: enabled ? 1 - .18 * press.value.clamp(0, 1) : .45,
+                child: child,
+              ),
             ),
+            child: widget.child,
           ),
         ),
       ),
@@ -198,7 +215,14 @@ class ActionButton extends StatelessWidget {
 }
 
 class PlainAction extends StatelessWidget {
-  const PlainAction(this.text, {super.key, required this.onTap, this.icon});
+  const PlainAction(
+    this.text, {
+    super.key,
+    required this.onTap,
+    this.icon,
+    this.color = pine,
+  });
+  final Color color;
 
   final String text;
   final VoidCallback onTap;
@@ -215,11 +239,15 @@ class PlainAction extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, color: pine, size: 18),
+              Icon(icon, color: color, size: 18),
               const SizedBox(width: 4),
             ],
             Flexible(
-              child: Text(text, style: linkStyle, textAlign: TextAlign.center),
+              child: Text(
+                text,
+                style: linkStyle.copyWith(color: color),
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),
@@ -254,72 +282,28 @@ class RoundIcon extends StatelessWidget {
   }
 }
 
-// One clipped filter per glass surface. Ordinary list rows never use a filter.
-class Glass extends StatelessWidget {
-  const Glass({
+class Panel extends StatelessWidget {
+  const Panel({
     super.key,
     required this.child,
-    this.radius = 28,
     this.accent = false,
-    this.floating = false,
+    this.radius = 22,
   });
-
   final Widget child;
-  final double radius;
   final bool accent;
-  final bool floating;
-
+  final double radius;
   @override
-  Widget build(BuildContext context) {
-    final corners = BorderRadius.circular(radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        boxShadow: [
-          BoxShadow(
-            color: ink.withValues(alpha: floating ? 0.13 : 0.07),
-            blurRadius: floating ? 26 : 18,
-            offset: const Offset(0, 8),
-            spreadRadius: -5,
-          ),
-        ],
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: accent ? tint : Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: MediaQuery.highContrastOf(context) ? muted : line,
+        width: 0,
       ),
-      child: ClipRRect(
-        borderRadius: corners,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: corners,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.96)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.92),
-                  (accent ? const Color(0xFFD6EEE7) : Colors.white).withValues(
-                    alpha: floating ? 0.68 : 0.85,
-                  ),
-                ],
-              ),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: corners,
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
-                  stops: [0, 0.17],
-                ),
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+    child: Material(type: MaterialType.transparency, child: child),
+  );
 }
 
 class Rule extends StatelessWidget {
@@ -329,7 +313,7 @@ class Rule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Divider(color: line, thickness: 1, height: 1, indent: indent);
+      Divider(color: line, thickness: 0, height: 1, indent: indent);
 }
 
 InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
@@ -341,6 +325,7 @@ InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
     hintText: hint,
     hintStyle: type(15, color: quiet),
     errorText: error,
+    errorMaxLines: 4,
     suffixText: suffix,
     filled: true,
     fillColor: Colors.white,
@@ -353,53 +338,31 @@ InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
 }
 
 Future<T?> showPanel<T>(BuildContext context, String title, Widget body) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: paper,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-    ),
-    builder: (context) => SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          gutter,
-          10,
-          gutter,
-          24 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    height: 4,
-                    width: 34,
-                    decoration: BoxDecoration(
-                      color: line,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
+  return Navigator.push(
+    context,
+    GlassOverlay<T>(
+      context,
+      Material(
+        color: paper,
+        borderRadius: BorderRadius.circular(28),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Heading(
+                title,
+                trailing: RoundIcon(
+                  Icons.close_rounded,
+                  context.tr('Close', '关闭'),
+                  onTap: () => Navigator.pop(context),
                 ),
-                const SizedBox(height: 12),
-                Heading(
-                  title,
-                  trailing: RoundIcon(
-                    Icons.close_rounded,
-                    context.tr('Close', '关闭'),
-                    onTap: () => Navigator.pop(context),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                body,
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+              body,
+            ],
           ),
         ),
       ),
@@ -411,8 +374,9 @@ Future<bool> confirm(
   BuildContext context,
   String title,
   String message,
-  String action,
-) async {
+  String action, {
+  String? cancel,
+}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -423,7 +387,7 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(context.tr('Cancel', '取消')),
+          child: Text(cancel ?? context.tr('Cancel', '取消')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
@@ -435,7 +399,7 @@ Future<bool> confirm(
   return result ?? false;
 }
 
-const barHeight = 54.0;
+const barHeight = 48.0;
 
 EdgeInsets contentInsets(BuildContext context, {required bool flow}) {
   final safe = MediaQuery.paddingOf(context);
