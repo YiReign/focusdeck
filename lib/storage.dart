@@ -5,24 +5,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 
 class StorageService {
-  static const String _examDateKey = 'exam_date';
+  static const String _settingsKey = 'exam_settings_json';
   static const String _mistakesKey = 'mistakes_json';
   static const String _recordsKey = 'daily_records_json';
   static const String _completedKey = 'completed_task_ids_json';
 
   Future<SharedPreferences> get _preferences => SharedPreferences.getInstance();
 
-  Future<DateTime> loadExamDate() async {
+  Future<ExamSettings> loadSettings(DateTime today) async {
     try {
-      final value = (await _preferences).getString(_examDateKey);
-      return value == null ? DateTime(2027, 6, 20) : DateTime.parse(value);
+      final value = (await _preferences).getString(_settingsKey);
+      if (value == null) {
+        return _defaultSettings(today);
+      }
+      final settings = ExamSettings.fromJson(
+        jsonDecode(value) as Map<String, dynamic>,
+      );
+      if (settings.examName.trim().isEmpty ||
+          settings.subjects.isEmpty ||
+          settings.dailyMinutes <= 0) {
+        return _defaultSettings(today);
+      }
+      return settings;
     } catch (_) {
-      return DateTime(2027, 6, 20);
+      return _defaultSettings(today);
     }
   }
 
-  Future<void> saveExamDate(DateTime date) async {
-    await (await _preferences).setString(_examDateKey, date.toIso8601String());
+  Future<void> saveSettings(ExamSettings settings) async {
+    await (await _preferences).setString(
+      _settingsKey,
+      jsonEncode(settings.toJson()),
+    );
   }
 
   Future<List<MistakeEntry>> loadMistakes(DateTime today) async {
@@ -81,13 +95,30 @@ class StorageService {
     await (await _preferences).setString(_completedKey, jsonEncode(ids.toList()));
   }
 
+  ExamSettings _defaultSettings(DateTime today) {
+    final day = DateTime(today.year, today.month, today.day);
+    return ExamSettings(
+      examName: '期末考试（示例）',
+      examDate: day.add(const Duration(days: 21)),
+      dailyMinutes: 120,
+      subjects: const <SubjectWeight>[
+        SubjectWeight(name: '语文', weight: 2),
+        SubjectWeight(name: '数学', weight: 4),
+        SubjectWeight(name: '英语', weight: 3),
+        SubjectWeight(name: '物理', weight: 4),
+        SubjectWeight(name: '化学', weight: 3),
+        SubjectWeight(name: '历史', weight: 2),
+      ],
+    );
+  }
+
   List<MistakeEntry> _seedMistakes(DateTime today) {
     final day = DateTime(today.year, today.month, today.day);
     return <MistakeEntry>[
       MistakeEntry(
         id: 'demo-math',
         subject: '数学',
-        summary: '虚构示例：二次函数图像顶点判断失误',
+        summary: '示例：二次函数图像顶点判断失误',
         correctIdea: '先配方求顶点式，再结合开口方向判断最值。',
         createdAt: day.subtract(const Duration(days: 2)),
         nextReview: day,
@@ -97,7 +128,7 @@ class StorageService {
       MistakeEntry(
         id: 'demo-physics',
         subject: '物理',
-        summary: '虚构示例：串并联电路电流关系混淆',
+        summary: '示例：串并联电路电流关系混淆',
         correctIdea: '先标出节点；并联支路电压相等，干路电流等于支路之和。',
         createdAt: day.subtract(const Duration(days: 1)),
         nextReview: day.add(const Duration(days: 2)),

@@ -3,6 +3,53 @@ class SubjectWeight {
 
   final String name;
   final int weight;
+
+  Map<String, Object> toJson() => <String, Object>{
+        'name': name,
+        'weight': weight,
+      };
+
+  factory SubjectWeight.fromJson(Map<String, dynamic> json) {
+    return SubjectWeight(
+      name: json['name'] as String,
+      weight: (json['weight'] as int).clamp(1, 5).toInt(),
+    );
+  }
+}
+
+class ExamSettings {
+  const ExamSettings({
+    required this.examName,
+    required this.examDate,
+    required this.dailyMinutes,
+    required this.subjects,
+  });
+
+  final String examName;
+  final DateTime examDate;
+  final int dailyMinutes;
+  final List<SubjectWeight> subjects;
+
+  Map<String, Object> toJson() => <String, Object>{
+        'examName': examName,
+        'examDate': examDate.toIso8601String(),
+        'dailyMinutes': dailyMinutes,
+        'subjects': subjects.map((subject) => subject.toJson()).toList(),
+      };
+
+  factory ExamSettings.fromJson(Map<String, dynamic> json) {
+    return ExamSettings(
+      examName: json['examName'] as String,
+      examDate: DateTime.parse(json['examDate'] as String),
+      dailyMinutes: json['dailyMinutes'] as int,
+      subjects: (json['subjects'] as List<dynamic>)
+          .map(
+            (item) =>
+                SubjectWeight.fromJson(item as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
 }
 
 class StudyTask {
@@ -79,6 +126,20 @@ class MistakeEntry {
       nextReview: DateTime(date.year, date.month, date.day)
           .add(Duration(days: intervals[nextIndex])),
       intervalIndex: nextIndex,
+      isDemo: isDemo,
+    );
+  }
+
+  MistakeEntry retryTomorrow(DateTime date) {
+    return MistakeEntry(
+      id: id,
+      subject: subject,
+      summary: summary,
+      correctIdea: correctIdea,
+      createdAt: createdAt,
+      nextReview: DateTime(date.year, date.month, date.day)
+          .add(const Duration(days: 1)),
+      intervalIndex: 0,
       isDemo: isDemo,
     );
   }

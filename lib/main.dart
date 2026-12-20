@@ -142,8 +142,14 @@ class _FocusDeckShellState extends State<FocusDeckShell> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      HomePage(appState: widget.appState),
-      FocusPage(appState: widget.appState),
+      HomePage(
+        appState: widget.appState,
+        onStartFocus: () => setState(() => _selectedIndex = 1),
+      ),
+      FocusPage(
+        appState: widget.appState,
+        onReturnHome: () => setState(() => _selectedIndex = 0),
+      ),
       MistakesPage(appState: widget.appState),
       ProgressPage(appState: widget.appState),
     ];

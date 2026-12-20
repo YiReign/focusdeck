@@ -45,7 +45,10 @@ void main() {
       date: DateTime(2026, 12, 21),
     );
 
-    expect(first.map((task) => task.label), isNot(equals(nextDay.map((task) => task.label))));
+    expect(
+      first.map((task) => task.label),
+      isNot(equals(nextDay.map((task) => task.label))),
+    );
   });
 
   test('empty inputs produce an empty plan', () {
@@ -57,6 +60,29 @@ void main() {
         date: DateTime(2026, 12, 20),
       ),
       isEmpty,
+    );
+  });
+
+  test('custom subjects use generic topics and higher weights appear more', () {
+    const customSubjects = <SubjectWeight>[
+      SubjectWeight(name: '机器人', weight: 5),
+      SubjectWeight(name: '数学', weight: 1),
+    ];
+    final plan = engine.generate(
+      daysUntilExam: 80,
+      subjects: customSubjects,
+      dailyMinutes: 175,
+      date: DateTime(2026, 12, 20),
+    );
+    final customTasks = plan.where((task) => task.subject == '机器人').toList();
+    final mathTasks = plan.where((task) => task.subject == '数学').toList();
+
+    expect(customTasks.length, greaterThan(mathTasks.length));
+    expect(
+      customTasks.every(
+        (task) => PlanEngine.genericTopics.contains(task.topic),
+      ),
+      isTrue,
     );
   });
 }

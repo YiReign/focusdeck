@@ -4,30 +4,34 @@ import 'models.dart';
 import 'plan_engine.dart';
 import 'storage.dart';
 
+enum FocusFlowPhase { idle, focus, record, breakTime, review, done }
+
 class AppState extends ChangeNotifier {
   AppState({StorageService? storage}) : _storage = storage ?? StorageService();
 
   static const List<int> reviewIntervals = <int>[1, 3, 7, 14];
-  static const int dailyAvailableMinutes = 120;
-  static const List<SubjectWeight> subjectWeights = <SubjectWeight>[
-    SubjectWeight(name: '语文', weight: 2),
-    SubjectWeight(name: '数学', weight: 4),
-    SubjectWeight(name: '英语', weight: 3),
-    SubjectWeight(name: '物理', weight: 4),
-    SubjectWeight(name: '化学', weight: 3),
-    SubjectWeight(name: '历史', weight: 2),
-    SubjectWeight(name: '政治', weight: 2),
-  ];
 
   final StorageService _storage;
   final PlanEngine _engine = const PlanEngine();
 
   bool isLoading = true;
-  DateTime examDate = DateTime(2027, 6, 20);
+  String examName = '期末考试（示例）';
+  DateTime examDate = DateTime.now();
+  int dailyMinutes = 120;
+  List<SubjectWeight> subjects = const <SubjectWeight>[];
   List<StudyTask> tasks = const <StudyTask>[];
   Set<String> completedTaskIds = <String>{};
   List<MistakeEntry> mistakes = <MistakeEntry>[];
   List<DailyRecord> records = <DailyRecord>[];
+
+  String? selectedTaskId;
+  FocusFlowPhase flowPhase = FocusFlowPhase.idle;
+  int focusDurationMinutes = 25;
+  int breakDurationMinutes = 5;
+  int flowFocusMinutes = 0;
+  int flowMistakesRecorded = 0;
+  int flowMistakesReviewed = 0;
+  bool flowHadNoDueMistakes = false;
 
   DateTime get today {
     final now = DateTime.now();
@@ -39,9 +43,37 @@ class AppState extends ChangeNotifier {
     return remaining < 0 ? 0 : remaining;
   }
 
+  StudyTask? get selectedTask {
+    for (final task in tasks) {
+      if (task.id == selectedTaskId) {
+        return task;
+      }
+    }
+    return null;
+  }
+
+  List<MistakeEntry> get dueMistakes {
+    final due = mistakes
+        .where((mistake) => !mistake.nextReview.isAfter(today))
+        .toList()
+      ..sort((a, b) => a.nextReview.compareTo(b.nextReview));
+    return due;
+  }
+
+  MistakeEntry? get currentDueMistake =>
+      dueMistakes.isEmpty ? null : dueMistakes.first;
+
   Future<void> initialize() async {
     final now = today;
-    examDate = await _storage.loadExamDate();
+    final settings = await _storage.loadSettings(now);
+    examName = settings.examName;
+    examDate = DateTime(
+      settings.examDate.year,
+      settings.examDate.month,
+      settings.examDate.day,
+    );
+    dailyMinutes = settings.dailyMinutes;
+    subjects = List<SubjectWeight>.of(settings.subjects);
     mistakes = await _storage.loadMistakes(now);
     records = await _storage.loadRecords(now);
     completedTaskIds = await _storage.loadCompletedTaskIds();
@@ -50,11 +82,33 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setExamDate(DateTime date) async {
+  Future<void> updateSettings({
+    required String name,
+    required DateTime date,
+    required int minutes,
+    required List<SubjectWeight> subjectWeights,
+  }) async {
+    final todayPrefix = '${dateKey(today)}-';
+    completedTaskIds.removeWhere((id) => id.startsWith(todayPrefix));
+    examName = name.trim();
     examDate = DateTime(date.year, date.month, date.day);
+    dailyMinutes = minutes;
+    subjects = List<SubjectWeight>.of(subjectWeights);
+    exitFocusFlow(notify: false);
     _regeneratePlan();
     notifyListeners();
-    await _storage.saveExamDate(examDate);
+    await Future.wait(<Future<void>>[
+      _storage.saveSettings(
+        ExamSettings(
+          examName: examName,
+          examDate: examDate,
+          dailyMinutes: dailyMinutes,
+          subjects: subjects,
+        ),
+      ),
+      _storage.saveCompletedTaskIds(completedTaskIds),
+      _storage.saveRecords(records),
+    ]);
   }
 
   Future<void> toggleTask(StudyTask task, bool done) async {
@@ -65,13 +119,203 @@ class AppState extends ChangeNotifier {
     }
     _updateTodayRecord();
     notifyListeners();
-    await Future.wait(<Future<void>>[
-      _storage.saveCompletedTaskIds(completedTaskIds),
-      _storage.saveRecords(records),
-    ]);
+    await _saveTaskProgress();
   }
 
-  Future<void> addFocusMinutes(int minutes) async {
+  void selectFocusTask(StudyTask task) {
+    selectedTaskId = task.id;
+    focusDurationMinutes = task.minutes.clamp(1, 50).toInt();
+    notifyListeners();
+  }
+
+  void beginFocusFlow(StudyTask task) {
+    selectedTaskId = task.id;
+    focusDurationMinutes = task.minutes.clamp(1, 50).toInt();
+    flowPhase = FocusFlowPhase.focus;
+    flowFocusMinutes = 0;
+    flowMistakesRecorded = 0;
+    flowMistakesReviewed = 0;
+    flowHadNoDueMistakes = false;
+    notifyListeners();
+  }
+
+  void startSelectedFocusFlow() {
+    if (selectedTask == null) {
+      return;
+    }
+    flowPhase = FocusFlowPhase.focus;
+    flowFocusMinutes = 0;
+    flowMistakesRecorded = 0;
+    flowMistakesReviewed = 0;
+    flowHadNoDueMistakes = false;
+    notifyListeners();
+  }
+
+  void setFocusDuration(int minutes) {
+    focusDurationMinutes = minutes.clamp(1, 50).toInt();
+    notifyListeners();
+  }
+
+  void setBreakDuration(int minutes) {
+    breakDurationMinutes = minutes.clamp(1, 15).toInt();
+    notifyListeners();
+  }
+
+  Future<void> finishFocus(int minutes) async {
+    if (flowPhase != FocusFlowPhase.focus) {
+      return;
+    }
+    final recordedMinutes = minutes < 0 ? 0 : minutes;
+    flowFocusMinutes += recordedMinutes;
+    _addFocusMinutesToRecord(recordedMinutes);
+    flowPhase = FocusFlowPhase.record;
+    notifyListeners();
+    await _storage.saveRecords(records);
+  }
+
+  Future<void> saveFlowMistake({
+    required String summary,
+    required String correctIdea,
+  }) async {
+    final task = selectedTask;
+    if (task == null) {
+      return;
+    }
+    await addMistake(
+      subject: task.subject,
+      summary: summary,
+      correctIdea: correctIdea,
+      notify: false,
+    );
+    flowMistakesRecorded++;
+    beginBreak();
+  }
+
+  void beginBreak() {
+    flowPhase = FocusFlowPhase.breakTime;
+    notifyListeners();
+  }
+
+  Future<void> beginReviewQueue() async {
+    if (dueMistakes.isEmpty) {
+      flowHadNoDueMistakes = true;
+      await _finishFlow();
+      return;
+    }
+    flowPhase = FocusFlowPhase.review;
+    notifyListeners();
+  }
+
+  Future<void> rememberCurrentMistake() async {
+    final mistake = currentDueMistake;
+    if (mistake == null) {
+      await _finishFlow();
+      return;
+    }
+    await reviewMistake(mistake, notify: false);
+    flowMistakesReviewed++;
+    if (dueMistakes.isEmpty) {
+      await _finishFlow();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> retryCurrentMistakeTomorrow() async {
+    final mistake = currentDueMistake;
+    if (mistake == null) {
+      await _finishFlow();
+      return;
+    }
+    final index = mistakes.indexWhere((item) => item.id == mistake.id);
+    if (index != -1) {
+      mistakes[index] = mistake.retryTomorrow(today);
+      flowMistakesReviewed++;
+      await _storage.saveMistakes(mistakes);
+    }
+    if (dueMistakes.isEmpty) {
+      await _finishFlow();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> skipReviewQueue() => _finishFlow();
+
+  void exitFocusFlow({bool notify = true}) {
+    selectedTaskId = null;
+    flowPhase = FocusFlowPhase.idle;
+    flowFocusMinutes = 0;
+    flowMistakesRecorded = 0;
+    flowMistakesReviewed = 0;
+    flowHadNoDueMistakes = false;
+    if (notify) {
+      notifyListeners();
+    }
+  }
+
+  Future<void> exitFocusAndRecord(int minutes) async {
+    if (flowPhase == FocusFlowPhase.focus && minutes > 0) {
+      _addFocusMinutesToRecord(minutes);
+    }
+    exitFocusFlow();
+    if (minutes > 0) {
+      await _storage.saveRecords(records);
+    }
+  }
+
+  Future<void> addMistake({
+    required String subject,
+    required String summary,
+    required String correctIdea,
+    bool notify = true,
+  }) async {
+    final now = DateTime.now();
+    mistakes = <MistakeEntry>[
+      MistakeEntry(
+        id: 'mistake-${now.microsecondsSinceEpoch}',
+        subject: subject,
+        summary: summary,
+        correctIdea: correctIdea,
+        createdAt: now,
+        nextReview: today.add(Duration(days: reviewIntervals.first)),
+        intervalIndex: 0,
+      ),
+      ...mistakes,
+    ];
+    if (notify) {
+      notifyListeners();
+    }
+    await _storage.saveMistakes(mistakes);
+  }
+
+  Future<void> reviewMistake(
+    MistakeEntry mistake, {
+    bool notify = true,
+  }) async {
+    final index = mistakes.indexWhere((item) => item.id == mistake.id);
+    if (index == -1) {
+      return;
+    }
+    mistakes[index] = mistake.reviewedOn(today, reviewIntervals);
+    if (notify) {
+      notifyListeners();
+    }
+    await _storage.saveMistakes(mistakes);
+  }
+
+  Future<void> _finishFlow() async {
+    final task = selectedTask;
+    if (task != null) {
+      completedTaskIds.add(task.id);
+      _updateTodayRecord();
+    }
+    flowPhase = FocusFlowPhase.done;
+    notifyListeners();
+    await _saveTaskProgress();
+  }
+
+  void _addFocusMinutesToRecord(int minutes) {
     if (minutes <= 0) {
       return;
     }
@@ -92,50 +336,23 @@ class AppState extends ChangeNotifier {
         isDemo: false,
       );
     }
-    notifyListeners();
-    await _storage.saveRecords(records);
-  }
-
-  Future<void> addMistake({
-    required String subject,
-    required String summary,
-    required String correctIdea,
-  }) async {
-    final now = DateTime.now();
-    mistakes = <MistakeEntry>[
-      MistakeEntry(
-        id: 'mistake-${now.microsecondsSinceEpoch}',
-        subject: subject,
-        summary: summary,
-        correctIdea: correctIdea,
-        createdAt: now,
-        nextReview: today.add(Duration(days: reviewIntervals.first)),
-        intervalIndex: 0,
-      ),
-      ...mistakes,
-    ];
-    notifyListeners();
-    await _storage.saveMistakes(mistakes);
-  }
-
-  Future<void> reviewMistake(MistakeEntry mistake) async {
-    final index = mistakes.indexWhere((item) => item.id == mistake.id);
-    if (index == -1) {
-      return;
-    }
-    mistakes[index] = mistake.reviewedOn(today, reviewIntervals);
-    notifyListeners();
-    await _storage.saveMistakes(mistakes);
   }
 
   void _regeneratePlan() {
     tasks = _engine.generate(
       daysUntilExam: daysUntilExam,
-      subjects: subjectWeights,
-      dailyMinutes: dailyAvailableMinutes,
+      subjects: subjects,
+      dailyMinutes: dailyMinutes,
       date: today,
     );
     _updateTodayRecord();
+  }
+
+  Future<void> _saveTaskProgress() async {
+    await Future.wait(<Future<void>>[
+      _storage.saveCompletedTaskIds(completedTaskIds),
+      _storage.saveRecords(records),
+    ]);
   }
 
   int get _todayCompletedCount =>

@@ -5,11 +5,17 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../widgets/glass_card.dart';
+import 'settings_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({required this.appState, super.key});
+  const HomePage({
+    required this.appState,
+    required this.onStartFocus,
+    super.key,
+  });
 
   final AppState appState;
+  final VoidCallback onStartFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +34,14 @@ class HomePage extends StatelessWidget {
                   children: <Widget>[
                     _CountdownSection(
                       appState: appState,
-                      onEdit: () => _pickExamDate(context),
+                      onEdit: () => _openSettings(context),
                     ),
                     const SizedBox(height: 28),
-                    const SectionLabel(
+                    SectionLabel(
                       '今日复习',
                       trailing: Text(
-                        '按科目权重 · 120 分钟',
-                        style: TextStyle(
+                        '按科目权重 · ${appState.dailyMinutes} 分钟',
+                        style: const TextStyle(
                           color: AppPalette.secondary,
                           fontSize: 13,
                         ),
@@ -43,7 +49,7 @@ class HomePage extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '自动优先安排权重较高的薄弱科目，避免难题一再推迟。',
+                      '选任务 → 专注 → 记错题 → 休息 → 回看到期错题。',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 14),
@@ -61,6 +67,10 @@ class HomePage extends StatelessWidget {
                                 isDone: appState.completedTaskIds.contains(task.id),
                                 onChanged: (value) {
                                   appState.toggleTask(task, value ?? false);
+                                },
+                                onStart: () {
+                                  appState.beginFocusFlow(task);
+                                  onStartFocus();
                                 },
                               ),
                               if (index != appState.tasks.length - 1)
@@ -80,9 +90,11 @@ class HomePage extends StatelessWidget {
                   title: '今日计划',
                   subtitle: '按薄弱科目权重生成复习安排',
                   action: IconButton(
-                    tooltip: '修改考试日期',
-                    onPressed: () => _pickExamDate(context),
-                    icon: const Icon(Icons.calendar_month_outlined),
+                    tooltip: '编辑考试设置',
+                    onPressed: appState.isLoading
+                        ? null
+                        : () => _openSettings(context),
+                    icon: const Icon(Icons.tune_outlined),
                     color: AppPalette.accent,
                   ),
                 ),
@@ -94,19 +106,12 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Future<void> _pickExamDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: appState.examDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-      helpText: '选择考试日期',
-      cancelText: '取消',
-      confirmText: '确定',
+  Future<void> _openSettings(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(appState: appState),
+      ),
     );
-    if (picked != null) {
-      await appState.setExamDate(picked);
-    }
   }
 }
 
@@ -122,9 +127,9 @@ class _CountdownSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text(
-          '距离目标考试',
-          style: TextStyle(
+        Text(
+          appState.examName,
+          style: const TextStyle(
             color: AppPalette.secondary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -162,14 +167,14 @@ class _CountdownSection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                '${date.year} 年 ${date.month} 月 ${date.day} 日 · 虚构默认日期',
+                '${date.year} 年 ${date.month} 月 ${date.day} 日',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
             TextButton.icon(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 17),
-              label: const Text('修改'),
+              label: const Text('编辑考试'),
               style: TextButton.styleFrom(
                 foregroundColor: AppPalette.accent,
                 visualDensity: VisualDensity.compact,
@@ -189,11 +194,13 @@ class _TaskRow extends StatelessWidget {
     required this.task,
     required this.isDone,
     required this.onChanged,
+    required this.onStart,
   });
 
   final StudyTask task;
   final bool isDone;
   final ValueChanged<bool?> onChanged;
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +218,8 @@ class _TaskRow extends StatelessWidget {
             width: 42,
             child: Text(
               task.subject,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppPalette.accent,
                 fontSize: 13,
@@ -225,7 +234,11 @@ class _TaskRow extends StatelessWidget {
                     decoration: isDone ? TextDecoration.lineThrough : null,
                     color: isDone ? AppPalette.secondary : AppPalette.ink,
                   ),
-              child: Text(task.topic),
+              child: Text(
+                task.topic,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -236,6 +249,16 @@ class _TaskRow extends StatelessWidget {
               fontSize: 13,
               fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
             ),
+          ),
+          const SizedBox(width: 6),
+          TextButton(
+            onPressed: onStart,
+            style: TextButton.styleFrom(
+              foregroundColor: AppPalette.accent,
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
+            child: const Text('开始专注'),
           ),
         ],
       ),

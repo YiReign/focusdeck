@@ -66,12 +66,14 @@ class PageHeader extends StatelessWidget {
   const PageHeader({
     required this.title,
     required this.subtitle,
+    this.leading,
     this.action,
     super.key,
   });
 
   final String title;
   final String subtitle;
+  final Widget? leading;
   final Widget? action;
 
   @override
@@ -99,6 +101,10 @@ class PageHeader extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
+              if (leading != null) ...<Widget>[
+                leading!,
+                const SizedBox(width: 4),
+              ],
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

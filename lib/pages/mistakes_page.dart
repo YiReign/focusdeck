@@ -34,7 +34,7 @@ class MistakesPage extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '“虚构示例”仅用于展示复习流程，不属于真实学生。',
+                          '标注“示例”的内容仅用于展示复习流程，不属于真实学生。',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -100,7 +100,9 @@ class MistakesPage extends StatelessWidget {
                 right: 20,
                 bottom: 106,
                 child: FloatingActionButton.extended(
-                  onPressed: () => _showAddDialog(context),
+                  onPressed: appState.subjects.isEmpty
+                      ? null
+                      : () => _showAddDialog(context),
                   backgroundColor: AppPalette.accent,
                   foregroundColor: Colors.white,
                   icon: const Icon(Icons.add),
@@ -115,9 +117,12 @@ class MistakesPage extends StatelessWidget {
   }
 
   Future<void> _showAddDialog(BuildContext context) async {
+    if (appState.subjects.isEmpty) {
+      return;
+    }
     final summaryController = TextEditingController();
     final ideaController = TextEditingController();
-    var subject = '数学';
+    var subject = appState.subjects.first.name;
     final shouldSave = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -132,7 +137,7 @@ class MistakesPage extends StatelessWidget {
                     DropdownButtonFormField<String>(
                       value: subject,
                       decoration: const InputDecoration(labelText: '科目'),
-                      items: AppState.subjectWeights
+                      items: appState.subjects
                           .map(
                             (item) => DropdownMenuItem<String>(
                               value: item.name,
@@ -226,7 +231,7 @@ class _MistakeRow extends StatelessWidget {
               if (mistake.isDemo) ...<Widget>[
                 const SizedBox(width: 8),
                 const Text(
-                  '虚构示例',
+                  '示例',
                   style: TextStyle(
                     color: AppPalette.secondary,
                     fontSize: 12,
