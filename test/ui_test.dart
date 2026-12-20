@@ -48,6 +48,7 @@ Future<void> onboard(WidgetTester tester, {bool us = false}) async {
   await press(tester, '8');
   final create = find.text(us ? 'Create my plan' : '生成计划');
   await tester.scrollUntilVisible(create, 200);
+  await tester.pumpAndSettle();
   await tester.tap(create);
   await tester.pumpAndSettle();
 }
@@ -73,6 +74,7 @@ void main() {
     await tester.ensureVisible(find.text('Science'));
     await press(tester, 'Science');
     await tester.scrollUntilVisible(find.text('Create my plan'), 200);
+    await tester.pumpAndSettle();
     await press(tester, 'Create my plan');
     await tester.pumpAndSettle();
     final deck = tester.widget<Shell>(find.byType(Shell)).deck;

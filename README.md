@@ -22,15 +22,16 @@ The interface uses a liquid-glass header, floating navigation, a drawn calendar 
 
 ## Curriculum and sources
 
-The catalog has **16 region choices, 77 subject outlines and 1,967 chapter or topic entries** across 437 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
+The catalog has **16 region choices, 78 subject outlines and 3,650 chapter or topic entries** across 440 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
 
-Each cover identifies the kind of outline. A `verified-outline` is based on a named curriculum or standard. This label applies to the outline only. FocusDeck may select topics and suggest a year order. A `framework` contains generated or original study suggestions, including mixed lists with introductory material. The new regions use editable topics throughout. They make no claims about publisher chapter titles or order.
+The book-level `sourceLevel` describes the whole outline. A `verified-outline` cites a published directory or curriculum standard. FocusDeck selects practice topics and suggests year groupings for standards-based outlines. A `framework` contains original study suggestions and may include a separately checked volume. Only the titles and order within a `verified` volume have been checked against its cited directory. The remaining entries inherit the book's level.
 
 | Region | Coverage | Source and scope |
 | --- | --- | --- |
-| China | Mathematics, 人教版 | 29 chapters, grades 7–9, both volumes per grade. [Mathematics directory](https://www.renjiaoshe.com/chuzhongshuxue.html) |
-| China | English, 译林版 | 44 units, grades 7–9, grouped by semester. [English directory](https://www.renjiaoshe.com/yingyu/yilinban/) |
-| China | Physics, 苏科版 | 18 chapters in grades 8–9. Grade 7 has three original introductory topics because this series starts in grade 8. [Physics directory](https://www.renjiaoshe.com/wuli/sukeban/) |
+| China | Mathematics, 苏科版 | Six chapters from the [grade 7 first volume](https://www.kebenwang.cn/book/1834). |
+| China | Mathematics, 人教版 | Retained the 2011-standard [29-chapter outline](https://www.renjiaoshe.com/chuzhongshuxue.html), with [grade 9 second volume](https://www.pep.com.cn/products/jc/czjks/201602/t20160228_1258442.shtml) checked against the publisher. |
+| China | English, 译林版 | Eight units from the [grade 7 first volume](https://www.kebenwang.cn/book/524). [Second directory](https://www.cozylingo.com/content/wxt_761) confirms the spelling of “School days” and punctuation. |
+| China | Physics, 苏科版 | Five chapters from the [grade 8 first volume](https://www.kebenwang.cn/book/1827), revised for the 2022 standards. Grade 7 provides introductory practice. |
 | China | Six additional subjects | Original editable frameworks for Chinese, history, geography, biology, chemistry and civics. |
 | United States | Mathematics and English language arts | Suggested topics based on Common Core [mathematics](https://www.thecorestandards.org/Math/) and [ELA](https://www.thecorestandards.org/ELA-Literacy/). Grade 9 uses selected high school standards. |
 | United Kingdom | Maths, English, science, history and geography | [England’s National Curriculum](https://www.gov.uk/government/collections/national-curriculum), [Key Stage 3](https://www.gov.uk/national-curriculum/key-stage-3-and-4). FocusDeck suggests the year groupings. Other UK nations have separate curricula. |
@@ -50,7 +51,7 @@ Each cover identifies the kind of outline. A `verified-outline` is based on a na
 
 The 12 expanded regions include mathematics, science, English and history or social studies. Germany, France, Japan, South Korea, Brazil, Mexico, Indonesia, Pakistan and Russia also have a separate local language outline. Senior science combines topics from multiple courses. Students can remove topics outside their chosen track.
 
-The three Chinese textbook series follow the [2011 curriculum standards](https://www.moe.gov.cn/srcsite/A26/s8001/201112/t20111228_167340.html). Newer editions may differ. The catalog contains titles and source notes only. All cover designs are original.
+The three first volumes above follow the 2025 public listings. Each record in a book's optional `volumes` array identifies the `grade`, `term`, zero-based `offset` into that grade's list and `count` of checked entries. Checked volumes and verified outlines carry a short `source` note and a `sourceUrls` array. Run `flutter test test/curriculum_test.dart` to check the titles, source metadata, region coverage and byte parity.
 
 ## Optional catalog updates and privacy
 

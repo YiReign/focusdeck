@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final raw = File('assets/curriculum.json').readAsStringSync();
+  final bytes = File('assets/curriculum.json').readAsBytesSync();
+  final raw = utf8.decode(bytes);
   final updated = raw.replaceFirst('Mathematics', 'Algebra');
   const url = 'https://example.org/focusdeck-curriculum.json';
   late SharedPreferences prefs;
@@ -18,12 +19,15 @@ void main() {
   });
 
   test('Hosting copy is identical and covers each grade in each region', () {
-    expect(
-      File('curriculum/focusdeck-curriculum.json').readAsStringSync(),
-      raw,
-    );
+    final hosted = File(
+      'curriculum/focusdeck-curriculum.json',
+    ).readAsBytesSync();
+    expect(hosted, orderedEquals(bytes));
+    expect(bytes.length, lessThanOrEqualTo(1024 * 1024));
     final catalog = parseCatalog(raw);
     final data = jsonDecode(raw);
+    expect(data['regions'], hasLength(16));
+    expect(data['regions'], isNot(contains('IN')));
     expect(data['regions'].keys, regionCodes);
     expect(data['regionSources'].keys, regionCodes);
     expect(catalog.keys, [
@@ -44,16 +48,9 @@ void main() {
       'RU',
       'OTHER',
     ]);
-    expect(
-      catalog['CN']!.take(3).map((b) => b.chapters.values.map((l) => l.length)),
-      [
-        [10, 10, 9],
-        [16, 16, 12],
-        [3, 10, 8],
-      ],
-    );
     for (final code in catalog.keys) {
       final books = catalog[code]!;
+      expect(books, isNotEmpty, reason: code);
       if (!{'CN', 'US', 'UK', 'OTHER'}.contains(code)) {
         final ids = books.map((b) => b.id);
         expect(ids, containsAll(['math', 'science', 'english']));
@@ -62,16 +59,85 @@ void main() {
       }
       for (final b in books) {
         expect(b.regionSource, isNotEmpty);
+        expect(b.source, isNotEmpty);
         expect(b.sourceLevel, anyOf('verified-outline', 'framework'));
         expect(b.chapters.keys, regions[code]!.grades);
         for (final grade in regions[code]!.grades) {
           final chapters = b.subject(grade).chapters;
           expect(chapters, isNotEmpty);
+          expect(
+            chapters.map((c) => c.title).toSet(),
+            hasLength(chapters.length),
+            reason: '$code/${b.id}/$grade',
+          );
           expect(chapters.map((c) => c.title), b.chapters[grade]);
         }
       }
     }
   });
+
+  test(
+    'Verified outlines and volumes cite sources and cover checked titles',
+    () {
+      void checkSources(Map<String, dynamic> entry, String key) {
+        expect(entry['source'], matches(r'\S'), reason: key);
+        final urls = entry['sourceUrls'] as List;
+        expect(urls, isNotEmpty, reason: key);
+        for (final url in urls) {
+          expect(validUrl(url), isTrue, reason: '$key $url');
+        }
+      }
+
+      final expected = {
+        'CN/math_suke/7/上': [
+          '第1章 我们与数学同行',
+          '第2章 有理数',
+          '第3章 代数式',
+          '第4章 一元一次方程',
+          '第5章 走进图形世界',
+          '第6章 平面图形的认识（一）',
+        ],
+        'CN/english/7/上': [
+          '上 Unit 1 · This is me!',
+          '上 Unit 2 · Hobbies',
+          '上 Unit 3 · Welcome to our school!',
+          '上 Unit 4 · School days',
+          '上 Unit 5 · A healthy lifestyle',
+          '上 Unit 6 · My clothes, my style',
+          '上 Unit 7 · Be wise with money',
+          "上 Unit 8 · Let's celebrate!",
+        ],
+        'CN/physics/8/上': [
+          '第一章 声现象',
+          '第二章 光现象',
+          '第三章 光的折射 透镜',
+          '第四章 物态变化',
+          '第五章 物体的运动',
+        ],
+      };
+      final rows = jsonDecode(raw)['regions'] as Map<String, dynamic>;
+      for (final region in rows.entries) {
+        for (final book in region.value) {
+          final id = "${region.key}/${book['id']}";
+          if (book['sourceLevel'] == 'verified-outline') {
+            checkSources(book, id);
+          }
+          for (final volume in book['volumes'] ?? []) {
+            final grade = volume['grade'];
+            final key = "$id/$grade/${volume['term']}";
+            expect(book['sourceLevel'], 'framework', reason: key);
+            expect(volume['sourceLevel'], 'verified', reason: key);
+            checkSources(volume, key);
+            expect(volume['offset'], 0, reason: key);
+            final titles = book['grades']['$grade'] as List;
+            final checked = titles.sublist(0, volume['count'] as int);
+            expect(checked, expected.remove(key), reason: key);
+          }
+        }
+      }
+      expect(expected, isEmpty, reason: 'Missing verified volumes');
+    },
+  );
 
   test(
     'Remote catalogs must include regional notes, source levels and senior years',
@@ -83,6 +149,8 @@ void main() {
       }
 
       rejects((d) => d['regions'].remove('KR'));
+      rejects((d) => d['regions']['OTHER'] = []);
+      rejects((d) => d['regions']['US'][0]['source'] = '  ');
       rejects((d) => d['regionSources'].remove('CA'));
       rejects((d) => d['regions']['OTHER'][0].remove('sourceLevel'));
       rejects(
