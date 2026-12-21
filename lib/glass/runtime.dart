@@ -13,59 +13,59 @@ class GlassRuntime extends ValueNotifier<GlassTier> {
   GlassRuntime() : super(GlassTier.blur);
   static final instance = GlassRuntime();
   ui.FragmentProgram? program;
-  final _frames = <int>[];
+  int _request = 0;
 
   Future<void> prepare({
     bool? supported,
     Future<ui.FragmentProgram> Function(String)? load,
     Future<bool?> Function()? powerSaver,
   }) async {
-    if (!(supported ?? ui.ImageFilter.isShaderFilterSupported)) return;
+    // A resume can overlap startup. Only the latest power check may set the tier.
+    final request = ++_request;
+    if (!(supported ?? ui.ImageFilter.isShaderFilterSupported)) {
+      value = GlassTier.blur;
+      return;
+    }
+    bool? saving;
     try {
-      if (await (powerSaver ?? _lowPower)() == true) return;
-      program = await (load ?? ui.FragmentProgram.fromAsset)(
-        'shaders/liquid_glass.frag',
-      ).timeout(const Duration(seconds: 2));
-      final shader = program!.fragmentShader();
+      saving = await (powerSaver ?? _lowPower)().timeout(
+        const Duration(milliseconds: 300),
+      );
+    } on Exception catch (error) {
+      // A missing or slow power service is not a battery saver signal.
+      debugPrint('Could not read battery saver status ($error)');
+    }
+    if (request != _request) return;
+    if (saving == true) {
+      value = GlassTier.blur;
+      return;
+    }
+    try {
+      final loaded =
+          program ??
+          await (load ?? ui.FragmentProgram.fromAsset)(
+            'shaders/liquid_glass.frag',
+          );
+      if (request != _request) return;
+      final shader = loaded.fragmentShader();
       try {
         ui.ImageFilter.shader(shader);
       } finally {
         shader.dispose();
       }
+      program = loaded;
       value = GlassTier.lens;
     } catch (error) {
+      if (request != _request) return;
       program = null;
+      value = GlassTier.blur;
       debugPrint('Liquid glass unavailable, using L2 ($error)');
     }
   }
 
   Future<bool?> _lowPower() async {
     if (defaultTargetPlatform != TargetPlatform.android) return false;
-    try {
-      return await const MethodChannel('focusdeck/power')
-          .invokeMethod<bool>('saving')
-          .timeout(const Duration(milliseconds: 300));
-    } on MissingPluginException {
-      return false;
-    }
-  }
-
-  void timings(List<ui.FrameTiming> timings) {
-    for (final frame in timings) {
-      recordFrame(frame.totalSpan.inMicroseconds);
-    }
-  }
-
-  void recordFrame(int micros) {
-    if (value == GlassTier.solid) return;
-    _frames.add(micros);
-    if (_frames.length < 60) return;
-    _frames.sort();
-    if (_frames[29] + _frames[30] > 40000) {
-      value = GlassTier.values[value.index - 1];
-      debugPrint('Glass reduced to ${value.name} after 60 slow frames');
-    }
-    _frames.clear();
+    return const MethodChannel('focusdeck/power').invokeMethod<bool>('saving');
   }
 
   void shaderFailed(Object error) {

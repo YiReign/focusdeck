@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/glass/runtime.dart';
 import 'package:focusdeck/glass/surface.dart';
@@ -34,24 +36,55 @@ void main() {
     expect(glass.value, GlassTier.blur);
   });
 
-  test('Only the median of a full 60-frame window can lower the tier', () {
-    final glass = GlassRuntime()..value = GlassTier.lens;
-    addTearDown(glass.dispose);
-    void frames(int n, int us) {
-      for (var i = 0; i < n; i++) {
-        glass.recordFrame(us);
-      }
-    }
+  test(
+    'A late startup check cannot override battery saver on resume',
+    () async {
+      final glass = GlassRuntime();
+      addTearDown(glass.dispose);
+      final startup = Completer<bool>();
+      var attempts = 0;
+      final first = glass.prepare(
+        supported: true,
+        powerSaver: () => startup.future,
+        load: (key) async {
+          attempts++;
+          return ui.FragmentProgram.fromAsset(key);
+        },
+      );
+      await glass.prepare(supported: true, powerSaver: () async => true);
+      startup.complete(false);
+      await first;
+      expect(attempts, 0);
+      expect(glass.value, GlassTier.blur);
+    },
+  );
 
-    frames(29, 90000);
-    frames(31, 16000);
-    frames(59, 21000);
-    expect(glass.value, GlassTier.lens);
-    frames(1, 21000);
-    expect(glass.value, GlassTier.blur);
-    frames(60, 21000);
-    frames(60, 9000);
-    expect(glass.value, GlassTier.solid);
+  test('Unknown power status still attempts the full effect', () async {
+    final glass = GlassRuntime();
+    addTearDown(glass.dispose);
+    var attempts = 0;
+    for (final status in [
+      () async => null,
+      () async => throw TimeoutException('power service'),
+    ]) {
+      await glass.prepare(
+        supported: true,
+        powerSaver: status,
+        load: (key) async {
+          attempts++;
+          return ui.FragmentProgram.fromAsset(key);
+        },
+      );
+      expect(
+        glass.value,
+        ui.ImageFilter.isShaderFilterSupported
+            ? GlassTier.lens
+            : GlassTier.blur,
+      );
+      await glass.prepare(supported: true, powerSaver: () async => true);
+      expect(glass.value, GlassTier.blur);
+    }
+    expect(attempts, ui.ImageFilter.isShaderFilterSupported ? 1 : 2);
   });
 
   testWidgets('Solid fallback preserves layout and removes the filter', (
@@ -98,8 +131,89 @@ void main() {
     await build(transparent: false);
     expect(find.byType(BackdropFilter), findsNothing);
     expect(tester.getRect(find.text('Control')), rect);
+    // Full-width controls used to exceed the area cutoff on small screens.
     await build(width: 320);
-    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byType(BackdropFilter), findsOneWidget);
+  });
+
+  // Run with --enable-impeller to exercise the composed BackdropFilter.
+  // The software renderer exercises the same layout with the L2 painter.
+  testWidgets('Translated capsule preserves Y and bends only the rim at 2x', (
+    tester,
+  ) async {
+    final runtime = GlassRuntime.instance;
+    await tester.runAsync(() => runtime.prepare(powerSaver: () async => false));
+    final lens = ui.ImageFilter.isShaderFilterSupported;
+    expect(runtime.value, lens ? GlassTier.lens : GlassTier.blur);
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(400, 320);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(
+          key: key,
+          child: const Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: Colors.black),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 82,
+                height: 10,
+                child: ColoredBox(color: Color(0xffff0000)),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 120,
+                height: 10,
+                child: ColoredBox(color: Color(0xff0000ff)),
+              ),
+              Positioned(
+                top: 74,
+                left: 24,
+                right: 24,
+                child: LiquidGlassSurface(
+                  role: GlassRole.tabs,
+                  radius: 32,
+                  child: SizedBox(height: 64),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(key),
+    );
+    final pixels = (await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 2);
+      try {
+        return await image.toByteData();
+      } finally {
+        image.dispose();
+      }
+    }))!;
+    int channel(int y, int c) => pixels.getUint8(4 * (y * 2 * 400 + 200) + c);
+    int redness(int y) => channel(y, 0) - channel(y, 2);
+    expect(redness(87), greaterThan(35));
+    expect(redness(125), lessThan(-35));
+    expect(redness(106).abs(), lessThan(8));
+    expect(channel(106, 0), inInclusiveRange(110, 200));
+    if (lens) {
+      // The source is black at both edges. Inward displacement pulls the
+      // red and blue stripes outwards, without reversing their order.
+      expect(redness(77), greaterThan(85));
+      expect(redness(135), lessThan(-85));
+      expect(channel(74, 1), greaterThan(channel(77, 1)));
+    }
   });
 
   // Exercise the actual compiled fragment on a known source without needing

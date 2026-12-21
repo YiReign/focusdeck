@@ -15,7 +15,6 @@ class Deck extends ChangeNotifier {
     final saved = _prefs.getString(_key);
     if (saved == null) {
       exam = Exam.example(today);
-      needsSetup = true;
       _save();
     } else {
       final data = jsonDecode(saved) as Json;
@@ -24,8 +23,9 @@ class Deck extends ChangeNotifier {
       for (final entry in (data['done'] as Json).entries) {
         _done[entry.key] = Set<String>.from(entry.value as List);
       }
-      needsSetup = data['needsSetup'] ?? false;
-      guide = data['guide'] ?? false;
+      // Legacy flags cannot establish that this version was ever shown.
+      _guideVersion = data['guideVersion'] ?? 0;
+      guide = _guideVersion == _currentGuide && data['guide'] == true;
       transparent = data['transparent'] ?? true;
       _defaultExamName = data['defaultExamName'] ?? false;
       region = data['region'] ?? 'CN';
@@ -44,12 +44,11 @@ class Deck extends ChangeNotifier {
       preset = data['preset'] as int;
       freeSubject = data['freeSubject'] as String;
       final savedRun = data['session'] as Json?;
-      // Every launch opens Today unless there is a live timer to recover.
       if (savedRun != null &&
           Stage.values.any((stage) => stage.name == savedRun['stage'])) {
         session = Session.fromJson(savedRun);
       }
-      if (data['version'] != 3) _save();
+      if (data['version'] != _schema) _save();
     }
     refresh();
   }
@@ -57,7 +56,14 @@ class Deck extends ChangeNotifier {
   static const _key = 'focusdeck.study.v1';
   final SharedPreferences _prefs;
   final Curriculum curriculum;
-  bool needsSetup = false;
+  static const _schema = 4;
+  static const _currentGuide = 1;
+  // Version of the course guide completed or skipped. The remaining Today
+  // hints resume independently, without asking for courses again.
+  int _guideVersion = 0;
+  bool _replaying = false;
+  bool get needsSetup =>
+      session == null && (_replaying || _guideVersion < _currentGuide);
   bool guide = false;
   bool transparent = true;
 
@@ -119,10 +125,21 @@ class Deck extends ChangeNotifier {
     _changed();
   }
 
+  void replayGuide() {
+    _replaying = true;
+    tab = 0;
+    notifyListeners();
+  }
+
+  void _finishSetup() {
+    _guideVersion = _currentGuide;
+    _replaying = false;
+  }
+
   void skipGuide({String? locale}) {
     if (locale != null) _changeLanguage(locale);
     guide = false;
-    needsSetup = false;
+    _finishSetup();
     _changed();
   }
 
@@ -137,7 +154,7 @@ class Deck extends ChangeNotifier {
       ..clear()
       ..addAll(books.map((b) => b.subject(year, instance: instance)));
     freeSubject = '';
-    needsSetup = false;
+    _finishSetup();
     planStart = today;
     tab = 0;
     _clearEdits();
@@ -405,8 +422,8 @@ class Deck extends ChangeNotifier {
 
   void _save() {
     _pending = jsonEncode({
-      'version': 3,
-      'needsSetup': needsSetup,
+      'version': _schema,
+      'guideVersion': _guideVersion,
       'guide': guide,
       'transparent': transparent,
       'recentTaskId': recentTaskId,

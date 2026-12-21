@@ -4,7 +4,6 @@ import '../curriculum.dart';
 import '../deck.dart';
 import 'design.dart';
 import 'guide.dart';
-import '../glass/surface.dart';
 
 class SetupPage extends StatefulWidget {
   const SetupPage(this.deck, {super.key});
@@ -27,10 +26,12 @@ class _SetupPageState extends State<SetupPage> {
       ? 2
       : 3;
 
+  late final hasPlan =
+      widget.deck.exam.subjects.isNotEmpty || widget.deck.tasks.isNotEmpty;
   String? chosenLanguage;
   String get language =>
       chosenLanguage ??
-      (widget.deck.needsSetup && region != null
+      (widget.deck.needsSetup && !hasPlan && region != null
           ? (region == 'CN' ? 'zh' : 'en')
           : widget.deck.language);
 
@@ -50,8 +51,8 @@ class _SetupPageState extends State<SetupPage> {
 
   Future<void> finish() async {
     final deck = widget.deck;
-    final replacing = !deck.needsSetup;
-    if (replacing && (deck.exam.subjects.isNotEmpty || deck.tasks.isNotEmpty)) {
+    final pushed = !deck.needsSetup;
+    if (hasPlan) {
       final ok = await confirm(
         context,
         tr('Replace your courses?', '更换课程？'),
@@ -65,7 +66,7 @@ class _SetupPageState extends State<SetupPage> {
       if (!ok || !mounted) return;
     }
     deck.setup(region!, grade, subjects.toList(), locale: language);
-    if (replacing) Navigator.popUntil(context, (route) => route.isFirst);
+    if (pushed) Navigator.popUntil(context, (route) => route.isFirst);
   }
 
   @override
@@ -327,44 +328,42 @@ class _SetupPageState extends State<SetupPage> {
                 ),
               ),
             )
-          : Semantics(
-              button: true,
-              child: GestureDetector(
-                onTap: finish,
-                child: LiquidGlassSurface(
-                  role: GlassRole.action,
-                  radius: 22,
-                  accent: const Color(0xff004a42),
-                  child: SizedBox(
-                    height: 62,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              tr('Create my plan', '生成计划'),
-                              style: type(
-                                17,
-                                color: Colors.white,
-                                weight: FontWeight.w600,
-                              ),
+          : Press(
+              onTap: finish,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: pine,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: SizedBox(
+                  height: 62,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            tr('Create my plan', '生成计划'),
+                            style: type(
+                              17,
+                              color: Colors.white,
+                              weight: FontWeight.w600,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        Text(
-                          tr('$count chapters', '$count 章'),
-                          style: type(13, color: Colors.white),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20,
-                          color: Colors.white,
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        tr('$count chapters', '$count 章'),
+                        style: type(13, color: Colors.white),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 20,
+                        color: Colors.white,
+                      ),
+                    ],
                   ),
                 ),
               ),

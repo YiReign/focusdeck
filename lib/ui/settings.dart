@@ -115,6 +115,14 @@ class SettingsPage extends StatelessWidget {
           context.tr('Manage', '管理'),
           onTap: () => openChapters(context, deck),
         ),
+        _SettingRow(
+          context.tr('Replay guide', '重新查看引导'),
+          '',
+          onTap: () {
+            Navigator.popUntil(context, (route) => route.isFirst);
+            deck.replayGuide();
+          },
+        ),
         _SyncSettings(deck.curriculum),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,

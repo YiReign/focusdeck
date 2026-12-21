@@ -107,7 +107,6 @@ class GlassOverlay<T> extends PopupRoute<T> {
                             child: LiquidGlassSurface(
                               role: GlassRole.sheet,
                               radius: 28,
-                              iconsOnly: true,
                               child: SizedBox(
                                 width: 112,
                                 height: 44,

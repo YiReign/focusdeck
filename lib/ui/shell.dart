@@ -115,6 +115,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  CustomPaint(
+                    painter: _Backdrop(MediaQuery.paddingOf(context)),
+                  ),
                   RepaintBoundary(child: _content(run)),
                   Positioned(
                     top: MediaQuery.paddingOf(context).top + 6,
@@ -155,6 +158,37 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       },
     );
   }
+}
+
+// Soft pools of color behind the bars give the lens detail to bend even at
+// rest. Paint them below the scrolling content so text passes over them.
+class _Backdrop extends CustomPainter {
+  const _Backdrop(this.insets);
+  final EdgeInsets insets;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    void glow(Offset center, double radius, Color color) {
+      final bounds = Rect.fromCircle(center: center, radius: radius);
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
+              .createShader(bounds),
+      );
+    }
+
+    final cx = size.width / 2;
+    final dx = math.min(cx, 250.0);
+    final bottom = size.height - insets.bottom;
+    glow(Offset(cx + dx * .52, insets.top), 128, const Color(0x984fc5b5));
+    glow(Offset(cx - dx * .35, bottom), 138, const Color(0xb04cc6ad));
+    glow(Offset(cx + dx * .80, bottom - 30), 108, const Color(0x88739ecd));
+  }
+
+  @override
+  bool shouldRepaint(_Backdrop oldDelegate) => oldDelegate.insets != insets;
 }
 
 class _TopBar extends StatelessWidget {
@@ -209,7 +243,7 @@ class _TopBar extends StatelessWidget {
                             '${context.shortDate(deck.today)}  ${context.weekDay(deck.today)}',
                             style: type(
                               14,
-                              color: dark ? Colors.white : muted,
+                              color: foreground,
                               weight: FontWeight.w600,
                             ),
                           ),
@@ -329,7 +363,7 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = items(context);
-    final inactive = darkGlass(context) ? Colors.white : muted;
+    final inactive = darkGlass(context) ? Colors.white : ink;
     return LiquidGlassSurface(
       role: GlassRole.tabs,
       radius: 32,

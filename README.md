@@ -1,4 +1,4 @@
-# FocusDeck 1.2.3+6
+# FocusDeck 1.2.4+7
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -13,6 +13,8 @@ FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/H
 
 The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English on first setup. Switch language during setup or tap **Language** in Settings. Replacing courses keeps your chosen interface language. Book titles, chapter names, source notes and your own text keep their original language.
 
+New installations and upgrades without a saved guide version start at country selection. A recovered timer takes priority until you leave it. Completing course setup or skipping the guide prevents automatic restarts. Use **Settings → Replay guide** to start again. Replacing an existing plan requires confirmation. Skipping keeps the current courses and edits.
+
 ## Accessibility
 
 Flutter widget tests cover setup, Today, focus and break timers, and Progress in English and Chinese at 130% text size on a simulated 320 × 640 screen. They check for layout overflow, labeled tap targets and the iOS minimum target size of 44 × 44 logical pixels. Physical-device accessibility testing is still pending.
@@ -25,17 +27,17 @@ Task edits, order and deletions apply to the current day. A new plan takes over 
 
 ## Liquid glass and device validation
 
-The floating header and bottom tabs each share a single clipped filter across their controls. The course action, menu and sheet grip can also use glass. A modal makes the controls behind it solid. Large editors, tasks, chapters and statistics use opaque surfaces. Measured bounding rectangles reserve less than 7.8% of the screen for the header and 10% for the tabs, or less than 17% for a standalone overlay. Oversized surfaces use L1 without changing layout.
+The floating header and bottom tabs each share one clipped filter across their controls. A menu or sheet grip samples the backdrop only while the controls behind it are solid. Course creation, editors, tasks, chapters and statistics use opaque surfaces.
 
 | Tier | Rendering | When used |
 | --- | --- | --- |
-| L3 | A sigma-13 blur feeds one [fragment shader](shaders/liquid_glass.frag). It samples three color channels along the rounded edge normal and applies saturation, tint, highlights, inner shade and antialiasing. | Shader filters supported and program loaded successfully |
-| L2 | The same blur feeds a saturation matrix. A painted gradient supplies the rim and sheen. | Unsupported backend, Android battery saver at launch, shader error or two-second loading timeout |
-| L1 | Solid fill and hairline | High contrast, **Transparent controls** switched off, oversized surfaces or route transitions |
+| L3 | A single sigma-4 prefilter feeds the [lens shader](shaders/liquid_glass.frag). A thinner tint near the rim reveals up to 11 logical pixels of inward displacement, color dispersion and directional highlights. | Default when shader filters are available |
+| L2 | Blur, saturation, painted rim and sheen | Unsupported backend, shader loading or failure, or Android battery saver |
+| L1 | Solid fill and hairline | High contrast, **Transparent controls** switched off or another route in front |
 
-Every 60 frames, a median frame time above 20 ms lowers the rendering tier by one step for the rest of the process. Reduced motion keeps the layout, reduces press scaling and uses a short fade for sheets. Light and dark glass tokens follow system brightness independently of the paper-colored content.
+Battery saver is checked at launch and on resume. Slow frames and window size no longer lower the tier. Reduced motion limits press scaling and shortens sheet transitions. Glass follows system brightness independently of the paper-colored content.
 
-**Physical tablet calibration is still pending.** The lens currently assumes render-target coordinates in physical pixels. It derives the origin from the surface’s global position at paint time, converts distances to logical pixels using the device pixel ratio and flips sampling Y on Impeller GLES. Check a moving stripe and text under the capsule on both Vulkan and GLES. Verify the origin and units, any blur/compose offset and the direction of the GLES Y axis after rotation, split-screen resize and keyboard changes. Check frame pacing in profile mode. The offscreen shader test cannot validate those device behaviors. The optical values approximate Apple’s appearance and have not been matched against a physical reference device.
+The lens converts physical pixels to logical coordinates at paint time. The minimum Flutter SDK already [normalizes GLES render targets](https://github.com/flutter/flutter/pull/186556). All three color samples use the same top-down coordinate system. The offscreen Impeller test checks a translated capsule at 2× pixel density. Physical Android checks for Vulkan and GLES, including frame pacing, rotation and keyboard changes, remain pending.
 
 ## Curriculum and sources
 
@@ -107,10 +109,11 @@ Use Flutter 3.47 or later and Dart 3.13 or later within Dart 3. The UI uses the 
 ```bash
 flutter pub get
 flutter test
+flutter test --enable-impeller test/glass_test.dart
 flutter analyze
 ```
 
-Tests cover chapter scheduling, timer recovery, legacy data, daily edits, catalog parity and fallback, onboarding, language switching and narrow screens. Glass tests also cover asset failure, the frame guard, filter area, high contrast and an offscreen stripe rendered through the compiled fragment program.
+Tests cover chapter scheduling, timer recovery, legacy data, daily edits, catalog parity and fallback, onboarding, language switching and narrow screens. Glass tests also cover power detection, asset failure, high contrast, small screens, filter count, sampling direction and edge refraction.
 
 The repository omits generated Gradle wrappers and the Xcode project. To fill in the Android scaffold and build a demo APK locally, use a fresh temporary project.
 

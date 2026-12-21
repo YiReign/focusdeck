@@ -20,9 +20,7 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  final glass = GlassRuntime.instance;
-  await glass.prepare();
-  WidgetsBinding.instance.addTimingsCallback(glass.timings);
+  unawaited(GlassRuntime.instance.prepare());
   runApp(const FocusDeckApp());
 }
 
@@ -34,12 +32,16 @@ class FocusDeckApp extends StatefulWidget {
 }
 
 class _FocusDeckAppState extends State<FocusDeckApp> {
+  late final AppLifecycleListener _lifecycle;
   Deck? _deck;
   bool _failed = false;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(GlassRuntime.instance.prepare()),
+    );
     _load();
   }
 
@@ -60,6 +62,7 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _deck?.dispose();
     super.dispose();
   }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,6 +207,80 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('覆盖升级首次从国家选择开始，生成计划后重启不再要求选课', (tester) async {
+    const key = 'focusdeck.study.v1';
+    await openSetup(tester);
+    expect(find.text('Country or region'), findsOneWidget);
+    await press(tester, 'Skip');
+    await tester.pumpWidget(const SizedBox.shrink());
+    final prefs = await SharedPreferences.getInstance();
+    final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+    saved
+      ..remove('guideVersion')
+      ..['version'] = 3
+      ..['needsSetup'] = false
+      ..['guide'] = false;
+    await prefs.setString(key, jsonEncode(saved));
+
+    await openSetup(tester);
+    expect(find.text('Country or region'), findsOneWidget);
+    await press(tester, 'United States');
+    await press(tester, 'Mathematics');
+    expect(find.byType(BackdropFilter), findsNothing);
+    await press(tester, '8');
+    await press(tester, 'Create my plan');
+    expect(find.text('Today’s plan'), findsOneWidget);
+    expect(find.text('Irrational numbers'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await openSetup(tester);
+    expect(find.text('Today’s plan'), findsOneWidget);
+    expect(tester.widget<GuideSteps>(find.byType(GuideSteps)).completed, 3);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('设置可重走完整引导，取消更换和跳过不会覆盖原计划', (tester) async {
+    await onboard(tester);
+    final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+    deck.toggle(deck.tasks.first);
+    final oldTask = deck.tasks.first.id;
+
+    Future<void> replay() async {
+      await tester.tap(find.byTooltip('更多'));
+      await tester.pumpAndSettle();
+      await press(tester, '设置');
+      await tester.ensureVisible(find.text('重新查看引导'));
+      await press(tester, '重新查看引导');
+      await tester.pumpAndSettle();
+      expect(find.text('国家或地区'), findsOneWidget);
+      expect(find.text('跳过'), findsOneWidget);
+      await press(tester, '中国 · China');
+      await press(tester, '数学');
+      await press(tester, '生成计划');
+      await tester.pumpAndSettle();
+      expect(find.text('更换课程？'), findsOneWidget);
+    }
+
+    await replay();
+    await press(tester, '取消');
+    await press(tester, '跳过');
+    expect(deck.tasks.first.id, oldTask);
+    expect(deck.isDone(deck.tasks.first), isTrue);
+    await replay();
+    await press(tester, '更换');
+    await tester.pumpAndSettle();
+    expect(find.text('今日计划'), findsOneWidget);
+    expect(find.byType(GuideSteps), findsOneWidget);
+    expect(deck.grade, 7);
+    expect(deck.exam.subjects.single.chapters, isNotEmpty);
+    expect(deck.completed, 1);
+    await press(tester, '跳过');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await openSetup(tester);
+    expect(find.text('今日计划'), findsOneWidget);
+    expect(find.byType(GuideSteps), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets(
     'Only two bars or the current popover/sheet may sample the backdrop',

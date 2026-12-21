@@ -38,6 +38,59 @@ void main() {
       deck = Deck(prefs, Curriculum(prefs, raw), clock: () => time);
     }
 
+    const key = 'focusdeck.study.v1';
+
+    Future<void> restoreLegacyPlan() async {
+      await Future<void>.delayed(Duration.zero);
+      final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;
+      saved
+        ..remove('guideVersion')
+        ..['version'] = 3
+        ..['needsSetup'] = false
+        ..['guide'] = false;
+      await prefs.setString(key, jsonEncode(saved));
+      await reopen();
+    }
+
+    test('旧存档首次进入新版引导，跳过保留计划和偏好，清数据后重新引导', () async {
+      deck.toggle(deck.tasks.first);
+      deck.putTask('Keep this', 10, null);
+      deck.setTransparent(false);
+      await restoreLegacyPlan();
+      expect(deck.needsSetup, isTrue);
+      await reopen();
+      expect(deck.needsSetup, isTrue);
+      deck.skipGuide();
+      await reopen();
+      expect(deck.needsSetup, isFalse);
+      expect(deck.guide, isFalse);
+      expect(deck.tasks.last.topic, 'Keep this');
+      expect(deck.isDone(deck.tasks.first), isTrue);
+      expect(deck.transparent, isFalse);
+      await prefs.clear();
+      await reopen();
+      expect(deck.needsSetup, isTrue);
+      expect(deck.transparent, isTrue);
+      expect(deck.tasks, isEmpty);
+    });
+
+    test('升级先恢复计时，返回后完成引导，重启不再引导', () async {
+      deck.start(task: deck.tasks.first);
+      await restoreLegacyPlan();
+      expect(deck.session, isNotNull);
+      expect(deck.needsSetup, isFalse);
+      deck.leave();
+      expect(deck.needsSetup, isTrue);
+      deck.setup('US', 8, [deck.curriculum.books['US']!.first]);
+      expect(deck.exam.subjects.single.chapters, isNotEmpty);
+      expect(deck.guide, isTrue);
+      deck.toggle(deck.tasks.first);
+      await reopen();
+      expect(deck.guide, isFalse);
+      expect(deck.needsSetup, isFalse);
+      expect(deck.completed, 1);
+    });
+
     test(
       'Guide restores the focused task and never returns after dismissal',
       () async {
@@ -58,7 +111,6 @@ void main() {
     );
 
     test('升级后保留进度，旧标签和无法继续的阶段安全返回今日', () async {
-      const key = 'focusdeck.study.v1';
       deck.toggle(deck.tasks.first);
       await Future<void>.delayed(Duration.zero);
       final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;

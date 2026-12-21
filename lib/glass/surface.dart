@@ -13,17 +13,7 @@ import 'runtime.dart';
 bool darkGlass(BuildContext context) =>
     MediaQuery.platformBrightnessOf(context) == Brightness.dark;
 
-enum GlassRole {
-  // Only the bars coexist. Bounds are conservative rectangular areas.
-  top(.078),
-  tabs(.10),
-  sheet(.17),
-  menu(.17),
-  action(.17);
-
-  const GlassRole(this.budget);
-  final double budget;
-}
+enum GlassRole { top, tabs, sheet, menu }
 
 class LiquidGlassSurface extends StatefulWidget {
   const LiquidGlassSurface({
@@ -31,13 +21,9 @@ class LiquidGlassSurface extends StatefulWidget {
     required this.role,
     required this.radius,
     required this.child,
-    this.accent,
-    this.iconsOnly = false,
   });
   final GlassRole role;
   final double radius;
-  final Color? accent;
-  final bool iconsOnly;
   final Widget child;
 
   @override
@@ -135,11 +121,6 @@ class _GlassState extends State<LiquidGlassSurface>
         decoration: BoxDecoration(
           borderRadius: corners,
           boxShadow: [
-            if (widget.accent != null)
-              BoxShadow(
-                color: widget.accent!.withValues(alpha: .65),
-                blurRadius: 12,
-              ),
             BoxShadow(
               color: Colors.black.withValues(alpha: dark ? .20 : .10),
               offset: const Offset(0, 1),
@@ -157,76 +138,52 @@ class _GlassState extends State<LiquidGlassSurface>
           child: Stack(
             children: [
               Positioned.fill(
-                child: LayoutBuilder(
-                  builder: (context, bounds) {
-                    final screen = MediaQuery.sizeOf(context);
-                    final size = bounds.biggest;
-                    final fits =
-                        size.width * size.height <
-                        screen.width * screen.height * widget.role.budget;
-                    return ListenableBuilder(
-                      listenable: Listenable.merge([
-                        runtime,
-                        press,
-                        light,
-                        route?.animation,
-                        route?.secondaryAnimation,
-                      ]),
-                      builder: (context, _) {
-                        // During route transitions the underlying bars are solid.
-                        final stable =
-                            (route?.animation?.isCompleted ?? true) &&
-                            (route?.secondaryAnimation?.isDismissed ?? true);
-                        final tier = enabled && fits && stable
-                            ? runtime.value
-                            : GlassTier.solid;
-                        final tokens = _Tokens(
-                          dark,
-                          widget.iconsOnly,
-                          widget.accent,
-                        );
-                        final p = press.value.clamp(0.0, 1.0);
-                        if (tier == GlassTier.solid) {
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: tokens.base,
-                              borderRadius: corners,
-                              border: Border.all(
-                                color: dark
-                                    ? const Color(0x24ffffff)
-                                    : const Color(0x12000000),
-                                width: 0,
-                              ),
-                            ),
-                          );
-                        }
-                        if (tier == GlassTier.lens) {
-                          try {
-                            shader ??= runtime.program!.fragmentShader();
-                            final config = _Lens(
-                              context,
-                              shader!,
-                              tokens,
-                              widget.radius,
-                              p,
-                              reduced ? home : light.value,
-                              MediaQuery.devicePixelRatioOf(context),
-                            );
-                            return BackdropFilter(
-                              filterConfig: config,
-                              child: const SizedBox.expand(),
-                            );
-                          } catch (error) {
-                            runtime.shaderFailed(error);
-                          }
-                        }
-                        return BackdropFilter(
-                          filter: tokens.frost,
-                          child: CustomPaint(
-                            painter: _Rim(tokens, widget.radius, p),
+                child: ListenableBuilder(
+                  listenable: Listenable.merge([runtime, press, light]),
+                  builder: (context, _) {
+                    // Only the front route samples the backdrop.
+                    final tier = enabled ? runtime.value : GlassTier.solid;
+                    final tokens = _Tokens(dark, widget.role);
+                    final p = press.value.clamp(0.0, 1.0);
+                    if (tier == GlassTier.solid) {
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: tokens.base,
+                          borderRadius: corners,
+                          border: Border.all(
+                            color: dark
+                                ? const Color(0x24ffffff)
+                                : const Color(0x12000000),
+                            width: 0,
                           ),
+                        ),
+                      );
+                    }
+                    if (tier == GlassTier.lens) {
+                      try {
+                        shader ??= runtime.program!.fragmentShader();
+                        final config = _Lens(
+                          context,
+                          shader!,
+                          tokens,
+                          widget.radius,
+                          p,
+                          reduced ? home : light.value,
+                          MediaQuery.devicePixelRatioOf(context),
                         );
-                      },
+                        return BackdropFilter(
+                          filterConfig: config,
+                          child: const SizedBox.expand(),
+                        );
+                      } catch (error) {
+                        runtime.shaderFailed(error);
+                      }
+                    }
+                    return BackdropFilter(
+                      filter: tokens.frost,
+                      child: CustomPaint(
+                        painter: _Rim(tokens, widget.radius, p),
+                      ),
                     );
                   },
                 ),
@@ -249,20 +206,21 @@ class _GlassState extends State<LiquidGlassSurface>
 }
 
 class _Tokens {
-  _Tokens(this.dark, this.iconsOnly, this.accent);
+  _Tokens(this.dark, this.role);
   final bool dark;
-  final bool iconsOnly;
-  final Color? accent;
-  Color get base =>
-      accent ?? (dark ? const Color(0xff26262b) : const Color(0xfffcfcfe));
-  double get opacity => accent != null
-      ? .65
-      : dark
-      ? (iconsOnly ? .50 : .74)
-      : (iconsOnly ? .46 : .72);
+  final GlassRole role;
+  Color get base => dark ? const Color(0xff202629) : const Color(0xfffcfcfe);
+  double get opacity => switch (role) {
+    GlassRole.tabs => dark ? .72 : .56,
+    GlassRole.top => dark ? .74 : .64,
+    GlassRole.menu => dark ? .76 : .72,
+    GlassRole.sheet => dark ? .50 : .46,
+  };
   double get saturation => dark ? 1.6 : 1.7;
   double get specular => dark ? .28 : .50;
-  static final blur = ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13);
+  // Keep the prefilter narrower than the lens displacement. At sigma 13
+  // even a full-width edge shift sampled nearly the same color.
+  static final blur = ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4);
   static final lightFrost = _frost(1.7);
   static final darkFrost = _frost(1.6);
   ui.ImageFilter get frost => dark ? darkFrost : lightFrost;
@@ -298,8 +256,7 @@ class _Tokens {
 }
 
 /// Resolve after layout, including keyboard, split screen and rotation.
-/// Default: physical render target origin. Calibrate origin/units, compose
-/// offset and the GLES Y flip on real tablets before claiming parity.
+/// Impeller supplies texture coordinates in physical pixels.
 class _Lens implements ImageFilterConfig {
   _Lens(
     this.element,
@@ -327,7 +284,7 @@ class _Lens implements ImageFilterConfig {
     final origin = box.localToGlobal(Offset.zero) * dpr;
     final size = context.bounds.size;
     final r = math.min(radius, size.shortestSide / 2);
-    final bezel = math.min((r * .5).clamp(8.0, 20.0), size.shortestSide * .319);
+    final bezel = math.min((r * .6).clamp(8.0, 20.0), size.shortestSide * .319);
     final color = tokens.base;
     // Exact declaration order in liquid_glass.frag. Slots 0–1 and sampler 0
     // are engine-owned. All lens dimensions are logical pixels.
@@ -338,7 +295,7 @@ class _Lens implements ImageFilterConfig {
       size.height,
       r,
       bezel,
-      bezel * .6,
+      math.min(11.0, bezel * .60),
       .04,
       tokens.saturation,
       color.r,
@@ -357,7 +314,7 @@ class _Lens implements ImageFilterConfig {
       }
       return ui.ImageFilter.compose(
         inner: _Tokens.blur,
-        outer: ui.ImageFilter.shader(shader),
+        outer: ui.ImageFilter.shader(shader, filterQuality: FilterQuality.low),
       );
     } catch (error) {
       GlassRuntime.instance.shaderFailed(error);
@@ -376,9 +333,9 @@ class _Rim extends CustomPainter {
     final strength = (tokens.dark ? .45 : 1) * (1 + .25 * press);
     Color white(double a) =>
         Colors.white.withValues(alpha: (a * strength).clamp(0, 1));
-    canvas.drawColor(
-      tokens.base.withValues(alpha: tokens.opacity),
-      BlendMode.srcOver,
+    canvas.drawRect(
+      bounds,
+      Paint()..color = tokens.base.withValues(alpha: tokens.opacity),
     );
     canvas.drawRect(
       bounds,
@@ -386,15 +343,20 @@ class _Rim extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [white(.24), white(0), Colors.black.withValues(alpha: .05)],
-          stops: const [0, .62, 1],
+          colors: [
+            white(.36),
+            white(0),
+            Colors.black.withValues(alpha: .02),
+            Colors.black.withValues(alpha: .15),
+          ],
+          stops: const [0, .45, .83, 1],
         ).createShader(bounds),
     );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(bounds, Radius.circular(radius)).deflate(.5),
+      RRect.fromRectAndRadius(bounds, Radius.circular(radius)).deflate(.8),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
+        ..strokeWidth = 1.6
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
