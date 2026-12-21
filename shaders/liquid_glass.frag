@@ -42,8 +42,8 @@ void main() {
 
   float t = clamp(1.0 - inside / uBezel, 0.0, 1.0);
   float m = pow(t * t * (3.0 - 2.0 * t), 1.6);
-  float gain = 1.0 + 0.18 * uPress;
-  vec2 shift = -normal * m * uMaxShift * gain * uDpr;
+  // Press changes only the highlight intensity, never the sample coordinates.
+  vec2 shift = -normal * m * uMaxShift * uDpr;
   // Flutter >= 3.47 stores GLES render targets top-down too (flutter#186556).
   // Flipping Y here would mirror the backdrop and reverse the displacement.
   vec2 uv = frag / uTextureSize;
@@ -71,7 +71,7 @@ void main() {
   float shade = m * (0.10 + 0.07 * normal.y) * (1.0 - rimBand);
   col *= 1.0 - shade;
   float spec = (sheen + specPos * 0.5 + rim * 1.8) * uSpecular
-             * (1.0 + 0.25 * uPress);
+             * (1.0 + 0.08 * uPress);
   col = mix(col, vec3(1.0), min(1.0, spec));
   float alpha = 1.0 - smoothstep(-0.5, 0.5, field.x);
   fragColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -138,7 +139,7 @@ void main() {
 
   // Run with --enable-impeller to exercise the composed BackdropFilter.
   // The software renderer exercises the same layout with the L2 painter.
-  testWidgets('Translated capsule preserves Y and bends only the rim at 2x', (
+  testWidgets('2x capsule keeps its backdrop and highlights fixed on drag', (
     tester,
   ) async {
     final runtime = GlassRuntime.instance;
@@ -193,15 +194,16 @@ void main() {
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find.byKey(key),
     );
-    final pixels = (await tester.runAsync(() async {
+    Future<Uint8List> snapshot() async => (await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2);
       try {
-        return await image.toByteData();
+        return (await image.toByteData())!.buffer.asUint8List();
       } finally {
         image.dispose();
       }
     }))!;
-    int channel(int y, int c) => pixels.getUint8(4 * (y * 2 * 400 + 200) + c);
+    final pixels = await snapshot();
+    int channel(int y, int c) => pixels[4 * (y * 2 * 400 + 200) + c];
     int redness(int y) => channel(y, 0) - channel(y, 2);
     expect(redness(87), greaterThan(35));
     expect(redness(125), lessThan(-35));
@@ -214,12 +216,41 @@ void main() {
       expect(redness(135), lessThan(-85));
       expect(channel(74, 1), greaterThan(channel(77, 1)));
     }
+
+    // The foreground is empty so dragging cannot change any rendered pixel.
+    final foreground = find.descendant(
+      of: find.byType(LiquidGlassSurface),
+      matching: find.byType(Transform),
+    );
+    double scale() =>
+        tester.widget<Transform>(foreground).transform.entry(0, 0);
+    final filter = find.byType(BackdropFilter);
+    final bounds = tester.getRect(filter);
+    final gesture = await tester.startGesture(const Offset(48, 106));
+    await tester.pumpAndSettle();
+    expect(scale(), closeTo(.98, .0001));
+    expect(tester.getRect(filter), bounds);
+    final pressed = await snapshot();
+    // Allow a subtle highlight lift, including rounding in the L2 painter.
+    var maxDelta = 0;
+    for (var i = 0; i < pixels.length; i++) {
+      final delta = (pressed[i] - pixels[i]).abs();
+      if (delta > maxDelta) maxDelta = delta;
+    }
+    expect(maxDelta, inInclusiveRange(1, 21));
+    await gesture.moveTo(const Offset(152, 106));
+    await tester.pumpAndSettle();
+    expect(await snapshot(), orderedEquals(pressed));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(scale(), 1);
+    expect(await snapshot(), orderedEquals(pixels));
   });
 
   // Exercise the actual compiled fragment on a known source without needing
   // an Impeller backdrop. This deliberately cannot validate device coordinates.
   test(
-    'Compiled lens bends an edge stripe inward and leaves the center still',
+    'Compiled lens bends the rim and keeps sampling identical across presses',
     () async {
       final program = await ui.FragmentProgram.fromAsset(
         'shaders/liquid_glass.frag',
@@ -268,20 +299,33 @@ void main() {
       for (final (i, v) in uniforms.indexed) {
         shader.setFloat(i, v);
       }
-      final output = ui.PictureRecorder();
-      Canvas(
-        output,
-      ).drawRect(const Rect.fromLTWH(0, 0, 120, 48), Paint()..shader = shader);
-      final result = output.endRecording();
-      final image = await result.toImage(120, 48);
-      result.dispose();
-      final pixels = (await image.toByteData())!;
-      image.dispose();
-      int channel(int x) => pixels.getUint8(4 * (24 * 120 + x));
+      Future<Uint8List> render(double press) async {
+        shader.setFloat(17, press);
+        final output = ui.PictureRecorder();
+        Canvas(output).drawRect(
+          const Rect.fromLTWH(0, 0, 120, 48),
+          Paint()..shader = shader,
+        );
+        final result = output.endRecording();
+        final image = await result.toImage(120, 48);
+        result.dispose();
+        final pixels = (await image.toByteData())!;
+        image.dispose();
+        return pixels.buffer.asUint8List();
+      }
+
+      final pixels = await render(0);
+      int channel(int x) => pixels[4 * (24 * 120 + x)];
       expect(channel(1), greaterThan(200));
       expect(channel(59), lessThan(10));
       expect(channel(60), greaterThan(240));
       expect(channel(61), lessThan(10));
+
+      // With specular disabled, refraction and tint must be pixel-identical.
+      shader.setFloat(14, .56);
+      final tinted = await render(0);
+      expect(await render(.5), orderedEquals(tinted));
+      expect(await render(1), orderedEquals(tinted));
     },
   );
 }

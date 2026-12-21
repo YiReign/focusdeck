@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'motion.dart';
@@ -31,55 +29,14 @@ class LiquidGlassSurface extends StatefulWidget {
 }
 
 class _GlassState extends State<LiquidGlassSurface>
-    with TickerProviderStateMixin {
-  static const home = Offset(.28, .18);
+    with SingleTickerProviderStateMixin {
   late final press = AnimationController.unbounded(vsync: this);
-  late final Ticker lightTicker = createTicker(_follow);
-  final light = ValueNotifier(home);
-  Offset target = home;
-  Duration previous = Duration.zero;
-  Timer? reset;
   ui.FragmentShader? shader;
   int? pointer;
-
-  void _follow(Duration elapsed) {
-    final dt = (elapsed - previous).inMicroseconds / 1e6;
-    previous = elapsed;
-    light.value = Offset.lerp(light.value, target, 1 - math.exp(-12 * dt))!;
-    if ((target - light.value).distance < .001) {
-      lightTicker.stop();
-      light.value = target;
-    }
-  }
-
-  void _aim(Offset value) {
-    target = value;
-    if (!lightTicker.isActive) {
-      previous = Duration.zero;
-      lightTicker.start();
-    }
-  }
-
-  void _move(PointerEvent event) {
-    if (event.pointer != pointer ||
-        MediaQuery.disableAnimationsOf(context) ||
-        shader == null) {
-      return;
-    }
-    final size = context.size!;
-    _aim(
-      Offset(
-        (event.localPosition.dx / size.width).clamp(0, 1),
-        (event.localPosition.dy / size.height).clamp(0, 1),
-      ),
-    );
-  }
 
   void _down(PointerDownEvent event) {
     if (pointer != null) return;
     pointer = event.pointer;
-    reset?.cancel();
-    _move(event);
     springTo(press, 1, pressSpring, MediaQuery.disableAnimationsOf(context));
   }
 
@@ -87,17 +44,11 @@ class _GlassState extends State<LiquidGlassSurface>
     if (event.pointer != pointer) return;
     pointer = null;
     springTo(press, 0, pressSpring, MediaQuery.disableAnimationsOf(context));
-    if (target != home) {
-      reset = Timer(const Duration(milliseconds: 210), () => _aim(home));
-    }
   }
 
   @override
   void dispose() {
-    reset?.cancel();
     press.dispose();
-    lightTicker.dispose();
-    light.dispose();
     shader?.dispose();
     super.dispose();
   }
@@ -114,7 +65,6 @@ class _GlassState extends State<LiquidGlassSurface>
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: _down,
-      onPointerMove: _move,
       onPointerUp: _release,
       onPointerCancel: _release,
       child: DecoratedBox(
@@ -139,7 +89,7 @@ class _GlassState extends State<LiquidGlassSurface>
             children: [
               Positioned.fill(
                 child: ListenableBuilder(
-                  listenable: Listenable.merge([runtime, press, light]),
+                  listenable: Listenable.merge([runtime, press]),
                   builder: (context, _) {
                     // Only the front route samples the backdrop.
                     final tier = enabled ? runtime.value : GlassTier.solid;
@@ -168,7 +118,6 @@ class _GlassState extends State<LiquidGlassSurface>
                           tokens,
                           widget.radius,
                           p,
-                          reduced ? home : light.value,
                           MediaQuery.devicePixelRatioOf(context),
                         );
                         return BackdropFilter(
@@ -192,7 +141,7 @@ class _GlassState extends State<LiquidGlassSurface>
               AnimatedBuilder(
                 animation: press,
                 builder: (_, child) => Transform.scale(
-                  scale: 1 - press.value * (reduced ? .01 : .03),
+                  scale: 1 - press.value * (reduced ? .01 : .02),
                   child: child,
                 ),
                 child: RepaintBoundary(child: widget.child),
@@ -264,14 +213,13 @@ class _Lens implements ImageFilterConfig {
     this.tokens,
     this.radius,
     this.press,
-    this.light,
     this.dpr,
   );
   final BuildContext element;
   final ui.FragmentShader shader;
   final _Tokens tokens;
   final double radius, press, dpr;
-  final Offset light;
+  static const home = Offset(.28, .18);
 
   @override
   String get debugShortDescription => 'liquid glass';
@@ -302,8 +250,8 @@ class _Lens implements ImageFilterConfig {
       color.g,
       color.b,
       tokens.opacity,
-      light.dx,
-      light.dy,
+      home.dx,
+      home.dy,
       press,
       tokens.specular,
       dpr,
@@ -330,7 +278,7 @@ class _Rim extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
-    final strength = (tokens.dark ? .45 : 1) * (1 + .25 * press);
+    final strength = (tokens.dark ? .45 : 1) * (1 + .08 * press);
     Color white(double a) =>
         Colors.white.withValues(alpha: (a * strength).clamp(0, 1));
     canvas.drawRect(

@@ -1,4 +1,4 @@
-# FocusDeck 1.2.4+7
+# FocusDeck 1.2.5+8
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -35,7 +35,7 @@ The floating header and bottom tabs each share one clipped filter across their c
 | L2 | Blur, saturation, painted rim and sheen | Unsupported backend, shader loading or failure, or Android battery saver |
 | L1 | Solid fill and hairline | High contrast, **Transparent controls** switched off or another route in front |
 
-Battery saver is checked at launch and on resume. Slow frames and window size no longer lower the tier. Reduced motion limits press scaling and shortens sheet transitions. Glass follows system brightness independently of the paper-colored content.
+Battery saver is checked at launch and on resume. Slow frames and window size no longer lower the tier. Pressing a control shrinks its foreground by 2% and slightly brightens fixed highlights. Refraction and tint stay constant. Reduced motion limits press scaling and shortens sheet transitions. Glass follows system brightness independently of the paper-colored content.
 
 The lens converts physical pixels to logical coordinates at paint time. The minimum Flutter SDK already [normalizes GLES render targets](https://github.com/flutter/flutter/pull/186556). All three color samples use the same top-down coordinate system. The offscreen Impeller test checks a translated capsule at 2× pixel density. Physical Android checks for Vulkan and GLES, including frame pacing, rotation and keyboard changes, remain pending.
 
