@@ -36,6 +36,10 @@ class Subject {
   final int weight;
   final List<Chapter> chapters;
 
+  int get completedChapters => chapters.where((c) => c.done).length;
+  double get coverage =>
+      chapters.isEmpty ? 0 : completedChapters / chapters.length;
+
   Json toJson() => {
     'id': id,
     'name': name,
@@ -89,6 +93,8 @@ class StudyTask {
     this.minutes, {
     this.subjectId,
     this.chapterId,
+    this.manual = false,
+    this.carriedOver = false,
   });
 
   final String id;
@@ -97,6 +103,35 @@ class StudyTask {
   final int minutes;
   final String? subjectId;
   final String? chapterId;
+  final bool manual;
+  final bool carriedOver;
+
+  StudyTask copyWith({
+    String? topic,
+    int? minutes,
+    Subject? subject,
+    bool clearSubject = false,
+    bool? carriedOver,
+  }) => StudyTask(
+    id,
+    clearSubject ? '' : subject?.name ?? this.subject,
+    topic ?? this.topic,
+    minutes ?? this.minutes,
+    subjectId: clearSubject ? null : subject?.id ?? subjectId,
+    chapterId: chapterId,
+    manual: manual,
+    carriedOver: carriedOver ?? this.carriedOver,
+  );
+
+  // Automatic IDs are subject/pass/chapter. The chapter itself can contain
+  // a slash (course instance). Older edits stored the link only in the ID.
+  static String? chapterFromId(String id) {
+    final parts = id.split('/');
+    if (parts.length < 3) return null;
+    final chapter = parts.skip(2).join('/');
+    return chapter == 'general' ? null : chapter;
+  }
+
   Json toJson() => {
     'id': id,
     'subject': subject,
@@ -104,6 +139,8 @@ class StudyTask {
     'minutes': minutes,
     'subjectId': subjectId,
     'chapterId': chapterId,
+    'manual': manual,
+    'carriedOver': carriedOver,
   };
   factory StudyTask.fromJson(Json j) => StudyTask(
     j['id'],
@@ -111,8 +148,45 @@ class StudyTask {
     j['topic'],
     j['minutes'],
     subjectId: j['subjectId'],
-    chapterId: j['chapterId'],
+    chapterId: j['chapterId'] ?? chapterFromId(j['id']),
+    // Older manual IDs were timestamps. Auto IDs include a subject/pass.
+    manual: j['manual'] ?? !(j['id'] as String).contains('/'),
+    carriedOver: j['carriedOver'] ?? false,
   );
+}
+
+// Each subject's scheduled chapters are kept in least-recently-used order.
+// New chapters come first, even if weights, block sizes or completion change.
+class ChapterRotation {
+  ChapterRotation([Json saved = const {}])
+    : _seen = saved.map((id, ids) => MapEntry(id, Set<String>.from(ids)));
+
+  final Map<String, Set<String>> _seen;
+
+  Json toJson() => _seen.map((id, ids) => MapEntry(id, ids.toList()));
+
+  void record(Iterable<StudyTask> tasks) {
+    for (final task in tasks) {
+      final id = task.chapterId;
+      final subjectId = task.subjectId;
+      if (id == null || subjectId == null) continue;
+      _seen.putIfAbsent(subjectId, () => <String>{})
+        ..remove(id)
+        ..add(id);
+    }
+  }
+
+  List<Chapter> pending(Subject subject, bool Function(Chapter) include) {
+    final remaining = {
+      for (final c in subject.chapters)
+        if (include(c)) c.id: c,
+    };
+    final review = [
+      for (final id in _seen[subject.id] ?? const <String>{})
+        if (remaining.remove(id) case final chapter?) chapter,
+    ];
+    return [...remaining.values, ...review];
+  }
 }
 
 List<StudyTask> makePlan(
@@ -120,11 +194,39 @@ List<StudyTask> makePlan(
   DateTime day, {
   bool chinese = true,
   DateTime? start,
+  ChapterRotation? rotation,
+  Set<String> completed = const {},
 }) {
   if (exam.minutes < 1 || exam.subjects.isEmpty) return [];
+  // Standalone projections replay actual daily allocations. The live deck
+  // supplies its saved rotation so rebuilding Today never advances it.
+  final history = rotation ?? ChapterRotation();
+  if (start != null && rotation == null) {
+    final end = dateOnly(day);
+    for (var d = dateOnly(start); d.isBefore(end); d = shiftDate(d, 1)) {
+      history.record(_planDay(exam, d, history));
+    }
+  }
+  return _planDay(exam, day, history, chinese: chinese, completed: completed);
+}
+
+List<StudyTask> _planDay(
+  Exam exam,
+  DateTime day,
+  ChapterRotation history, {
+  bool chinese = true,
+  Set<String> completed = const {},
+}) {
+  // Keep today's checked slots when the user also finishes a chapter.
+  // Otherwise rebuilding would replace completed work with fresh tasks.
+  final checked = completed
+      .map(StudyTask.chapterFromId)
+      .whereType<String>()
+      .toSet();
+  bool include(Chapter c) => !c.done || checked.contains(c.id);
   final days = daysBetween(day, exam.date);
   final subjects = exam.subjects
-      .where((s) => s.chapters.isEmpty || s.chapters.any((c) => !c.done))
+      .where((s) => s.chapters.isEmpty || s.chapters.any(include))
       .toList();
   if (subjects.isEmpty) return [];
   // On short days rotate the subjects. Heavier subjects occupy more slots
@@ -171,9 +273,7 @@ List<StudyTask> makePlan(
   // Near the exam use shorter rounds. Interleave rounds across subjects.
   final block = days <= 3 ? 20 : (days <= 7 ? 30 : 45);
   // Spread outstanding chapters over the remaining days when time allows.
-  final pending = [
-    for (final s in subjects) s.chapters.where((c) => !c.done).toList(),
-  ];
+  final pending = [for (final s in subjects) history.pending(s, include)];
   final rounds = [
     for (final (i, m) in minutes.indexed)
       math.max(
@@ -181,7 +281,6 @@ List<StudyTask> makePlan(
         math.min(m, (pending[i].length / math.max(1, days)).ceil()),
       ),
   ];
-  final elapsed = start == null ? 0 : math.max(0, daysBetween(start, day));
   final tasks = <StudyTask>[];
   for (var round = 0; round < rounds.reduce(math.max); round++) {
     for (final index in order) {
@@ -193,14 +292,16 @@ List<StudyTask> makePlan(
       final chapters = pending[index];
       final chapter = chapters.isEmpty
           ? null
-          : chapters[(elapsed * count + round) % chapters.length];
+          : chapters[round % chapters.length];
       // Identify each pass over a chapter independently of its current
       // position, so completing another chapter cannot move a checkmark.
       final pass = chapters.isEmpty ? round : round ~/ chapters.length;
+      final id = '${subject.id}/$pass/${chapter?.id ?? 'general'}';
+      if (chapter?.done == true && !completed.contains(id)) continue;
       final topic = chapter?.title ?? (chinese ? '要点复习' : 'Review key ideas');
       tasks.add(
         StudyTask(
-          '${subject.id}/$pass/${chapter?.id ?? 'general'}',
+          id,
           subject.name,
           topic,
           length + extra,

@@ -49,6 +49,29 @@ void main() {
   check(makePlan(Exam('空计划', today, 90, []), today).isEmpty, '空科目列表');
   check(daysBetween(today, DateTime(2028, 3)) == 2, '闰日应计入倒计时');
 
+  final shortPlan = Exam('Final', shiftDate(today, 21), 15, [
+    for (final id in ['a', 'b'])
+      Subject(
+        id,
+        id,
+        3,
+        chapters: [for (var i = 0; i < 8; i++) Chapter('$id-$i', 'Chapter $i')],
+      ),
+  ]);
+  final scheduled = [
+    for (var i = 0; i < 21; i++)
+      ...makePlan(shortPlan, shiftDate(today, i), start: today),
+  ];
+  for (final subject in shortPlan.subjects) {
+    final chapters = scheduled
+        .where((t) => t.subjectId == subject.id)
+        .map((t) => t.chapterId);
+    check(
+      chapters.take(8).toSet().containsAll(subject.chapters.map((c) => c.id)),
+      '科目 ${subject.id} 应在考前排完全部八章再重复',
+    );
+  }
+
   final begin = DateTime(2028, 2, 28, 23, 58);
   final timer = Session(minutes: 15, subject: '', startDay: dayKey(begin))
     ..sinceMs = begin.millisecondsSinceEpoch;

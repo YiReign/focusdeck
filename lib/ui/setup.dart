@@ -20,6 +20,8 @@ class _SetupPageState extends State<SetupPage> {
   Book? first;
   final subjects = <Book>{};
   int grade = 7;
+  late DateTime examDate = widget.deck.exam.date;
+  late int minutes = widget.deck.exam.minutes;
   int get step => region == null
       ? 1
       : first == null
@@ -36,6 +38,53 @@ class _SetupPageState extends State<SetupPage> {
           : widget.deck.language);
 
   String tr(String en, String zh) => language == 'zh' ? zh : en;
+
+  Future<void> pickDate() async {
+    final today = widget.deck.today;
+    final date = await showDatePicker(
+      context: context,
+      locale: Locale(language),
+      initialDate: examDate.isBefore(today) ? today : examDate,
+      firstDate: today,
+      lastDate: DateTime(today.year + 100, 12, 31),
+      helpText: tr('Exam date', '考试日期'),
+    );
+    if (mounted && date != null) setState(() => examDate = date);
+  }
+
+  String duration(int value) => tr('$value min', '$value 分钟');
+
+  Future<void> pickMinutes() async {
+    final choices = {
+      15,
+      30,
+      45,
+      60,
+      75,
+      90,
+      120,
+      150,
+      180,
+      240,
+      minutes,
+    }.toList()..sort();
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(tr('Daily study time', '每日可用时间'), style: sectionStyle),
+        children: [
+          for (final value in choices)
+            RadioMenuButton<int>(
+              value: value,
+              groupValue: minutes,
+              onChanged: (v) => Navigator.pop(context, v),
+              child: Text(duration(value)),
+            ),
+        ],
+      ),
+    );
+    if (mounted && selected != null) setState(() => minutes = selected);
+  }
 
   void back() {
     if (step == 1) {
@@ -57,15 +106,22 @@ class _SetupPageState extends State<SetupPage> {
         context,
         tr('Replace your courses?', '更换课程？'),
         tr(
-          'This replaces your subjects, chapters and today’s edits. Past activity and exam settings stay saved.',
-          '将替换科目、章节和今日编辑，保留历史进度与考试设置。',
+          'This replaces your subjects, chapters and today’s edits with the new plan. Past activity stays saved.',
+          '新计划将替换科目、章节和今日编辑，保留历史进度。',
         ),
         tr('Replace', '更换'),
         cancel: tr('Cancel', '取消'),
       );
       if (!ok || !mounted) return;
     }
-    deck.setup(region!, grade, subjects.toList(), locale: language);
+    deck.setup(
+      region!,
+      grade,
+      subjects.toList(),
+      locale: language,
+      date: examDate,
+      minutes: minutes,
+    );
     if (pushed) Navigator.popUntil(context, (route) => route.isFirst);
   }
 
@@ -97,11 +153,25 @@ class _SetupPageState extends State<SetupPage> {
                     children: [
                       _header(initial),
                       Expanded(
-                        child: Stack(
-                          children: [
-                            _choices(),
-                            if (step == 3) _createAction(),
-                          ],
+                        child: LayoutBuilder(
+                          builder: (context, bounds) {
+                            final pinned = step == 3 && bounds.maxHeight >= 380;
+                            return Column(
+                              children: [
+                                Expanded(child: _choices(pinned)),
+                                if (pinned)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      gutter,
+                                      8,
+                                      gutter,
+                                      16,
+                                    ),
+                                    child: _summary(context),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -159,10 +229,10 @@ class _SetupPageState extends State<SetupPage> {
     ),
   );
 
-  Widget _choices() => RepaintBoundary(
+  Widget _choices(bool pinned) => RepaintBoundary(
     child: ListView(
       key: ValueKey(step),
-      padding: EdgeInsets.fromLTRB(gutter, 16, gutter, step == 3 ? 116 : 32),
+      padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
       children: [
         Heading(switch (step) {
           1 => tr('Country or region', '国家或地区'),
@@ -298,77 +368,115 @@ class _SetupPageState extends State<SetupPage> {
               padding: const EdgeInsets.only(top: 10),
               child: Text('${b.name} · ${b.source}', style: captionStyle),
             ),
+          if (!pinned) ...[
+            const SizedBox(height: 16),
+            Builder(builder: _summary),
+          ],
         ],
       ],
     ),
   );
+
+  Widget _summary(BuildContext context) {
+    Widget row(String title, String value, VoidCallback onTap) => Press(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: type(14))),
+            const SizedBox(width: 6),
+            Text(value, style: linkStyle),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: pine),
+          ],
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Panel(
+          child: Column(
+            children: [
+              row(
+                tr('Exam date', '考试日期'),
+                context.longDate(examDate),
+                pickDate,
+              ),
+              const Rule(indent: 12),
+              row(tr('Daily time', '每日可用时间'), duration(minutes), pickMinutes),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        _createAction(),
+      ],
+    );
+  }
 
   Widget _createAction() {
     final count = subjects.fold<int>(
       0,
       (n, b) => n + b.chapters[grade]!.length,
     );
-    return Positioned(
-      left: gutter,
-      right: gutter,
-      bottom: 16,
-      child: subjects.isEmpty
-          ? Panel(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    tr(
-                      'Select at least one subject to create a plan.',
-                      '至少选择一个科目，才能生成计划。',
-                    ),
-                    style: bodyStyle,
+    return subjects.isEmpty
+        ? Panel(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  tr(
+                    'Select at least one subject to create a plan.',
+                    '至少选择一个科目，才能生成计划。',
                   ),
-                ),
-              ),
-            )
-          : Press(
-              onTap: finish,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: pine,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: SizedBox(
-                  height: 62,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            tr('Create my plan', '生成计划'),
-                            style: type(
-                              17,
-                              color: Colors.white,
-                              weight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        tr('$count chapters', '$count 章'),
-                        style: type(13, color: Colors.white),
-                      ),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                    ],
-                  ),
+                  style: bodyStyle,
                 ),
               ),
             ),
-    );
+          )
+        : Press(
+            onTap: finish,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: pine,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: SizedBox(
+                height: 62,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          tr('Create my plan', '生成计划'),
+                          style: type(
+                            17,
+                            color: Colors.white,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      tr('$count chapters', '$count 章'),
+                      style: type(13, color: Colors.white),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
   }
 }
 

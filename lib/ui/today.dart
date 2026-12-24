@@ -15,6 +15,23 @@ class TodayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Future<void> toggle(StudyTask task) async {
+      deck.toggle(task);
+      if (!deck.isDone(task)) return;
+      final chapter = deck.chapterFor(task);
+      if (chapter == null || chapter.done) return;
+      final finished = await confirm(
+        context,
+        context.tr('Finished this chapter?', '这一章学完了吗？'),
+        chapter.title,
+        context.tr('Finished', '学完了'),
+        cancel: context.tr('Skip', '跳过'),
+      );
+      if (finished && context.mounted && !chapter.done) {
+        deck.toggleChapter(chapter);
+      }
+    }
+
     final tasks = deck.tasks;
     final done = tasks.where(deck.isDone).toList();
     final minutes = tasks.fold<int>(0, (sum, t) => sum + t.minutes);
@@ -53,7 +70,7 @@ class TodayPage extends StatelessWidget {
             style: bodyStyle,
           ),
           const SizedBox(height: 6),
-          _TaskRow(deck, next, true),
+          _TaskRow(deck, next, true, toggle),
         ] else if (tasks.isNotEmpty) ...[
           _Countdown(deck),
           const SizedBox(height: 16),
@@ -125,7 +142,8 @@ class TodayPage extends StatelessWidget {
               ),
             ),
           for (final task in tasks)
-            if (!guiding || task != next) _TaskRow(deck, task, task == next),
+            if (!guiding || task != next)
+              _TaskRow(deck, task, task == next, toggle),
           if (guiding) ...[const SizedBox(height: 24), _Countdown(deck)],
         ],
         const SizedBox(height: 12),
@@ -348,10 +366,11 @@ class _DeskCalendar extends StatelessWidget {
 }
 
 class _TaskRow extends StatelessWidget {
-  const _TaskRow(this.deck, this.task, this.next);
+  const _TaskRow(this.deck, this.task, this.next, this.onToggle);
   final Deck deck;
   final StudyTask task;
   final bool next;
+  final ValueChanged<StudyTask> onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +383,7 @@ class _TaskRow extends StatelessWidget {
     ].join(' · ');
     void start() => deck.start(task: task);
     void edit() => editTask(context, deck, task);
-    void toggle() => deck.toggle(task);
+    void toggle() => onToggle(task);
     final row = Row(
       children: [
         if (!featured)
@@ -401,6 +420,8 @@ class _TaskRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(details, style: captionStyle),
+                if (task.carriedOver)
+                  Text(context.tr('Carried over', '昨天留下'), style: linkStyle),
               ],
             ),
           ),

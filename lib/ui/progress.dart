@@ -212,6 +212,31 @@ class _ProgressPageState extends State<ProgressPage> {
           ),
           style: captionStyle,
         ),
+        if (deck.exam.subjects.isNotEmpty) ...[
+          const SizedBox(height: 30),
+          Heading(context.tr('Chapter coverage', '章节完成进度')),
+          for (final subject in deck.exam.subjects) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: Text(subject.name, style: bodyStyle)),
+                const SizedBox(width: 12),
+                Text(
+                  '${subject.completedChapters}/${subject.chapters.length}',
+                  style: linkStyle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: subject.coverage,
+              minHeight: 4,
+              color: pine,
+              backgroundColor: track,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ],
+        ],
       ],
     );
   }

@@ -1,7 +1,7 @@
 name: focusdeck
 description: A focused exam planner for middle and high school students.
 publish_to: "none"
-version: 1.2.5+8
+version: 1.2.6+9
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

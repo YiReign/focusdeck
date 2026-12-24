@@ -5,6 +5,7 @@ import 'package:focusdeck/curriculum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/session.dart';
+import 'package:focusdeck/study.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'study_test.dart' as pure;
@@ -248,7 +249,7 @@ void main() {
     });
 
     test(
-      'Today overrides, order and deleted tasks expire at midnight',
+      'Auto edits, order and deletions expire while manual tasks carry over',
       () async {
         final subject = deck.exam.subjects.last;
         final first = deck.tasks.first;
@@ -268,7 +269,118 @@ void main() {
         time = time.add(const Duration(days: 1));
         deck.refresh();
         expect(deck.tasks.map((t) => t.topic), isNot(contains('Lab')));
-        expect(deck.tasks.every((t) => t.chapterId != null), isTrue);
+        expect(
+          deck.tasks.where((t) => t.chapterId == null).single.topic,
+          'Write',
+        );
+        expect(deck.tasks.last.carriedOver, isTrue);
+      },
+    );
+
+    test(
+      'Upgrade restores old chapter links and distinguishes manual IDs',
+      () async {
+        final task = deck.tasks.first;
+        deck.putTask('Edited', 15, null, replace: task);
+        deck.putTask('Personal', 15, null);
+        await Future<void>.delayed(Duration.zero);
+        final saved = jsonDecode(prefs.getString(key)!) as Json;
+        saved
+          ..['version'] = 4
+          ..remove('rotation');
+        for (final item in saved['edits']) {
+          item
+            ..remove('manual')
+            ..remove('carriedOver')
+            ..['chapterId'] = null;
+        }
+        await prefs.setString(key, jsonEncode(saved));
+        await reopen();
+        expect(deck.tasks.first.chapterId, task.chapterId);
+        time = time.add(const Duration(days: 1));
+        await reopen();
+        expect(deck.tasks.last.topic, 'Personal');
+        expect(deck.tasks.last.carriedOver, isTrue);
+        expect(deck.tasks.map((t) => t.topic), isNot(contains('Edited')));
+      },
+    );
+
+    for (final coldStart in [false, true]) {
+      test(
+        'Only unfinished manual tasks cross midnight (restart: $coldStart)',
+        () async {
+          deck.putTask('Pending', 17, deck.exam.subjects.first);
+          final pending = deck.tasks.last;
+          deck.putTask('Completed', 12, null);
+          deck.toggle(deck.tasks.last);
+          time = time.add(const Duration(days: 1));
+          if (coldStart) {
+            await reopen();
+          } else {
+            deck.refresh();
+          }
+          final carried = deck.tasks.where((t) => t.manual).single;
+          expect(carried.id, pending.id);
+          expect(carried.subjectId, pending.subjectId);
+          expect(carried.minutes, 17);
+          expect(carried.carriedOver, isTrue);
+          deck.putTask('Revised', 15, null, replace: carried);
+          await reopen();
+          expect(deck.tasks.last.topic, 'Revised');
+          expect(deck.tasks.last.carriedOver, isTrue);
+          deck.toggle(deck.tasks.last);
+          time = time.add(const Duration(days: 1));
+          await reopen();
+          expect(deck.tasks.any((t) => t.manual), isFalse);
+          expect(deck.completed, 2);
+        },
+      );
+    }
+
+    test('Chapter links survive edits, subject renames and restart', () async {
+      final task = deck.tasks.first;
+      final subject = deck.exam.subjects.firstWhere(
+        (s) => s.id == task.subjectId,
+      );
+      deck.putTask('Revised', 12, subject, replace: task);
+      deck.putSubject('Renamed', 4, replace: subject);
+      await reopen();
+      final edited = deck.tasks.firstWhere((t) => t.id == task.id);
+      expect(edited.subject, 'Renamed');
+      expect(edited.chapterId, task.chapterId);
+      expect(deck.chapterFor(edited)?.title, task.topic);
+      expect(edited.manual, isFalse);
+    });
+
+    test('Coverage is per subject and handles an empty chapter list', () {
+      final first = deck.exam.subjects.first;
+      expect(first.coverage, 0);
+      deck.toggleChapter(first.chapters.first);
+      expect(first.completedChapters, 1);
+      expect(first.coverage, 1 / first.chapters.length);
+      expect(deck.exam.subjects.last.coverage, 0);
+      expect(const Subject('empty', 'Empty', 1).coverage, 0);
+    });
+
+    test(
+      'Rotation survives restarts, budget changes and chapter completion',
+      () async {
+        deck.setup('US', 8, [deck.curriculum.books['US']!.first]);
+        final chapters = deck.exam.subjects.single.chapters;
+        expect(deck.tasks.map((t) => t.chapterId), [
+          chapters[0].id,
+          chapters[1].id,
+        ]);
+        time = time.add(const Duration(days: 1));
+        await reopen();
+        deck.setExam(minutes: 15);
+        deck.toggleChapter(deck.exam.subjects.single.chapters.first);
+        expect(deck.tasks.single.chapterId, chapters[2].id);
+        await reopen();
+        expect(deck.tasks.single.chapterId, chapters[2].id);
+        time = time.add(const Duration(days: 1));
+        deck.refresh();
+        expect(deck.tasks.single.chapterId, chapters[3].id);
       },
     );
 

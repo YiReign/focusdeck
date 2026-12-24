@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/main.dart';
+import 'package:focusdeck/study.dart';
 import 'package:focusdeck/ui/guide.dart';
 import 'package:focusdeck/glass/surface.dart';
 import 'package:focusdeck/ui/shell.dart';
@@ -127,6 +128,8 @@ void main() {
         await reveal(done);
         await press(tester, done);
         await tester.pumpAndSettle();
+        expect(find.text(zh ? '学完了' : 'Finished'), findsOneWidget);
+        await press(tester, zh ? '跳过' : 'Skip');
         await checkPage(today);
         await press(tester, zh ? '专注' : 'Focus');
         await checkPage(zh ? '25 分钟' : '25 min');
@@ -181,6 +184,75 @@ void main() {
       await press(tester, 'Mark done');
       expect(deck.isDone(first), isTrue);
       expect(find.byType(GuideSteps), findsNothing);
+      await press(tester, 'Finished');
+      expect(deck.chapterFor(first)!.done, isTrue);
+      expect(deck.tasks.where(deck.isDone).single.id, first.id);
+      await press(tester, 'Progress');
+      expect(find.text('Chapter coverage'), findsOneWidget);
+      expect(
+        find.text('1/${deck.exam.subjects.single.chapters.length}'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('Setup applies the edited exam date and daily time to the plan', (
+    tester,
+  ) async {
+    await openSetup(tester);
+    await press(tester, 'United States');
+    await press(tester, 'Mathematics');
+    final initial = shiftDate(DateTime.now(), 21);
+    expect(find.text(dayKey(initial)), findsOneWidget);
+    expect(find.text('90 min'), findsOneWidget);
+    await press(tester, 'Exam date');
+    final selected = shiftDate(initial, initial.day == 1 ? 1 : -1);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CalendarDatePicker),
+        matching: find.text('${selected.day}'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await press(tester, 'OK');
+    expect(find.text(dayKey(selected)), findsOneWidget);
+    await press(tester, 'Daily time');
+    await press(tester, '15 min');
+    await tester.pumpAndSettle();
+    expect(find.text('90 min'), findsNothing);
+    await press(tester, 'Create my plan');
+    final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+    expect(deck.exam.date, selected);
+    expect(deck.exam.minutes, 15);
+    expect(deck.tasks.single.minutes, 15);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Carried tasks show a localized label and complete without a chapter prompt',
+    (tester) async {
+      await openSetup(tester);
+      await press(tester, 'Skip');
+      final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+      deck.putTask('Essay', 25, null);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      const key = 'focusdeck.study.v1';
+      final prefs = await SharedPreferences.getInstance();
+      final saved = jsonDecode(prefs.getString(key)!) as Json;
+      saved['editDay'] = dayKey(shiftDate(deck.today, -1));
+      await prefs.setString(key, jsonEncode(saved));
+      await openSetup(tester);
+      expect(find.textContaining('Carried over'), findsOneWidget);
+      final restored = tester.widget<Shell>(find.byType(Shell)).deck;
+      restored.setLanguage('zh');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('昨天留下'), findsOneWidget);
+      await press(tester, '标为完成');
+      expect(restored.completed, 1);
+      expect(find.byType(AlertDialog), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -351,6 +423,7 @@ void main() {
     await press(tester, 'Mathematics');
     await press(tester, '12');
     await tester.ensureVisible(find.text('Science'));
+    await tester.pumpAndSettle();
     await press(tester, 'Science');
     await tester.scrollUntilVisible(find.text('Create my plan'), 200);
     await tester.pumpAndSettle();
@@ -444,6 +517,8 @@ void main() {
     expect(deck.completed, 0);
     await press(tester, '标为完成');
     expect(deck.isDone(task), isTrue);
+    await press(tester, '跳过');
+    expect(deck.chapterFor(task)!.done, isFalse);
     expect(find.textContaining('已完成 1/'), findsOneWidget);
     await press(tester, '进度');
     expect(find.text('完成任务'), findsOneWidget);

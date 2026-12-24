@@ -31,8 +31,12 @@ class Deck extends ChangeNotifier {
       region = data['region'] ?? 'CN';
       language = data['language'] ?? (region == 'CN' ? 'zh' : 'en');
       grade = data['grade'] ?? 7;
-      planStart = DateTime.tryParse(data['planStart'] ?? '') ?? today;
-      if (data['editDay'] == _day) {
+      _rotation = ChapterRotation(data['rotation'] ?? const {});
+      // Restore the saved day first. Refresh handles a cold start across
+      // midnight exactly like an open app, using that day's completion IDs.
+      final editDay = DateTime.tryParse(data['editDay'] ?? '');
+      if (editDay != null) {
+        today = editDay;
         recentTaskId = data['recentTaskId'];
         for (final item in data['edits']) {
           final task = StudyTask.fromJson(item);
@@ -48,7 +52,7 @@ class Deck extends ChangeNotifier {
           Stage.values.any((stage) => stage.name == savedRun['stage'])) {
         session = Session.fromJson(savedRun);
       }
-      if (data['version'] != _schema) _save();
+      if (data['version'] != _schema && today == dateOnly(now())) _save();
     }
     refresh();
   }
@@ -56,7 +60,7 @@ class Deck extends ChangeNotifier {
   static const _key = 'focusdeck.study.v1';
   final SharedPreferences _prefs;
   final Curriculum curriculum;
-  static const _schema = 4;
+  static const _schema = 5;
   static const _currentGuide = 1;
   // Version of the course guide completed or skipped. The remaining Today
   // hints resume independently, without asking for courses again.
@@ -71,7 +75,7 @@ class Deck extends ChangeNotifier {
   String region = 'CN';
   String language = 'en';
   int grade = 7;
-  late DateTime planStart = today;
+  ChapterRotation _rotation = ChapterRotation();
   final Map<String, StudyTask> _edits = {};
   final Set<String> _removed = {};
   final List<String> _order = [];
@@ -94,16 +98,17 @@ class Deck extends ChangeNotifier {
   Session? session;
 
   String get _day => dayKey(today);
-  // Store only today's overrides. Untouched tasks follow the exam settings.
+  Iterable<StudyTask> get _automatic => makePlan(
+    exam,
+    today,
+    chinese: language == 'zh',
+    rotation: _rotation,
+    completed: _done[_day] ?? const {},
+  ).where((task) => !_removed.contains(task.id));
+
   List<StudyTask> get tasks {
     final plan = <String, StudyTask>{
-      for (final task in makePlan(
-        exam,
-        today,
-        chinese: language == 'zh',
-        start: planStart,
-      ))
-        if (!_removed.contains(task.id)) task.id: task,
+      for (final task in _automatic) task.id: task,
       ..._edits,
     };
     return [
@@ -113,8 +118,15 @@ class Deck extends ChangeNotifier {
     ];
   }
 
-  void _clearEdits() {
-    _edits.clear();
+  void _rollOver(DateTime date) {
+    _rotation.record(_automatic);
+    _edits.removeWhere((_, task) => !task.manual || isDone(task));
+    _edits.updateAll((_, task) => task.copyWith(carriedOver: true));
+    _clearDailyOrder();
+    today = date;
+  }
+
+  void _clearDailyOrder() {
     _removed.clear();
     _order.clear();
     recentTaskId = null;
@@ -143,21 +155,31 @@ class Deck extends ChangeNotifier {
     _changed();
   }
 
-  void setup(String code, int year, List<Book> books, {String? locale}) {
+  void setup(
+    String code,
+    int year,
+    List<Book> books, {
+    String? locale,
+    DateTime? date,
+    int? minutes,
+  }) {
     region = code;
     grade = year;
     _changeLanguage(locale ?? (code == 'CN' ? 'zh' : 'en'));
     guide = needsSetup;
     // A new course must not inherit today's completions from the old one.
     final instance = '${_newId()}/';
+    exam.date = date ?? exam.date;
+    exam.minutes = minutes ?? exam.minutes;
     exam.subjects
       ..clear()
       ..addAll(books.map((b) => b.subject(year, instance: instance)));
     freeSubject = '';
     _finishSetup();
-    planStart = today;
+    _rotation = ChapterRotation();
     tab = 0;
-    _clearEdits();
+    _edits.clear();
+    _clearDailyOrder();
     _changed();
   }
 
@@ -180,13 +202,21 @@ class Deck extends ChangeNotifier {
     StudyTask? replace,
   }) {
     final id = replace?.id ?? _newId();
-    _edits[id] = StudyTask(
-      id,
-      subject?.name ?? '',
-      title,
-      minutes,
-      subjectId: subject?.id,
-    );
+    _edits[id] =
+        replace?.copyWith(
+          topic: title,
+          minutes: minutes,
+          subject: subject,
+          clearSubject: subject == null,
+        ) ??
+        StudyTask(
+          id,
+          subject?.name ?? '',
+          title,
+          minutes,
+          subjectId: subject?.id,
+          manual: true,
+        );
     _changed();
   }
 
@@ -225,6 +255,16 @@ class Deck extends ChangeNotifier {
   void toggleChapter(Chapter chapter) {
     chapter.done = !chapter.done;
     _changed();
+  }
+
+  Chapter? chapterFor(StudyTask task) {
+    if (task.chapterId == null) return null;
+    // A task's subject can be changed in the editor. Chapter IDs remain
+    // unique across the course, including after a subject rename.
+    return exam.subjects
+        .expand((s) => s.chapters)
+        .where((c) => c.id == task.chapterId)
+        .firstOrNull;
   }
 
   bool isDone(StudyTask task) => _done[_day]?.contains(task.id) ?? false;
@@ -283,29 +323,23 @@ class Deck extends ChangeNotifier {
         weight,
         chapters: replace.chapters,
       );
-      _renameTasks(replace.id, name);
+      _updateTaskSubjects(replace.id, exam.subjects[index]);
       if (freeSubject == replace.name) freeSubject = name;
     }
     _changed();
   }
 
-  void _renameTasks(String id, String? name) {
+  void _updateTaskSubjects(String id, Subject? subject) {
     _edits.updateAll(
       (_, t) => t.subjectId == id
-          ? StudyTask(
-              t.id,
-              name ?? '',
-              t.topic,
-              t.minutes,
-              subjectId: name == null ? null : id,
-            )
+          ? t.copyWith(subject: subject, clearSubject: subject == null)
           : t,
     );
   }
 
   void deleteSubject(Subject subject) {
     exam.subjects.remove(subject);
-    _renameTasks(subject.id, null);
+    _updateTaskSubjects(subject.id, null);
     if (freeSubject == subject.name) freeSubject = '';
     _changed();
   }
@@ -387,8 +421,8 @@ class Deck extends ChangeNotifier {
   void refresh() {
     final time = now();
     final date = dateOnly(time);
-    if (date != today) _clearEdits();
-    today = date;
+    final newDay = date != today;
+    if (newDay) _rollOver(date);
     final run = session;
     if (run != null && run.sinceMs != null && run.remaining(time) == 0) {
       if (run.stage == Stage.focus) {
@@ -396,6 +430,8 @@ class Deck extends ChangeNotifier {
         _finish(run, DateTime.fromMillisecondsSinceEpoch(end));
       }
       if (run.remaining(time) == 0) _returnToPlan(run);
+      _save();
+    } else if (newDay) {
       _save();
     }
     _schedule();
@@ -431,7 +467,7 @@ class Deck extends ChangeNotifier {
       'region': region,
       'language': language,
       'grade': grade,
-      'planStart': dayKey(planStart),
+      'rotation': _rotation.toJson(),
       'editDay': _day,
       'edits': _edits.values.map((t) => t.toJson()).toList(),
       'removed': _removed.toList(),

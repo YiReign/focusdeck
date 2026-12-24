@@ -171,7 +171,7 @@ void openChapters(BuildContext context, Deck deck) {
               initiallyExpanded: s == deck.exam.subjects.first,
               tilePadding: EdgeInsets.zero,
               title: Text(
-                '${s.name}   ${s.chapters.where((c) => c.done).length}/${s.chapters.length}',
+                '${s.name}   ${s.completedChapters}/${s.chapters.length}',
                 style: sectionStyle,
               ),
               children: [

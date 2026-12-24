@@ -1,15 +1,15 @@
-# FocusDeck 1.2.5+8
+# FocusDeck 1.2.6+9
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
 ## Start with today’s plan
 
-1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. The chapter count updates as you choose subjects. Tap **Create my plan** to add editable chapters and open Today.
-2. Tap **Start focus** on the highlighted task. After the break, **Mark done** checks off that task. You can skip the five-step guide at any point. If you skipped course selection, **Choose courses** on Today opens it again. Free focus also works with no subjects.
+1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. The chapter count updates as you choose subjects. Check or edit the exam date and daily study time above **Create my plan**. Tap the button to add editable chapters and open Today.
+2. Tap **Start focus** on the highlighted task. After the break, **Mark done** checks off that task. For a linked chapter, choose **Finished** to complete the chapter too, or **Skip** to keep it in rotation. You can skip the five-step guide at any point. If you skipped course selection, **Choose courses** on Today opens it again. Free focus also works with no subjects.
 3. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
 4. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
 5. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
-6. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks and your streak.
+6. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks, your streak and chapter coverage for each subject.
 
 The top-right three-dot menu opens **Settings**. China defaults to Chinese and other regions default to English on first setup. Switch language during setup or tap **Language** in Settings. Replacing courses keeps your chosen interface language. Book titles, chapter names, source notes and your own text keep their original language.
 
@@ -21,9 +21,9 @@ Flutter widget tests cover setup, Today, focus and break timers, and Progress in
 
 ## How scheduling works
 
-The automatic plan divides the daily budget by subject weight (1–5), rotating subjects when time is short. It interleaves unfinished chapters and increases the number of rounds as the exam approaches. The maximum automatic session drops from 45 to 30 minutes in the last week and to 20 in the final three days.
+The automatic plan divides the daily budget by subject weight (1–5), rotating subjects when time is short. Each subject advances only when scheduled, covering its remaining chapters before repeating any. The planner increases the number of rounds as the exam approaches. The maximum automatic session drops from 45 to 30 minutes in the last week and to 20 in the final three days.
 
-Task edits, order and deletions apply to the current day. A new plan takes over at local midnight. Chapter changes, exam settings, focus history and completion records persist. A running timer recovers from saved timestamps after a restart. Pauses and breaks are excluded, and focus across midnight is credited to the corresponding dates.
+At local midnight, unfinished tasks you added appear on the new plan as **Carried over**. Completed manual tasks, changes to automatic tasks, custom ordering and deletions stay with the previous day. Chapter changes, exam settings, focus history and completion records persist. A running timer recovers from saved timestamps after a restart. Pauses and breaks are excluded, and focus across midnight is credited to the corresponding dates.
 
 ## Liquid glass and device validation
 
@@ -124,7 +124,7 @@ flutter pub get
 flutter build apk --release
 ```
 
-The demo APK uses debug signing. Use a private release key before distribution. The [build workflow](.github/workflows/build.yml) builds Android on pushes to main. The unsigned iOS artifact requires a manual workflow run and separate signing.
+Release builds use a private key when all four environment variables are set (`ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`). Otherwise they use debug signing. The [build workflow](.github/workflows/build.yml) builds Android on pushes to main. For CI, provide the keystore as the `ANDROID_KEYSTORE_BASE64` secret and set the three password and alias secrets using the same names as the environment variables. The runner decodes the keystore into its temporary directory. The unsigned iOS artifact requires a manual workflow run and separate signing.
 
 ## AI disclosure
 
