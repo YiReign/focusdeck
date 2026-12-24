@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:focusdeck/curriculum.dart';
+import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/main.dart';
+import 'package:focusdeck/ui/focus.dart';
 import 'package:focusdeck/study.dart';
 import 'package:focusdeck/ui/guide.dart';
 import 'package:focusdeck/glass/surface.dart';
@@ -106,9 +109,20 @@ void main() {
         await checkPage(zh ? '选择教材或大纲' : 'Choose a book or outline');
         final book = zh ? '数学' : 'Mathematics';
         await reveal(book);
+        expect(
+          find.text(zh ? '目录已核实' : 'Verified outline · Suggested topics'),
+          findsWidgets,
+        );
+        if (zh) expect(find.textContaining('部分目录已核实'), findsWidgets);
         await press(tester, book);
         await checkPage(zh ? '年级与科目' : 'Grade and subjects');
         await press(tester, '8');
+        if (zh) {
+          expect(find.textContaining('章\n目录已核实'), findsWidgets);
+          await press(tester, '9');
+          expect(find.textContaining('章\n部分目录已核实'), findsWidgets);
+          await press(tester, '8');
+        }
         await press(tester, zh ? '生成计划' : 'Create my plan');
         await tester.pumpAndSettle();
         final today = zh ? '今日计划' : 'Today’s plan';
@@ -163,6 +177,61 @@ void main() {
       },
     );
   }
+
+  testWidgets('Budget warning and action follow the selected language', (
+    tester,
+  ) async {
+    await onboard(tester, us: true);
+    final deck = tester.widget<Shell>(find.byType(Shell)).deck;
+    deck.skipGuide();
+    deck.putTask('Lab', 20, null);
+    await tester.pumpAndSettle();
+    expect(find.text('20 min over budget'), findsOneWidget);
+    expect(find.text('Rebalance auto tasks'), findsOneWidget);
+    deck.setLanguage('zh');
+    await tester.pumpAndSettle();
+    expect(find.text('超出每日预算 20 分钟'), findsOneWidget);
+    await tester.ensureVisible(find.text('调整自动任务时长'));
+    await press(tester, '调整自动任务时长');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('超出每日预算'), findsNothing);
+    expect(deck.tasks.last.minutes, 20);
+    expect(deck.tasks.plannedMinutes, 90);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'Disabled animations cannot advance the countdown past wall time',
+    (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final raw = await tester.runAsync(
+        () => rootBundle.loadString('assets/curriculum.json'),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      var now = DateTime(2026, 12, 20, 10);
+      final deck = Deck(prefs, Curriculum(prefs, raw!), clock: () => now);
+      addTearDown(deck.dispose);
+      deck.start(minutes: 1);
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: TimerPage(deck, deck.session!))),
+      );
+      expect(find.text('01:00'), findsOneWidget);
+      now = now.add(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text('00:56'), findsOneWidget);
+      now = now.add(const Duration(milliseconds: 55999));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('00:01'), findsOneWidget);
+      now = now.add(const Duration(milliseconds: 1));
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text('00:00'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'First task goes directly to focus, then returns for explicit completion',
@@ -418,7 +487,7 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, 'Nigeria');
     expect(find.textContaining('NERDC curricula'), findsOneWidget);
-    expect(find.text('Study framework'), findsWidgets);
+    expect(find.text('Suggested topics'), findsWidgets);
     expect(find.byType(Image), findsNothing);
     await press(tester, 'Mathematics');
     await press(tester, '12');

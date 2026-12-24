@@ -39,6 +39,31 @@ class _SetupPageState extends State<SetupPage> {
 
   String tr(String en, String zh) => language == 'zh' ? zh : en;
 
+  String credibility(Book book, {int? year}) {
+    final total = year == null
+        ? book.chapters.values.fold<int>(
+            0,
+            (sum, titles) => sum + titles.length,
+          )
+        : book.chapters[year]!.length;
+    final checked = year == null
+        ? book.verifiedCounts.values.fold<int>(0, (sum, n) => sum + n)
+        : book.verifiedCounts[year] ?? 0;
+    if (book.sourceLevel == 'verified' || checked == total) {
+      return tr('Verified directory', '目录已核实');
+    }
+    if (checked > 0) {
+      return tr(
+        'Partly verified directory · Suggested topics',
+        '部分目录已核实 · 含建议主题',
+      );
+    }
+    if (book.sourceLevel == 'verified-outline') {
+      return tr('Verified outline · Suggested topics', '大纲已核实 · 建议主题');
+    }
+    return tr('Suggested topics', '建议主题');
+  }
+
   Future<void> pickDate() async {
     final today = widget.deck.today;
     final date = await showDatePicker(
@@ -303,13 +328,7 @@ class _SetupPageState extends State<SetupPage> {
                         first = book;
                         subjects.add(book);
                       }),
-                      child: _Cover(
-                        book,
-                        i,
-                        book.sourceLevel == 'framework'
-                            ? tr('Study framework', '学习框架')
-                            : tr('Curriculum outline', '课程大纲'),
-                      ),
+                      child: _Cover(book, i, credibility(book)),
                     ),
                   ),
               ],
@@ -355,7 +374,7 @@ class _SetupPageState extends State<SetupPage> {
                     }),
                     title: Text(b.name, style: bodyStyle),
                     subtitle: Text(
-                      '${b.edition} · ${b.chapters[grade]!.length} ${tr("chapters", "章")}',
+                      '${b.edition} · ${b.chapters[grade]!.length} ${tr("chapters", "章")}\n${credibility(b, year: grade)}',
                       style: captionStyle,
                     ),
                   ),

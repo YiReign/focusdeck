@@ -7,9 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'study.dart';
 
-// TODO: Set to https://YOUR-ALTare-HOST/focusdeck-curriculum.json
-// when the US host is ready. Empty disables requests.
-const defaultCurriculumUrl = '';
+const defaultCurriculumUrl =
+    'https://yiregin.go.altare.global/curriculum/focusdeck-curriculum.json';
 
 class Region {
   const Region(this.name, this.chineseName, this.firstGrade, this.lastGrade);
@@ -55,6 +54,7 @@ class Book {
     required this.regionSource,
     required this.source,
     required this.sourceLevel,
+    this.verifiedCounts = const {},
   });
   final String id;
   final String name;
@@ -62,6 +62,8 @@ class Book {
   final String regionSource;
   final String source;
   final String sourceLevel;
+  // A framework can contain checked volumes for only some grades or terms.
+  final Map<int, int> verifiedCounts;
   final Map<int, List<String>> chapters;
 
   Subject subject(int grade, {String instance = ''}) => Subject(
@@ -110,7 +112,11 @@ Catalog parseCatalog(String raw) {
         throw const FormatException('Invalid or duplicate book');
       }
       final level = field(row['sourceLevel']);
-      if (level != 'verified-outline' && level != 'framework') {
+      if (!const {
+        'verified',
+        'verified-outline',
+        'framework',
+      }.contains(level)) {
         throw const FormatException('Invalid source level');
       }
       final chapters = <int, List<String>>{};
@@ -121,6 +127,26 @@ Catalog parseCatalog(String raw) {
         }
         chapters[grade] = titles.map(field).toList();
       }
+      final checked = <int, Set<int>>{};
+      for (final volume in row['volumes'] ?? const []) {
+        if (volume['sourceLevel'] != 'verified') continue;
+        final grade = volume['grade'];
+        final start = volume['offset'];
+        final count = volume['count'];
+        if (grade is! int ||
+            !chapters.containsKey(grade) ||
+            start is! int ||
+            start < 0 ||
+            count is! int ||
+            count < 1 ||
+            start + count > chapters[grade]!.length) {
+          throw const FormatException('Invalid verified volume');
+        }
+        final indices = checked.putIfAbsent(grade, () => <int>{});
+        for (var i = start; i < start + count; i++) {
+          indices.add(i);
+        }
+      }
       books.add(
         Book(
           id,
@@ -130,6 +156,9 @@ Catalog parseCatalog(String raw) {
           regionSource: regionSource,
           source: field(row['source']),
           sourceLevel: level,
+          verifiedCounts: checked.map(
+            (grade, indices) => MapEntry(grade, indices.length),
+          ),
         ),
       );
     }
@@ -176,9 +205,15 @@ enum CatalogStatus { bundled, cached, fetching, updated, offline }
 class Curriculum extends ChangeNotifier {
   Curriculum(this._prefs, String asset, {this.fetch = downloadCatalog})
     : bundled = parseCatalog(asset),
-      url = _prefs.getString(_urlKey) ?? defaultCurriculumUrl {
+      url = switch (_prefs.getString(_urlKey)?.trim()) {
+        null || '' => defaultCurriculumUrl,
+        _disabled => '',
+        final saved => saved,
+      } {
     _local();
   }
+  // Distinguish a new opt-out from an empty URL saved before sync shipped.
+  static const _disabled = 'disabled';
   static const _urlKey = 'focusdeck.curriculum.url';
   static const _cacheKey = 'focusdeck.curriculum.cache';
   final SharedPreferences _prefs;
@@ -207,7 +242,9 @@ class Curriculum extends ChangeNotifier {
   Future<bool> configure(String value) async {
     if (value.isNotEmpty && !validUrl(value)) return false;
     try {
-      if (!await _prefs.setString(_urlKey, value)) return false;
+      if (!await _prefs.setString(_urlKey, value.isEmpty ? _disabled : value)) {
+        return false;
+      }
     } catch (_) {
       return false;
     }

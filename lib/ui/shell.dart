@@ -33,7 +33,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) deck.refresh();
+    if (state == AppLifecycleState.resumed) deck.refresh(catchingUp: true);
   }
 
   @override

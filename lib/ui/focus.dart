@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
 
 import '../deck.dart';
@@ -90,8 +91,6 @@ class FocusPage extends StatelessWidget {
               .clamp(182.0, 344.0)
               .toDouble(),
           totalMs: duration,
-          remainingMs: duration,
-          ticking: false,
           label: context.tr('Tap a time to start', '点选时长直接开始'),
         ),
         SizedBox(height: compact ? 3 : 10),
@@ -237,7 +236,7 @@ class TimerPage extends StatelessWidget {
             child: SizedBox(
               height: 156,
               child: _Dial(
-                remainingMs: run.remaining(deck.now()),
+                remainingMs: () => run.remaining(deck.now()),
                 totalMs: run.durationMs,
                 ticking: !paused,
                 label: rest
@@ -315,14 +314,14 @@ class TimerPage extends StatelessWidget {
 
 class _Dial extends StatefulWidget {
   const _Dial({
-    required this.remainingMs,
+    this.remainingMs,
     required this.totalMs,
-    required this.ticking,
+    this.ticking = false,
     required this.label,
     this.diameter,
   });
 
-  final int remainingMs;
+  final int Function()? remainingMs;
   final int totalMs;
   final bool ticking;
   final String label;
@@ -333,16 +332,14 @@ class _Dial extends StatefulWidget {
 }
 
 class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
-  late final AnimationController _fraction;
+  late final Ticker _ticker;
+  final _fraction = ValueNotifier<double>(1);
   final _seconds = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
-    _fraction = AnimationController(vsync: this)
-      ..addListener(() {
-        _seconds.value = (_fraction.value * widget.totalMs / 1000).ceil();
-      });
+    _ticker = createTicker((_) => _sample());
     _sync();
   }
 
@@ -353,18 +350,23 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
   }
 
   void _sync() {
-    _fraction.value = widget.remainingMs / widget.totalMs;
-    if (widget.ticking && widget.remainingMs > 0) {
-      _fraction.animateBack(
-        0,
-        duration: Duration(milliseconds: widget.remainingMs),
-        curve: Curves.linear,
-      );
-    }
+    _ticker.stop();
+    _sample();
+    if (widget.ticking && _seconds.value > 0) _ticker.start();
+  }
+
+  // Frames only request a repaint. Animation speed and accessibility settings
+  // must never change the wall-clock deadline shared with the session.
+  void _sample() {
+    final ms = widget.remainingMs?.call() ?? widget.totalMs;
+    _fraction.value = ms / widget.totalMs;
+    _seconds.value = (ms + 999) ~/ 1000;
+    if (ms == 0) _ticker.stop();
   }
 
   @override
   void dispose() {
+    _ticker.dispose();
     _fraction.dispose();
     _seconds.dispose();
     super.dispose();
@@ -429,7 +431,7 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
 class _RingPainter extends CustomPainter {
   _RingPainter(this.fraction) : super(repaint: fraction);
 
-  final Animation<double> fraction;
+  final ValueNotifier<double> fraction;
 
   @override
   void paint(Canvas canvas, Size size) {

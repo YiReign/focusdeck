@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:focusdeck/curriculum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/deck.dart';
@@ -133,6 +135,114 @@ void main() {
       expect(deck.completed, 1);
     });
 
+    group('Timer alerts', () {
+      const channel = MethodChannel('focusdeck/timer');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <MethodCall>[];
+      Future<void> flush() => Future<void>.delayed(Duration.zero);
+
+      setUp(() {
+        calls.clear();
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          if (call.method == 'requestPermission') {
+            throw PlatformException(code: 'denied');
+          }
+          return null;
+        });
+      });
+      tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      test(
+        'First start requests once, denial still allows both completion cues',
+        () async {
+          await reopen();
+          expect(calls, isEmpty);
+          final start = time.millisecondsSinceEpoch;
+          deck.start(minutes: 1);
+          await flush();
+          expect(calls.map((c) => c.method), ['requestPermission', 'schedule']);
+          final args = calls.last.arguments as Map;
+          expect(args['focus'], start + 60000);
+          expect(args['rest'], start + 360000);
+          expect(args['focusMessage'], contains('专注'));
+          time = time.add(const Duration(minutes: 1));
+          deck.refresh();
+          deck.refresh();
+          time = time.add(const Duration(minutes: 5));
+          deck.refresh();
+          deck.refresh();
+          await flush();
+          expect(
+            calls.where((c) => c.method == 'elapsed').map((c) => c.arguments),
+            ['focus', 'rest'],
+          );
+          await reopen();
+          deck.start();
+          await flush();
+          expect(
+            calls.where((c) => c.method == 'requestPermission'),
+            hasLength(1),
+          );
+        },
+      );
+
+      test(
+        'Pause, resume, early finish, skip and recovery update pending alerts',
+        () async {
+          deck.start(minutes: 1);
+          await flush();
+          time = time.add(const Duration(seconds: 20));
+          deck.togglePause();
+          await flush();
+          expect(calls.last.method, 'cancel');
+          time = time.add(const Duration(minutes: 3));
+          deck.togglePause();
+          await flush();
+          expect(
+            calls.last.arguments['focus'],
+            time.millisecondsSinceEpoch + 40000,
+          );
+          deck.finishFocus();
+          await flush();
+          expect(calls.last.arguments['focus'], isNull);
+          expect(
+            calls.last.arguments['rest'],
+            time.millisecondsSinceEpoch + Session.breakMs,
+          );
+          deck.leave();
+          await flush();
+          expect(calls.last.method, 'cancel');
+          deck.start(minutes: 1);
+          await flush();
+          time = time.add(const Duration(minutes: 7));
+          await reopen();
+          await flush();
+          expect(deck.session, isNull);
+          expect(calls.last.method, 'cancel');
+          expect(calls.where((c) => c.method == 'elapsed'), isEmpty);
+        },
+      );
+
+      test(
+        'Leaving during the permission prompt cannot revive an alert',
+        () async {
+          final answer = Completer<void>();
+          messenger.setMockMethodCallHandler(channel, (call) async {
+            calls.add(call);
+            if (call.method == 'requestPermission') await answer.future;
+            return null;
+          });
+          deck.start();
+          deck.leave();
+          answer.complete();
+          await flush();
+          expect(calls.map((c) => c.method), ['requestPermission', 'cancel']);
+        },
+      );
+    });
+
     test('专注到时开始休息，回到今日后手动打勾，进度可恢复', () async {
       final task = deck.tasks.last;
       deck.start(task: task);
@@ -226,6 +336,69 @@ void main() {
       expect(deck.focusMs, 180000);
       expect(deck.completed, 0);
     });
+
+    test(
+      'Rebalance trims the last pending auto tasks and survives restart',
+      () async {
+        expect(deck.overBudgetMinutes, 0);
+        final original = deck.tasks;
+        deck.rebalance();
+        expect(deck.tasks.map((t) => t.minutes), [30, 30, 30]);
+        deck.toggle(original.last);
+        deck.putTask('Essay', 35, null);
+        deck.moveTask(3, 0);
+        expect(deck.overBudgetMinutes, 35);
+        deck.rebalance();
+        await reopen();
+        expect(deck.overBudgetMinutes, 0);
+        expect(deck.tasks.map((t) => t.minutes), [35, 25, 30]);
+        expect(deck.tasks.first.manual, isTrue);
+        expect(deck.tasks[1].chapterId, original.first.chapterId);
+        expect(deck.isDone(deck.tasks.last), isTrue);
+        time = shiftDate(time, 1);
+        deck.refresh();
+        expect(deck.tasks.last.carriedOver, isTrue);
+        expect(deck.overBudgetMinutes, 35);
+        deck.rebalance();
+        expect(deck.tasks.last.minutes, 35);
+        expect(deck.tasks.plannedMinutes, 90);
+      },
+    );
+
+    test(
+      'Manual work can exceed the entire budget, even after rebalancing',
+      () {
+        deck.putTask('Project', 110, null);
+        expect(deck.overBudgetMinutes, 110);
+        deck.rebalance();
+        expect(deck.tasks.single.minutes, 110);
+        expect(deck.tasks.any(deck.canTrim), isFalse);
+        expect(deck.overBudgetMinutes, 20);
+        deck.rebalance();
+        expect(deck.tasks.single.topic, 'Project');
+        deck.putTask('Shorter', 15, null, replace: deck.tasks.single);
+        expect(deck.overBudgetMinutes, 0);
+      },
+    );
+
+    test(
+      'Moving the exam closer rearranges the plan before adding a manual task',
+      () {
+        deck.setup('US', 8, [deck.curriculum.books['US']!.first]);
+        expect(deck.tasks.map((t) => t.minutes), [45, 45]);
+        deck.setExam(date: shiftDate(time, 3));
+        expect(deck.tasks.map((t) => t.minutes), [18, 18, 18, 18, 18]);
+        deck.putTask('Make flashcards', 10, null);
+        expect(deck.overBudgetMinutes, 10);
+        deck.rebalance();
+        expect(deck.tasks.map((t) => t.minutes), [18, 18, 18, 18, 8, 10]);
+        final first = deck.tasks.first;
+        deck.toggle(first);
+        deck.toggleChapter(deck.chapterFor(first)!);
+        expect(deck.exam.subjects.single.coverage, 1 / 8);
+        expect(deck.overBudgetMinutes, 0);
+      },
+    );
 
     test('Chapter edits update automatic tasks and survive restart', () async {
       final subject = deck.exam.subjects.first;

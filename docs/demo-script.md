@@ -1,29 +1,26 @@
 # FocusDeck demo script
 
-Target length is 2 minutes 30 seconds. Read only the spoken lines. Start with a fresh demo profile and the bundled catalog.
+**Runtime 2:30.** Read the spoken lines only. Use a clean English demo profile, the bundled catalog and fictional data throughout. Rehearse the date edit with the two dates written down off camera.
 
-| Time | Exact spoken line | On-screen action |
+| Time | Spoken line | On-screen action |
 | --- | --- | --- |
-| 0:00–0:08 | Hi, I'm entering FocusDeck in the Middle/High School division of Cosmo Hacks. | Show **FocusDeck** and **Middle/High School division** over the English **Country or region** screen. |
-| 0:08–0:20 | Imagine your math exam is three weeks away. You have ninety minutes to study today. Which chapter should you start with? | Show a simple caption reading **Math exam in 3 weeks · 90 minutes today**. Fade it out to reveal the region list. |
-| 0:20–0:31 | In FocusDeck, I pick my country and choose a textbook or outline. For this example, I'll pick the United States and the math outline. | Tap **United States**. On **Choose a book or outline**, show the Common Core cover and tap **Mathematics**. |
-| 0:31–0:41 | I'll choose grade eight. See those eight chapters? FocusDeck adds them for me, and I can edit them later. | Tap **8**. Leave only **Mathematics** checked. Point to **8 chapters** and tap **Create my plan**. |
-| 0:41–0:52 | Here's today's plan. I've got two sessions of forty-five minutes each. First up is irrational numbers. | Show **Today’s plan**. Point to **Irrational numbers**, the minutes and the second task. Scroll if needed. |
-| 0:52–1:02 | I can change the time with the pencil. For now, I'll tap Start focus and get straight to work. | Point to the pencil without opening it. Tap **Start focus** on the highlighted task and show the timer counting down. |
-| 1:02–1:12 | The timer keeps the topic on screen. If I need to pause, that time won't count as studying. | Show the topic. Tap **Pause**, hold for a moment, then tap **Resume**. |
-| 1:12–1:23 | I'll cut ahead and end this session early for the demo. Here's the five-minute break. I'll skip it today. | Cut to the same session after at least one full minute of active focus. Tap **End**, show **On break**, then tap **Skip break and return to Today**. |
-| 1:23–1:34 | The timer stopped, but the task is still open. I can study it again or tap Mark done. | Show **Just focused** and **Focus again**. Tap **Mark done** and hold on the updated task count. |
-| 1:34–1:46 | Progress shows my focus time for the last seven days. Down here, I can see my total minutes, one finished task and my streak. | Tap **Progress**. Show **Last 7 days**, then scroll to **Minutes**, **Tasks done** and **Streak**. |
-| 1:46–1:59 | I've been offline this whole time. My plan and progress stay on this device. FocusDeck has no accounts or analytics. | Return to **Today**. Keep the completed task visible and show a small **Offline** caption. |
-| 1:59–2:09 | I can download a new course list later. That's the only time the app needs the internet. | Open the three-dot menu and **Settings**. Point to **Built in** beside **Curriculum URL**, then tap **Back**. |
-| 2:09–2:22 | I directed AI coding assistants, including Muse and Codex, to help write code, tests and documentation. The student data in this demo is fictional. | Show an **AI use** caption with **Muse and Codex/GPT** and **Fictional demo data**. |
-| 2:22–2:30 | Next up, square roots on a number line. That's FocusDeck. Thanks for watching! | Show **Approximate square roots on a number line** on **Today**, then finish on the FocusDeck title. |
+| 0:00–0:08 | Hi, I’m entering FocusDeck in the Middle/High School division of Cosmo Hacks. | Show **FocusDeck** and **Middle/High School division** over **Country or region**. |
+| 0:08–0:20 | Imagine you’ve got ninety minutes tonight and eight math chapters to review. Which ones would you pick if your exam suddenly moved up? | Show **Math exam in 21 days · 90 minutes tonight**. Tap **United States**. |
+| 0:20–0:34 | I’ll pick Mathematics and grade eight. The label tells me the outline was checked, and these are suggested topics. I can change them to match my class. | Hold on **Verified outline · Suggested topics**. Tap **Mathematics**, then **8**. Leave only Mathematics checked. Show **8 chapters**. |
+| 0:34–0:47 | I’ll confirm the exam is three weeks away and I have ninety minutes a day. For tonight, I’ve got two forty-five-minute sessions, starting with irrational numbers. | Point to **Exam date** and **Daily time**. Tap **Create my plan**, then **Skip** to dismiss the Today hints. Show both rows and the countdown. |
+| 0:47–1:07 | Now my teacher moves the exam up. I’ll change just the date to three days from today. Watch what happens when I save. I still have ninety minutes, but now I’ll cover five topics, with eighteen minutes for each one. | **One continuous live take.** Tap the countdown, scroll to **Exam date**, move the wheels to today plus three days, tap **Save date**, then **Back**. Show **3 days** and scroll through the five rows. Overlay **2 × 45 → 5 × 18**. |
+| 1:07–1:21 | I also promised a friend I’d make flashcards. I’ll add ten minutes for that. Now the plan is ten minutes over budget. | Tap **Add task**. Enter **Make flashcards**, replace the duration with **10** and tap **Save**. Show **100 min** and **10 min over budget**. |
+| 1:21–1:35 | One tap brings me back to ninety. The last math session gets shorter, and my ten minutes for flashcards stay put. If I leave those cards unfinished, they carry over tomorrow. | Tap **Rebalance auto tasks**. Show **90 min**, then the last math row at **8 min** and **Make flashcards** at **10 min**. Scroll back up. |
+| 1:35–1:45 | I can start right from the first task. The timer alerts me when it’s time to take a break and when it’s time to return. | Tap **Start focus**. Handle the notification prompt if shown. Show **Irrational numbers** on the running timer. |
+| 1:45–1:58 | I’ve cut ahead and ended the session early. I’ll skip the break. I finished this task, and I’m ready to mark the whole chapter finished too. | Cut to the same session after at least one minute. Tap **End**, **Skip break and return to Today**, **Mark done**, then **Finished**. |
+| 1:58–2:09 | Progress shows one of eight chapters finished. I can see what I’ve covered alongside the time I spent studying. My records stay on this device. | Tap **Progress**. Show **Last 7 days** and scroll to **Chapter coverage** and **Mathematics 1/8**. |
+| 2:09–2:23 | I directed AI coding assistants, including Muse and Codex, to help with code, tests, design, curriculum outlines, translations and documentation. All the student data in this demo is fictional. | Show **AI use · Muse and Codex/GPT** and **Fictional demo data**. Keep the disclosure audible. |
+| 2:23–2:30 | The exam moved. I still have a plan for tonight. That’s FocusDeck. Thanks for watching! | Return to **Today**. Hold on the next task, then show the title card. |
 
-## Recording checklist
+## Recording checks
 
-- [ ] State the **Middle/High School division** in the first spoken line. Omitting it at the start costs prize eligibility.
-- [ ] Use only fictional demo data. Hide notifications, names, school details, personal links and any other personal information.
-- [ ] Show the English UI. Use a fresh demo profile with the default exam and no previous activity.
-- [ ] Turn off Wi-Fi and mobile data before recording. Leave **Curriculum URL** empty throughout.
-- [ ] Record at least one full minute of active focus so **Minutes** shows a whole minute. Cut the wait at 1:12 and keep the spoken cue about the cut.
-- [ ] Check that the AI disclosure is audible and the final video runs under three minutes, including the closing card.
+- [ ] Keep the division in the very first spoken line. Hide personal notifications, real names and school details.
+- [ ] Start offline on a fresh demo profile to use the bundled chapters. Leave the default sync setting intact.
+- [ ] Record the full 20-second date change live. Check that the five rows and 90-minute total are legible.
+- [ ] Cut the waiting time during focus only. Keep the spoken cue about the cut and the AI disclosure.
+- [ ] Watch the exported video with sound and verify 2:30 including the closing card.

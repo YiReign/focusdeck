@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'curriculum.dart';
 import 'session.dart';
 import 'study.dart';
+import 'timer_alerts.dart';
 
 class Deck extends ChangeNotifier {
   Deck(this._prefs, this.curriculum, {DateTime Function()? clock})
@@ -54,7 +55,7 @@ class Deck extends ChangeNotifier {
       }
       if (data['version'] != _schema && today == dateOnly(now())) _save();
     }
-    refresh();
+    refresh(catchingUp: true);
   }
 
   static const _key = 'focusdeck.study.v1';
@@ -86,6 +87,7 @@ class Deck extends ChangeNotifier {
   final Map<String, int> dailyMs = {};
   final Map<String, Set<String>> _done = {};
   Timer? _alarm;
+  late final _alerts = TimerAlerts(_prefs);
   bool _disposed = false;
   bool saveFailed = false;
   bool _writing = false;
@@ -116,6 +118,30 @@ class Deck extends ChangeNotifier {
         if (plan.containsKey(id)) plan.remove(id)!,
       ...plan.values,
     ];
+  }
+
+  int get overBudgetMinutes => tasks.overBudgetMinutes(exam.minutes);
+
+  bool canTrim(StudyTask task) => !task.manual && !isDone(task);
+
+  // Keep the student's ordering and shorten the last unfinished blocks first.
+  void rebalance() {
+    final plan = tasks;
+    var excess = plan.overBudgetMinutes(exam.minutes);
+    if (excess == 0) return;
+    for (final task in plan.reversed.where(canTrim)) {
+      if (task.minutes > excess) {
+        _edits[task.id] = task.copyWith(minutes: task.minutes - excess);
+        break;
+      }
+      _edits.remove(task.id);
+      _removed.add(task.id);
+      _order.remove(task.id);
+      if (task.id == recentTaskId) recentTaskId = null;
+      excess -= task.minutes;
+      if (excess == 0) break;
+    }
+    _changed();
   }
 
   void _rollOver(DateTime date) {
@@ -370,6 +396,7 @@ class Deck extends ChangeNotifier {
       taskId: task?.id,
       topic: task?.topic ?? '',
     )..sinceMs = time.millisecondsSinceEpoch;
+    _alerts.sync(session, language, started: true);
     _changed();
   }
 
@@ -379,17 +406,26 @@ class Deck extends ChangeNotifier {
     final time = now();
     if (run.sinceMs == null) {
       run.sinceMs = time.millisecondsSinceEpoch;
+    } else if (run.remaining(time) == 0) {
+      refresh();
+      return;
     } else {
       run.settle(time, dailyMs);
-      if (run.remaining(time) == 0) _finish(run, time);
     }
+    _alerts.sync(run, language);
     _changed();
   }
 
   void finishFocus() {
     final run = session;
     if (run == null || run.stage != Stage.focus) return;
-    _finish(run, now());
+    final time = now();
+    if (run.sinceMs != null && run.remaining(time) == 0) {
+      refresh();
+      return;
+    }
+    _finish(run, time);
+    _alerts.sync(run, language);
     _changed();
   }
 
@@ -414,11 +450,12 @@ class Deck extends ChangeNotifier {
       run.settle(now(), dailyMs);
       session = null;
     }
+    _alerts.sync(null, language);
     _changed();
   }
 
   // A backgrounded timer can pass both deadlines before the next refresh.
-  void refresh() {
+  void refresh({bool catchingUp = false}) {
     final time = now();
     final date = dateOnly(time);
     final newDay = date != today;
@@ -426,14 +463,18 @@ class Deck extends ChangeNotifier {
     final run = session;
     if (run != null && run.sinceMs != null && run.remaining(time) == 0) {
       if (run.stage == Stage.focus) {
-        final end = run.sinceMs! + run.durationMs - run.workedMs;
+        final end = run.deadlineMs!;
         _finish(run, DateTime.fromMillisecondsSinceEpoch(end));
       }
-      if (run.remaining(time) == 0) _returnToPlan(run);
+      final breakOver = run.remaining(time) == 0;
+      if (breakOver) _returnToPlan(run);
+      if (!catchingUp) _alerts.elapsed(breakOver ? Stage.rest : Stage.focus);
       _save();
     } else if (newDay) {
       _save();
     }
+    // Restore pending deadlines on launch/resume without replaying past cues.
+    if (catchingUp && run != null) _alerts.sync(session, language);
     _schedule();
     notifyListeners();
   }

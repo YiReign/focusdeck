@@ -155,6 +155,11 @@ class StudyTask {
   );
 }
 
+extension PlanMinutes on Iterable<StudyTask> {
+  int get plannedMinutes => fold(0, (sum, task) => sum + task.minutes);
+  int overBudgetMinutes(int budget) => math.max(0, plannedMinutes - budget);
+}
+
 // Each subject's scheduled chapters are kept in least-recently-used order.
 // New chapters come first, even if weights, block sizes or completion change.
 class ChapterRotation {

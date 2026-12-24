@@ -1,4 +1,4 @@
-# FocusDeck 1.2.6+9
+# FocusDeck 1.2.7+10
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 
@@ -7,7 +7,7 @@ FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/H
 1. Choose a [country or region](#curriculum-and-sources). Pick a book or outline, then select a grade and one or more subjects. The app draws the covers in Flutter using title, edition, color and linework. The chapter count updates as you choose subjects. Check or edit the exam date and daily study time above **Create my plan**. Tap the button to add editable chapters and open Today.
 2. Tap **Start focus** on the highlighted task. After the break, **Mark done** checks off that task. For a linked chapter, choose **Finished** to complete the chapter too, or **Skip** to keep it in rotation. You can skip the five-step guide at any point. If you skipped course selection, **Choose courses** on Today opens it again. Free focus also works with no subjects.
 3. On **Today**, tap the countdown to set the exam date, available minutes and subject weights. The fictional starter exam is three weeks away with 90 minutes a day. Progress starts at zero.
-4. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. The daily total includes your edits, even when they take you over budget.
+4. Use **Add task** or the pencil on a task to set its title, minutes, subject and position. The arrows move it up or down. Today shows any minutes over budget. **Rebalance auto tasks** shortens or removes unfinished automatic tasks from the end of the list. If manual and completed tasks alone exceed the budget, the warning shows the remaining excess.
 5. **Manage chapters** lets you add, rename, delete or complete whole chapters independently of individual tasks.
 6. Open **Focus** to start 15, 25 or 45 minutes immediately. Choosing a subject is optional. Pause, resume, finish early or skip the break. **Progress** shows seven days of focus, lifetime minutes, completed tasks, your streak and chapter coverage for each subject.
 
@@ -24,6 +24,8 @@ Flutter widget tests cover setup, Today, focus and break timers, and Progress in
 The automatic plan divides the daily budget by subject weight (1–5), rotating subjects when time is short. Each subject advances only when scheduled, covering its remaining chapters before repeating any. The planner increases the number of rounds as the exam approaches. The maximum automatic session drops from 45 to 30 minutes in the last week and to 20 in the final three days.
 
 At local midnight, unfinished tasks you added appear on the new plan as **Carried over**. Completed manual tasks, changes to automatic tasks, custom ordering and deletions stay with the previous day. Chapter changes, exam settings, focus history and completion records persist. A running timer recovers from saved timestamps after a restart. Pauses and breaks are excluded, and focus across midnight is credited to the corresponding dates.
+
+The first timer start requests notification permission on Android 13+ and iOS. Both the focus and break deadlines are scheduled locally. Pausing cancels pending alerts and resuming schedules the remaining time. Foreground sound and vibration work independently of notification permission, subject to device settings. Android uses an inexact alarm when exact alarm access is unavailable, so a sleeping device may deliver an alert late.
 
 ## Liquid glass and device validation
 
@@ -43,7 +45,7 @@ The lens converts physical pixels to logical coordinates at paint time. The mini
 
 The catalog has **16 region choices, 78 subject outlines and 3,647 chapter or topic entries** across 440 subject and grade combinations. Each regional book or framework counts as one subject. China, the United States, the United Kingdom and Other cover grades or years 7–9. The other regions include both lower and upper secondary options. Grades count years of schooling, with the local stages explained during setup.
 
-The book-level `sourceLevel` describes the whole outline. A `verified-outline` cites a published directory or curriculum standard. FocusDeck selects practice topics and suggests year groupings for standards-based outlines. A `framework` contains original study suggestions and may include a separately checked volume. Only the titles and order within a `verified` volume have been checked against its cited directory. The remaining entries inherit the book's level.
+The setup labels reflect each book and update for the selected grade. A partially verified directory still includes suggested topics. The book-level `sourceLevel` describes the whole outline. A `verified-outline` cites a published directory or curriculum standard. FocusDeck selects practice topics and suggests year groupings for standards-based outlines. A `framework` contains original study suggestions and may include a separately checked volume. Only the titles and order within a `verified` volume have been checked against its cited directory. The remaining entries inherit the book's level.
 
 | Region | Coverage | Source and scope |
 | --- | --- | --- |
@@ -97,7 +99,7 @@ All three books retain `framework`. Each checked record in the [catalog](assets/
 The app works offline. It stores settings, chapters, tasks, progress and timer state locally using shared preferences. There are no accounts or analytics. The only optional network request downloads the catalog. Study records stay on the device.
 
 - The bundled [asset](assets/curriculum.json) and [hosting copy](curriculum/focusdeck-curriculum.json) must be byte-identical. Edit the asset, then run `cp assets/curriculum.json curriculum/focusdeck-curriculum.json`.
-- Serve the hosting copy directly over HTTPS as UTF-8 JSON. Set **Settings → Curriculum URL** or configure `defaultCurriculumUrl` in [lib/curriculum.dart](lib/curriculum.dart) for a US deployment. The default is empty. Clearing the field disables downloads.
+- The [default curriculum URL](https://yiregin.go.altare.global/curriculum/focusdeck-curriculum.json) applies to new installs and previously empty settings. Use **Settings → Curriculum URL** to enter another direct HTTPS link to UTF-8 JSON. Clearing and saving the field now explicitly disables downloads across restarts.
 - At startup the app opens the last valid catalog for that URL or the bundled copy, then refreshes in the background. The request has an eight-second timeout and a 1 MiB limit. Redirects, failed downloads and invalid documents leave the local catalog available.
 - Version 1 requires a `regions` array per code and a matching note in `regionSources` for every [supported region](lib/curriculum.dart). The codes are `CN`, `US`, `UK`, `CA`, `AU`, `DE`, `FR`, `JP`, `KR`, `BR`, `MX`, `ID`, `PK`, `NG`, `RU` and `OTHER`. Each book needs a region-unique `id` and `name`, an `edition`, a `source` note, a `sourceLevel` and a `grades` map with a nonempty title list for each supported year. Older four-region caches fall back to the bundled catalog.
 - Downloads update the book picker. Existing courses remain independent so personal edits survive. **Settings → Courses** lets you explicitly replace subjects, chapters and today’s edits after confirmation. Exam settings and past activity are retained.

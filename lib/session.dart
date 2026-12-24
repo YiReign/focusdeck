@@ -28,13 +28,16 @@ class Session {
   int get durationMs =>
       stage == Stage.rest ? breakMs : minutes * Duration.millisecondsPerMinute;
 
-  int remaining(DateTime now) {
+  int? get deadlineMs {
     final start = sinceMs;
-    final run = start == null
-        ? 0
-        : math.max(0, now.millisecondsSinceEpoch - start);
-    final previous = stage == Stage.focus ? workedMs : 0;
-    return math.max(0, durationMs - previous - run);
+    if (start == null) return null;
+    return start + durationMs - (stage == Stage.focus ? workedMs : 0);
+  }
+
+  int remaining(DateTime now) {
+    final end = deadlineMs;
+    if (end == null) return durationMs - workedMs;
+    return math.max(0, end - math.max(sinceMs!, now.millisecondsSinceEpoch));
   }
 
   // A running segment is represented by its timestamp until settled once.

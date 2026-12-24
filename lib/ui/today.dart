@@ -34,7 +34,8 @@ class TodayPage extends StatelessWidget {
 
     final tasks = deck.tasks;
     final done = tasks.where(deck.isDone).toList();
-    final minutes = tasks.fold<int>(0, (sum, t) => sum + t.minutes);
+    final minutes = tasks.plannedMinutes;
+    final excess = tasks.overBudgetMinutes(deck.exam.minutes);
     final next =
         tasks
             .where((t) => t.id == deck.recentTaskId && !deck.isDone(t))
@@ -133,6 +134,29 @@ class TodayPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
           ),
           const SizedBox(height: 12),
+          if (excess > 0) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.tr('$excess min over budget', '超出每日预算 $excess 分钟'),
+                style: sectionStyle,
+              ),
+            ),
+            if (tasks.any(deck.canTrim))
+              PlainAction(
+                context.tr('Rebalance auto tasks', '调整自动任务时长'),
+                onTap: deck.rebalance,
+              )
+            else
+              Text(
+                context.tr(
+                  'Only manual or completed tasks remain. Edit a task or increase your daily time.',
+                  '只剩手动添加或已完成的任务。可编辑任务或增加每日可用时间。',
+                ),
+                style: captionStyle,
+              ),
+            const SizedBox(height: 12),
+          ],
           if (next == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),

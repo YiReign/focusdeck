@@ -19,9 +19,8 @@ void main() {
   });
 
   test('Hosting copy is identical and covers each grade in each region', () {
-    final hosted = File(
-      'curriculum/focusdeck-curriculum.json',
-    ).readAsBytesSync();
+    final hosted = File('curriculum/focusdeck-curriculum.json')
+        .readAsBytesSync();
     expect(hosted, orderedEquals(bytes));
     expect(bytes.length, lessThanOrEqualTo(1024 * 1024));
     final catalog = parseCatalog(raw);
@@ -308,26 +307,22 @@ void main() {
     },
   );
 
-  test(
-    'Remote catalogs must include regional notes, source levels and senior years',
-    () {
-      void rejects(void Function(dynamic) change) {
-        final data = jsonDecode(raw);
-        change(data);
-        expect(() => parseCatalog(jsonEncode(data)), throwsFormatException);
-      }
+  test('Remote catalogs must include regional notes, source levels and senior years', () {
+    void rejects(void Function(dynamic) change) {
+      final data = jsonDecode(raw);
+      change(data);
+      expect(() => parseCatalog(jsonEncode(data)), throwsFormatException);
+    }
 
-      rejects((d) => d['regions'].remove('KR'));
-      rejects((d) => d['regions']['OTHER'] = []);
-      rejects((d) => d['regions']['US'][0]['source'] = '  ');
-      rejects((d) => d['regionSources'].remove('CA'));
-      rejects((d) => d['regions']['OTHER'][0].remove('sourceLevel'));
-      rejects(
-        (d) => d['regions']['JP'][0]['sourceLevel'] = 'verified-textbook',
-      );
-      rejects((d) => d['regions']['DE'][0]['grades'].remove('13'));
-    },
-  );
+    rejects((d) => d['regions'].remove('KR'));
+    rejects((d) => d['regions']['OTHER'] = []);
+    rejects((d) => d['regions']['US'][0]['source'] = '  ');
+    rejects((d) => d['regionSources'].remove('CA'));
+    rejects((d) => d['regions']['OTHER'][0].remove('sourceLevel'));
+    rejects((d) => d['regions']['JP'][0]['sourceLevel'] = 'verified-textbook');
+    rejects((d) => d['regions']['DE'][0]['grades'].remove('13'));
+    rejects((d) => d['regions']['CN'][0]['volumes'][0]['count'] = 999);
+  });
 
   test('Incomplete or duplicate entries cannot replace a good catalog', () {
     final data = jsonDecode(raw);
@@ -340,7 +335,36 @@ void main() {
   });
 
   test(
-    'Offline by default, immediate local data, validated refresh, then cached fallback',
+    'Fresh and legacy empty URLs use the default with immediate offline data',
+    () async {
+      for (final legacy in [false, true]) {
+        if (legacy) await prefs.setString('focusdeck.curriculum.url', '');
+        final response = Completer<String>();
+        final store = Curriculum(
+          prefs,
+          raw,
+          fetch: (uri) {
+            expect(
+              uri.toString(),
+              'https://yiregin.go.altare.global/curriculum/focusdeck-curriculum.json',
+            );
+            return response.future;
+          },
+        );
+        final refresh = store.refresh();
+        expect(store.status, CatalogStatus.fetching);
+        expect(store.books, same(store.bundled));
+        response.complete(updated);
+        await refresh;
+        expect(store.books['US']!.first.name, 'Algebra');
+        store.dispose();
+        await prefs.remove('focusdeck.curriculum.cache');
+      }
+    },
+  );
+
+  test(
+    'Custom URL, validated refresh, cached fallback and explicit opt-out',
     () async {
       final response = Completer<String>();
       var calls = 0;
@@ -353,10 +377,10 @@ void main() {
           return response.future;
         },
       );
-      await store.refresh();
-      expect(calls, 0);
+      expect(store.url, defaultCurriculumUrl);
       expect(await store.configure('http://example.org'), isFalse);
       expect(await store.configure(url), isTrue);
+      expect(calls, 1);
       expect(store.status, CatalogStatus.fetching);
       expect(store.books['US']!.first.name, 'Mathematics');
       response.complete(updated);
@@ -374,6 +398,15 @@ void main() {
       await reopened.configure('');
       expect(reopened.books['US']!.first.name, 'Mathematics');
       reopened.dispose();
+      final disabled = Curriculum(
+        prefs,
+        raw,
+        fetch: (_) => throw StateError('unexpected request'),
+      );
+      await disabled.refresh();
+      expect(disabled.url, isEmpty);
+      expect(disabled.status, CatalogStatus.bundled);
+      disabled.dispose();
     },
   );
 
