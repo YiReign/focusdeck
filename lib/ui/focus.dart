@@ -65,23 +65,26 @@ class FocusPage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(context.tr('Focus', '专注'), style: titleStyle),
-            ),
-            Text(
-              context.tr(
-                '${context.focusLabel(focus)} today',
-                '今日已专注 ${context.focusLabel(focus)}',
+        Padding(
+          padding: pageTitleInsets,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(context.tr('Focus', '专注'), style: titleStyle),
               ),
-              style: captionStyle,
-            ),
-          ],
+              Text(
+                context.tr(
+                  '${context.focusLabel(focus)} today',
+                  '今日已专注 ${context.focusLabel(focus)}',
+                ),
+                style: captionStyle,
+              ),
+            ],
+          ),
         ),
         SizedBox(height: compact ? 10 : 16),
         _Presets(deck),
@@ -205,9 +208,12 @@ class TimerPage extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              rest ? context.tr('Take a break', '休息一下') : subject,
-              style: titleStyle,
+            Padding(
+              padding: pageTitleInsets,
+              child: Heading(
+                rest ? context.tr('Take a break', '休息一下') : subject,
+                large: true,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -223,6 +229,27 @@ class TimerPage extends StatelessWidget {
                     )
                   : run.topic,
               style: type(16, color: muted),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (final stage in Stage.values)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 240),
+                    height: 4,
+                    width: stage == run.stage ? 26 : 16,
+                    margin: const EdgeInsets.only(right: 4),
+                    decoration: BoxDecoration(
+                      color: stage.index <= run.stage.index ? pine : line,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                const SizedBox(width: 4),
+                Text(
+                  '${run.stage.index + 1} / ${Stage.values.length}',
+                  style: captionStyle,
+                ),
+              ],
             ),
           ],
         ),

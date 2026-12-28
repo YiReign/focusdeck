@@ -399,13 +399,14 @@ Future<bool> confirm(
   return result ?? false;
 }
 
-const barHeight = 48.0;
+const cornerButtonSize = 44.0;
+const pageTitleInsets = EdgeInsets.only(right: cornerButtonSize + 12);
 
 EdgeInsets contentInsets(BuildContext context, {required bool flow}) {
   final safe = MediaQuery.paddingOf(context);
   return EdgeInsets.fromLTRB(
     gutter,
-    safe.top + barHeight + 16,
+    safe.top + 16,
     gutter,
     safe.bottom + (flow ? 24 : 110),
   );

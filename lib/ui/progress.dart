@@ -30,7 +30,10 @@ class _ProgressPageState extends State<ProgressPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Heading(context.tr('Progress', '进度'), large: true),
+        Padding(
+          padding: pageTitleInsets,
+          child: Heading(context.tr('Progress', '进度'), large: true),
+        ),
         const SizedBox(height: 22),
         if (total == 0) ...[
           Text(

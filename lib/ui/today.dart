@@ -47,12 +47,20 @@ class TodayPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Heading(
-          context.tr('Today’s plan', '今日计划'),
-          large: true,
-          trailing: guiding
-              ? PlainAction(context.tr('Skip', '跳过'), onTap: deck.skipGuide)
-              : null,
+        Padding(
+          padding: pageTitleInsets,
+          child: Heading(
+            context.tr('Today’s plan', '今日计划'),
+            large: true,
+            trailing: guiding
+                ? PlainAction(context.tr('Skip', '跳过'), onTap: deck.skipGuide)
+                : null,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${context.shortDate(deck.today)}  ${context.weekDay(deck.today)}',
+          style: captionStyle,
         ),
         const SizedBox(height: 16),
         if (guiding) ...[

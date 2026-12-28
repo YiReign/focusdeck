@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/curriculum.dart';
 import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/main.dart';
+import 'package:focusdeck/ui/design.dart' show Copy;
 import 'package:focusdeck/ui/focus.dart';
 import 'package:focusdeck/study.dart';
 import 'package:focusdeck/ui/guide.dart';
@@ -127,13 +128,39 @@ void main() {
         await tester.pumpAndSettle();
         final today = zh ? '今日计划' : 'Today’s plan';
         await checkPage(today);
+        expect(find.text('FocusDeck'), findsNothing);
+        final shell = find.byType(Shell);
+        final date = tester.widget<Shell>(shell).deck.today;
+        final context = tester.element(shell);
+        final subtitle = find.text(
+          '${context.shortDate(date)}  ${context.weekDay(date)}',
+        );
+        final title = tester.getRect(find.text(today));
+        expect(tester.getTopLeft(subtitle).dy, greaterThan(title.bottom));
+        expect(tester.getTopLeft(subtitle).dx, title.left);
+        Rect cornerButton(String tooltip) => tester.getRect(
+          find.ancestor(
+            of: find.byTooltip(tooltip),
+            matching: find.byType(LiquidGlassSurface),
+          ),
+        );
+
+        final more = zh ? '更多' : 'More';
+        final button = cornerButton(more);
+        expect(button.size, const Size.square(44));
+        expect(title.right, lessThan(button.left));
         final start = zh ? '开始专注' : 'Start focus';
         await reveal(start);
+        expect(cornerButton(more), button);
         await checkPage(start);
         await press(tester, start);
         await checkPage(zh ? '专注中' : 'Focusing');
+        expect(find.byTooltip(more), findsNothing);
+        expect(cornerButton(zh ? '退出' : 'Exit'), button);
+        expect(find.text('1 / 2'), findsOneWidget);
         await press(tester, zh ? '结束' : 'End');
         await checkPage(zh ? '休息中' : 'On break');
+        expect(find.text('2 / 2'), findsOneWidget);
         await press(
           tester,
           zh ? '跳过休息，返回今日' : 'Skip break and return to Today',
@@ -147,9 +174,13 @@ void main() {
         await checkPage(today);
         await press(tester, zh ? '专注' : 'Focus');
         await checkPage(zh ? '25 分钟' : '25 min');
+        expect(find.text('FocusDeck'), findsNothing);
+        expect(cornerButton(more), button);
         await press(tester, zh ? '进度' : 'Progress');
         await tester.pumpAndSettle();
         await checkPage(zh ? '近 7 天专注' : 'Last 7 days');
+        expect(find.text('FocusDeck'), findsNothing);
+        expect(cornerButton(more), button);
 
         final days = find.bySemanticsLabel(RegExp(zh ? r'，专注 ' : r' focused$'));
         expect(days, findsNWidgets(7));
@@ -424,7 +455,7 @@ void main() {
   });
 
   testWidgets(
-    'Only two bars or the current popover/sheet may sample the backdrop',
+    'Only the corner button and tabs or the open overlay sample the backdrop',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -450,8 +481,15 @@ void main() {
       }
 
       budget(2);
+      final button = find.ancestor(
+        of: find.byTooltip('More'),
+        matching: find.byType(LiquidGlassSurface),
+      );
+      expect(tester.getSize(button), const Size.square(44));
+      expect(tester.widget<LiquidGlassSurface>(button).radius, 22);
       await tester.tap(find.byTooltip('More'));
       await tester.pumpAndSettle();
+      expect(find.text('Settings'), findsOneWidget);
       budget(1);
       await tester.tapAt(const Offset(16, 420));
       await tester.pumpAndSettle();
@@ -530,6 +568,11 @@ void main() {
     expect(find.text('专注中'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
     await press(tester, '暂停');
+    expect(find.text('已暂停'), findsOneWidget);
+    await tester.tap(find.byTooltip('退出'));
+    await tester.pumpAndSettle();
+    expect(find.text('退出本次专注？'), findsOneWidget);
+    await press(tester, '取消');
     expect(find.text('已暂停'), findsOneWidget);
     await press(tester, '继续');
     await press(tester, '结束');

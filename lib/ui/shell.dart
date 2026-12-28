@@ -69,22 +69,104 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     };
   }
 
+  Future<void> _more() async {
+    final settings = await Navigator.push<bool>(
+      context,
+      GlassOverlay<bool>(
+        context,
+        LiquidGlassSurface(
+          role: GlassRole.menu,
+          radius: 22,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: PlainAction(
+              context.tr('Settings', '设置'),
+              icon: Icons.settings_outlined,
+              color: darkGlass(context) ? const Color(0xffc2fcef) : pine,
+              onTap: () => Navigator.pop(context, true),
+            ),
+          ),
+        ),
+        menu: true,
+      ),
+    );
+    if (settings == true && mounted) openSettings(context, deck);
+  }
+
+  Widget _cornerButton(Session? run) {
+    return LiquidGlassSurface(
+      role: GlassRole.top,
+      radius: cornerButtonSize / 2,
+      child: SizedBox.square(
+        dimension: cornerButtonSize,
+        child: IconButton(
+          tooltip: run == null
+              ? context.tr('More', '更多')
+              : context.tr('Exit', '退出'),
+          icon: Icon(
+            run == null ? Icons.more_horiz_rounded : Icons.close_rounded,
+            color: darkGlass(context) ? Colors.white : ink,
+          ),
+          onPressed: run == null ? _more : _exit,
+        ),
+      ),
+    );
+  }
+
   Widget _content(Session? run) {
     final page = _page(run);
     final insets = contentInsets(context, flow: run != null);
-    return Center(
+    final padding = deck.saveFailed ? insets.copyWith(top: 8) : insets;
+    final scroll = RepaintBoundary(
       key: ValueKey<Object>(run?.stage ?? deck.tab),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
-        child: LayoutBuilder(
-          builder: (context, bounds) => SingleChildScrollView(
-            padding: insets,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: math.max(0.0, bounds.maxHeight - insets.vertical),
-              ),
-              child: page,
+      child: LayoutBuilder(
+        builder: (context, bounds) => SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0.0, bounds.maxHeight - padding.vertical),
             ),
+            child: page,
+          ),
+        ),
+      ),
+    );
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (deck.saveFailed)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: insets.top,
+                        left: gutter,
+                        right: gutter + pageTitleInsets.right,
+                      ),
+                      child: ColoredBox(
+                        color: tint,
+                        child: PlainAction(
+                          context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
+                          onTap: deck.retrySave,
+                        ),
+                      ),
+                    ),
+                  Expanded(child: scroll),
+                ],
+              ),
+              Positioned(
+                top: insets.top,
+                right: gutter,
+                child: _cornerButton(run),
+              ),
+            ],
           ),
         ),
       ),
@@ -118,13 +200,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   CustomPaint(
                     painter: _Backdrop(MediaQuery.paddingOf(context)),
                   ),
-                  RepaintBoundary(child: _content(run)),
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 6,
-                    left: 12,
-                    right: 12,
-                    child: _TopBar(deck, onExit: _exit),
-                  ),
+                  _content(run),
                   if (run == null)
                     Positioned(
                       left: 16,
@@ -134,19 +210,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 490),
                           child: _Tabs(deck),
-                        ),
-                      ),
-                    ),
-                  if (deck.saveFailed)
-                    Positioned(
-                      top: MediaQuery.paddingOf(context).top + barHeight,
-                      left: 0,
-                      right: 0,
-                      child: ColoredBox(
-                        color: tint,
-                        child: PlainAction(
-                          context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
-                          onTap: deck.retrySave,
                         ),
                       ),
                     ),
@@ -160,7 +223,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 }
 
-// Soft pools of color behind the bars give the lens detail to bend even at
+// Soft pools of color behind the controls give the lens detail to bend even at
 // rest. Paint them below the scrolling content so text passes over them.
 class _Backdrop extends CustomPainter {
   const _Backdrop(this.insets);
@@ -189,165 +252,6 @@ class _Backdrop extends CustomPainter {
 
   @override
   bool shouldRepaint(_Backdrop oldDelegate) => oldDelegate.insets != insets;
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar(this.deck, {required this.onExit});
-
-  final Deck deck;
-  final VoidCallback onExit;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = darkGlass(context);
-    final foreground = dark ? Colors.white : ink;
-    final action = dark ? const Color(0xffc2fcef) : pine;
-    final run = deck.session;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 580),
-        child: LiquidGlassSurface(
-          role: GlassRole.top,
-          radius: barHeight / 2,
-          child: Container(
-            height: barHeight,
-            padding: const EdgeInsets.only(left: 16, right: 5),
-            child: run == null
-                ? Row(
-                    children: [
-                      _Mark(action),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        flex: 3,
-                        child: FittedBox(
-                          alignment: Alignment.centerLeft,
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'FocusDeck',
-                            style: type(
-                              18,
-                              color: foreground,
-                              weight: FontWeight.w700,
-                              spacing: -0.7,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: FittedBox(
-                          alignment: Alignment.centerRight,
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '${context.shortDate(deck.today)}  ${context.weekDay(deck.today)}',
-                            style: type(
-                              14,
-                              color: foreground,
-                              weight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton(
-                        tooltip: context.tr('More', '更多'),
-                        icon: Icon(Icons.more_horiz_rounded, color: foreground),
-                        onPressed: () async {
-                          final settings = await Navigator.push<bool>(
-                            context,
-                            GlassOverlay<bool>(
-                              context,
-                              LiquidGlassSurface(
-                                role: GlassRole.menu,
-                                radius: 22,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(6),
-                                  child: PlainAction(
-                                    context.tr('Settings', '设置'),
-                                    icon: Icons.settings_outlined,
-                                    color: action,
-                                    onTap: () => Navigator.pop(context, true),
-                                  ),
-                                ),
-                              ),
-                              menu: true,
-                            ),
-                          );
-                          if (settings == true && context.mounted) {
-                            openSettings(context, deck);
-                          }
-                        },
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      PlainAction(
-                        run.stage == Stage.rest
-                            ? context.tr('Back', '返回')
-                            : context.tr('Exit', '退出'),
-                        icon: Icons.close_rounded,
-                        color: action,
-                        onTap: onExit,
-                      ),
-                      const Spacer(),
-                      for (final stage in Stage.values)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 240),
-                          height: 4,
-                          width: stage == run.stage ? 26 : 16,
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          decoration: BoxDecoration(
-                            color: stage.index <= run.stage.index
-                                ? action
-                                : (dark ? Colors.white24 : line),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      const Spacer(),
-                      SizedBox(
-                        width: 52,
-                        child: Text(
-                          '${run.stage.index + 1} / ${Stage.values.length}',
-                          style: captionStyle.copyWith(color: foreground),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Mark extends StatelessWidget {
-  const _Mark(this.color);
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: 0.22,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 3; i++)
-            Container(
-              width: 5,
-              height: 20.0 - 3.0 * i,
-              margin: const EdgeInsets.symmetric(horizontal: 1),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 1.0 - i * 0.24),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Tabs extends StatelessWidget {
