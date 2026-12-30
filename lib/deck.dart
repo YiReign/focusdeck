@@ -9,10 +9,44 @@ import 'session.dart';
 import 'study.dart';
 import 'timer_alerts.dart';
 
+enum AccentColor {
+  blue(0xFF1E88E5),
+  red(0xFFE53935),
+  green(0xFF43A047),
+  orange(0xFFFB8C00),
+  purple(0xFF8E24AA),
+  pink(0xFFD81B60);
+
+  const AccentColor(this.argb);
+  final int argb;
+}
+
+enum BackgroundColor {
+  white(0xFFFFFFFF),
+  lightGray(0xFFF5F7FA),
+  blueGray(0xFFEEF2F7),
+  beige(0xFFFAF6EF),
+  pinkGray(0xFFFAF1F2),
+  greenGray(0xFFF0F5F0);
+
+  const BackgroundColor(this.argb);
+  final int argb;
+}
+
 class Deck extends ChangeNotifier {
   Deck(this._prefs, this.curriculum, {DateTime Function()? clock})
     : now = clock ?? DateTime.now {
     today = dateOnly(now());
+    final savedAccent = _prefs.get(_accentKey);
+    _accent = AccentColor.values.firstWhere(
+      (color) => color.argb == savedAccent,
+      orElse: () => AccentColor.blue,
+    );
+    final savedBackground = _prefs.get(_backgroundKey);
+    _background = BackgroundColor.values.firstWhere(
+      (color) => color.argb == savedBackground,
+      orElse: () => BackgroundColor.lightGray,
+    );
     final saved = _prefs.getString(_key);
     if (saved == null) {
       exam = Exam.example(today);
@@ -59,6 +93,8 @@ class Deck extends ChangeNotifier {
   }
 
   static const _key = 'focusdeck.study.v1';
+  static const _accentKey = 'accent_color';
+  static const _backgroundKey = 'background_color';
   final SharedPreferences _prefs;
   final Curriculum curriculum;
   static const _schema = 5;
@@ -71,6 +107,10 @@ class Deck extends ChangeNotifier {
       session == null && (_replaying || _guideVersion < _currentGuide);
   bool guide = false;
   bool transparent = true;
+  late AccentColor _accent;
+  AccentColor get accent => _accent;
+  late BackgroundColor _background;
+  BackgroundColor get background => _background;
 
   bool _defaultExamName = true;
   String region = 'CN';
@@ -89,7 +129,10 @@ class Deck extends ChangeNotifier {
   Timer? _alarm;
   late final _alerts = TimerAlerts(_prefs);
   bool _disposed = false;
-  bool saveFailed = false;
+  bool _planSaveFailed = false;
+  final _failedColors = <String>{};
+  final _writingColors = <String>{};
+  bool get saveFailed => _planSaveFailed || _failedColors.isNotEmpty;
   bool _writing = false;
   String? _pending;
 
@@ -161,6 +204,39 @@ class Deck extends ChangeNotifier {
   void setTransparent(bool value) {
     transparent = value;
     _changed();
+  }
+
+  void setAccent(AccentColor color) {
+    if (_accent == color) return;
+    _accent = color;
+    notifyListeners();
+    unawaited(_saveColor(_accentKey));
+  }
+
+  void setBackground(BackgroundColor color) {
+    if (_background == color) return;
+    _background = color;
+    notifyListeners();
+    unawaited(_saveColor(_backgroundKey));
+  }
+
+  // Coalesce rapid taps independently for each preference.
+  Future<void> _saveColor(String key) async {
+    if (!_writingColors.add(key)) return;
+    int current() => key == _accentKey ? _accent.argb : _background.argb;
+    int argb;
+    bool failed;
+    do {
+      argb = current();
+      try {
+        failed = !await _prefs.setInt(key, argb);
+      } catch (_) {
+        failed = true;
+      }
+    } while (argb != current());
+    _writingColors.remove(key);
+    final changed = failed ? _failedColors.add(key) : _failedColors.remove(key);
+    if (!_disposed && changed) notifyListeners();
   }
 
   void replayGuide() {
@@ -535,15 +611,20 @@ class Deck extends ChangeNotifier {
       } catch (_) {
         failed = true;
       }
-      if (failed != saveFailed && !_disposed) {
-        saveFailed = failed;
+      if (failed != _planSaveFailed && !_disposed) {
+        _planSaveFailed = failed;
         notifyListeners();
       }
     }
     _writing = false;
   }
 
-  void retrySave() => _save();
+  void retrySave() {
+    if (_planSaveFailed) _save();
+    for (final key in _failedColors.toList()) {
+      unawaited(_saveColor(key));
+    }
+  }
 
   @override
   void dispose() {

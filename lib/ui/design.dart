@@ -1,19 +1,140 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../deck.dart';
 import '../study.dart';
 import '../glass/motion.dart';
 import '../glass/overlay.dart';
 
-const paper = Color(0xFFF3F6F4);
-const ink = Color(0xFF142B29);
-const muted = Color(0xFF586D69);
-const quiet = Color(0xFF6B7F7B);
-const pine = Color(0xFF006F61);
-const tint = Color(0xFFDDF1EB);
-const line = Color(0x12000000);
-const track = Color(0xFFE2EAE7);
 const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
 const gutter = 22.0;
+
+const panelRadius = 18.0;
+const dialogShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(20)),
+);
+
+const _lightInk = Color(0xFF1A1D21);
+
+Color foregroundOn(Color color) =>
+    color.computeLuminance() > .32 ? _lightInk : Colors.white;
+
+ThemeData focusTheme(
+  Color selected, {
+  BackgroundColor background = BackgroundColor.lightGray,
+  Brightness brightness = Brightness.light,
+}) {
+  final dark = brightness == Brightness.dark;
+  final paper = dark ? const Color(0xFF0F1113) : Color(background.argb);
+  final card = dark ? const Color(0xFF1C1F24) : Colors.white;
+  final ink = dark ? const Color(0xFFF2F4F7) : _lightInk;
+  final muted = dark ? const Color(0xFF9AA3AF) : const Color(0xFF6B7280);
+  final quiet = dark ? const Color(0xFF8994A3) : const Color(0xFF808895);
+  final line = dark ? const Color(0xFF2A2E35) : const Color(0xFFE5E7EB);
+  final track = dark ? const Color(0xFF363C45) : line;
+  final dialog = dark ? card : paper;
+  // Keep the chosen hue and saturation, lifting lightness for dark surfaces.
+  final accent = dark
+      ? HSLColor.fromColor(selected).withLightness(.70).toColor()
+      : selected;
+  final tint = Color.alphaBlend(
+    accent.withValues(alpha: dark ? .14 : .10),
+    card,
+  );
+  final foreground = dark ? _lightInk : foregroundOn(accent);
+  return ThemeData(
+    useMaterial3: true,
+    splashFactory: NoSplash.splashFactory,
+    scaffoldBackgroundColor: paper,
+    primaryColorLight: tint,
+    primaryColorDark: Color.lerp(accent, _lightInk, .16),
+    secondaryHeaderColor: tint,
+    colorScheme: ColorScheme(
+      brightness: brightness,
+      primary: accent,
+      onPrimary: foreground,
+      primaryContainer: tint,
+      onPrimaryContainer: accent,
+      secondary: accent,
+      onSecondary: foreground,
+      secondaryContainer: tint,
+      onSecondaryContainer: accent,
+      surface: card,
+      surfaceTint: Colors.transparent,
+      surfaceContainerLowest: card,
+      surfaceContainerLow: card,
+      surfaceContainer: card,
+      surfaceContainerHigh: card,
+      surfaceContainerHighest: track,
+      onSurface: ink,
+      onSurfaceVariant: muted,
+      outline: quiet,
+      outlineVariant: line,
+      error: accent,
+      onError: foreground,
+    ),
+    dividerColor: line,
+    iconTheme: IconThemeData(color: ink),
+    dialogTheme: DialogThemeData(
+      backgroundColor: dialog,
+      surfaceTintColor: Colors.transparent,
+      shape: dialogShape,
+      elevation: 0,
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: dialog,
+      surfaceTintColor: Colors.transparent,
+      shape: dialogShape,
+      elevation: 0,
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: accent,
+      selectionColor: accent.withValues(alpha: .18),
+      selectionHandleColor: accent,
+    ),
+  );
+}
+
+extension DeckTheme on BuildContext {
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+  Color get paper => Theme.of(this).scaffoldBackgroundColor;
+  Color get card => Theme.of(this).colorScheme.surface;
+  Color get ink => Theme.of(this).colorScheme.onSurface;
+  Color get muted => Theme.of(this).colorScheme.onSurfaceVariant;
+  Color get quiet => Theme.of(this).colorScheme.outline;
+  Color get line => Theme.of(this).colorScheme.outlineVariant;
+  Color get track => Theme.of(this).colorScheme.surfaceContainerHighest;
+  BorderSide get panelBorder => BorderSide(
+    color: MediaQuery.highContrastOf(this) ? muted : line,
+    width: paper == card ? 1 : 0,
+  );
+
+  Color get accent => Theme.of(this).colorScheme.primary;
+  Color get onAccent => Theme.of(this).colorScheme.onPrimary;
+  Color get tint => Theme.of(this).colorScheme.primaryContainer;
+  TextStyle type(
+    double size, {
+    Color? color,
+    FontWeight weight = FontWeight.w500,
+    double spacing = 0,
+    double height = 1.32,
+  }) => TextStyle(
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color ?? ink,
+    letterSpacing: spacing,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  TextStyle get titleStyle =>
+      type(34, weight: FontWeight.w800, spacing: -1, height: 1.18);
+  TextStyle get sectionStyle =>
+      type(20, weight: FontWeight.w700, spacing: -0.4);
+  TextStyle get bodyStyle => type(16, height: 1.5);
+  TextStyle get captionStyle => type(13, color: muted, height: 1.45);
+
+  TextStyle get linkStyle => type(14, color: accent, weight: FontWeight.w600);
+}
 
 extension Copy on BuildContext {
   String tr(String en, String zh) =>
@@ -36,28 +157,6 @@ String clockDigits(int ms) {
   return '${two(seconds ~/ 60)}:${two(seconds % 60)}';
 }
 
-TextStyle type(
-  double size, {
-  Color color = ink,
-  FontWeight weight = FontWeight.w500,
-  double spacing = 0,
-  double height = 1.32,
-}) => TextStyle(
-  fontSize: size,
-  fontWeight: weight,
-  height: height,
-  color: color,
-  letterSpacing: spacing,
-  fontFeatures: const [FontFeature.tabularFigures()],
-);
-
-TextStyle get titleStyle =>
-    type(34, weight: FontWeight.w800, spacing: -1, height: 1.18);
-TextStyle get sectionStyle => type(20, weight: FontWeight.w700, spacing: -0.4);
-TextStyle get bodyStyle => type(16, height: 1.5);
-TextStyle get captionStyle => type(13, color: muted, height: 1.45);
-TextStyle get linkStyle => type(14, color: pine, weight: FontWeight.w600);
-
 class Heading extends StatelessWidget {
   const Heading(this.title, {super.key, this.trailing, this.large = false});
 
@@ -72,7 +171,10 @@ class Heading extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: large ? titleStyle : sectionStyle),
+            child: Text(
+              title,
+              style: large ? context.titleStyle : context.sectionStyle,
+            ),
           ),
         ),
         if (trailing != null) trailing!,
@@ -175,14 +277,14 @@ class ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = secondary ? pine : Colors.white;
+    final color = secondary ? context.accent : context.onAccent;
     return Press(
       onTap: onTap,
       child: Container(
         constraints: BoxConstraints(minHeight: compact ? 44 : 56),
         decoration: BoxDecoration(
-          color: secondary ? tint : pine,
-          borderRadius: BorderRadius.circular(40),
+          color: secondary ? context.tint : context.accent,
+          borderRadius: BorderRadius.circular(compact ? 14 : 16),
         ),
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 10 : 20,
@@ -200,7 +302,7 @@ class ActionButton extends StatelessWidget {
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: type(
+                style: context.type(
                   compact ? 15 : 17,
                   weight: FontWeight.w700,
                   color: color,
@@ -220,9 +322,9 @@ class PlainAction extends StatelessWidget {
     super.key,
     required this.onTap,
     this.icon,
-    this.color = pine,
+    this.color,
   });
-  final Color color;
+  final Color? color;
 
   final String text;
   final VoidCallback onTap;
@@ -230,6 +332,7 @@ class PlainAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = context.linkStyle.copyWith(color: color);
     return Press(
       onTap: onTap,
       child: ConstrainedBox(
@@ -239,15 +342,11 @@ class PlainAction extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[
-              Icon(icon, color: color, size: 18),
+              Icon(icon, color: style.color, size: 18),
               const SizedBox(width: 4),
             ],
             Flexible(
-              child: Text(
-                text,
-                style: linkStyle.copyWith(color: color),
-                textAlign: TextAlign.center,
-              ),
+              child: Text(text, style: style, textAlign: TextAlign.center),
             ),
           ],
         ),
@@ -271,38 +370,27 @@ class RoundIcon extends StatelessWidget {
       child: Container(
         width: 44,
         height: 44,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.78),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white),
-        ),
-        child: Icon(icon, color: ink, size: 22),
+        decoration: BoxDecoration(color: context.paper, shape: BoxShape.circle),
+        child: Icon(icon, color: context.accent, size: 22),
       ),
     );
   }
 }
 
 class Panel extends StatelessWidget {
-  const Panel({
-    super.key,
-    required this.child,
-    this.accent = false,
-    this.radius = 22,
-  });
+  const Panel({super.key, required this.child, this.padding = EdgeInsets.zero});
   final Widget child;
-  final bool accent;
-  final double radius;
+  final EdgeInsetsGeometry padding;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: accent ? tint : Colors.white,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(
-        color: MediaQuery.highContrastOf(context) ? muted : line,
-        width: 0,
-      ),
+  Widget build(BuildContext context) => Material(
+    color: context.card,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(panelRadius),
+      side: context.panelBorder,
     ),
-    child: Material(type: MaterialType.transparency, child: child),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: padding, child: child),
   );
 }
 
@@ -313,27 +401,32 @@ class Rule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Divider(color: line, thickness: 0, height: 1, indent: indent);
+      Divider(color: context.line, thickness: 0, height: 1, indent: indent);
 }
 
-InputDecoration fieldDecoration(String hint, {String? suffix, String? error}) {
+InputDecoration fieldDecoration(
+  BuildContext context,
+  String hint, {
+  String? suffix,
+  String? error,
+}) {
   OutlineInputBorder border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
     borderSide: BorderSide(color: color),
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: type(15, color: quiet),
+    hintStyle: context.type(15, color: context.quiet),
     errorText: error,
     errorMaxLines: 4,
     suffixText: suffix,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: context.card,
     contentPadding: const EdgeInsets.all(16),
-    enabledBorder: border(line),
-    focusedBorder: border(pine),
-    errorBorder: border(pine),
-    focusedErrorBorder: border(pine),
+    enabledBorder: border(context.line),
+    focusedBorder: border(context.accent),
+    errorBorder: border(context.accent),
+    focusedErrorBorder: border(context.accent),
   );
 }
 
@@ -342,27 +435,29 @@ Future<T?> showPanel<T>(BuildContext context, String title, Widget body) {
     context,
     GlassOverlay<T>(
       context,
-      Material(
-        color: paper,
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Heading(
-                title,
-                trailing: RoundIcon(
-                  Icons.close_rounded,
-                  context.tr('Close', '关闭'),
-                  onTap: () => Navigator.pop(context),
+      Builder(
+        builder: (context) => Material(
+          color: Theme.of(context).dialogTheme.backgroundColor,
+          shape: dialogShape,
+          clipBehavior: Clip.antiAlias,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Heading(
+                  title,
+                  trailing: RoundIcon(
+                    Icons.close_rounded,
+                    context.tr('Close', '关闭'),
+                    onTap: () => Navigator.pop(context),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              body,
-            ],
+                const SizedBox(height: 16),
+                body,
+              ],
+            ),
           ),
         ),
       ),
@@ -380,10 +475,8 @@ Future<bool> confirm(
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: paper,
-      surfaceTintColor: Colors.transparent,
-      title: Text(title, style: sectionStyle),
-      content: Text(message, style: bodyStyle),
+      title: Text(title, style: context.sectionStyle),
+      content: Text(message, style: context.bodyStyle),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),

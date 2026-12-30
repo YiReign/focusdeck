@@ -30,7 +30,7 @@ class GuideSteps extends StatelessWidget {
                   height: 4,
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   decoration: BoxDecoration(
-                    color: i < completed ? pine : track,
+                    color: i < completed ? context.accent : context.track,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -41,15 +41,21 @@ class GuideSteps extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (i < completed)
-                        const Icon(Icons.check_rounded, color: pine, size: 14),
+                        Icon(
+                          Icons.check_rounded,
+                          color: context.accent,
+                          size: 14,
+                        ),
                       Text(
                         label,
-                        style: type(
+                        style: context.type(
                           12,
                           weight: i == completed
                               ? FontWeight.w700
                               : FontWeight.w500,
-                          color: i <= completed ? pine : muted,
+                          color: i <= completed
+                              ? context.accent
+                              : context.muted,
                         ),
                       ),
                     ],

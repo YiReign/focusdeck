@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPicker, CupertinoPickerDefaultSelectionOverlay;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -97,116 +98,139 @@ class SettingsPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Heading(context.tr('Settings', '设置'), large: true),
-        _SettingRow(
-          context.tr('Language', '语言'),
-          deck.language == 'zh' ? '中文' : 'English',
-          onTap: () => deck.setLanguage(deck.language == 'zh' ? 'en' : 'zh'),
-        ),
-        _SettingRow(
-          context.tr('Courses', '课程'),
-          '${deck.region} · ${deck.grade}',
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
+        const SizedBox(height: 16),
+        _ThemePicker(deck),
+        const SizedBox(height: 16),
+        Panel(
+          child: Column(
+            children: [
+              _SettingRow(
+                Icons.language_rounded,
+                context.tr('Language', '语言'),
+                deck.language == 'zh' ? '中文' : 'English',
+                onTap: () =>
+                    deck.setLanguage(deck.language == 'zh' ? 'en' : 'zh'),
+              ),
+              const Rule(indent: 48),
+              _SettingRow(
+                Icons.school_outlined,
+                context.tr('Courses', '课程'),
+                '${deck.region} · ${deck.grade}',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
+                ),
+              ),
+              const Rule(indent: 48),
+              _SettingRow(
+                Icons.menu_book_outlined,
+                context.tr('Chapters', '章节'),
+                context.tr('Manage', '管理'),
+                onTap: () => openChapters(context, deck),
+              ),
+              const Rule(indent: 48),
+              _SettingRow(
+                Icons.replay_rounded,
+                context.tr('Replay guide', '重新查看引导'),
+                '',
+                onTap: () {
+                  Navigator.popUntil(context, (route) => route.isFirst);
+                  deck.replayGuide();
+                },
+              ),
+              const Rule(indent: 48),
+              _SyncSettings(deck.curriculum),
+              const Rule(indent: 48),
+              SwitchListTile.adaptive(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                minLeadingWidth: 20,
+                horizontalTitleGap: 12,
+                secondary: Icon(
+                  Icons.layers_outlined,
+                  size: 20,
+                  color: context.muted,
+                ),
+                title: Text(
+                  context.tr('Transparent controls', '透明控件'),
+                  style: context.bodyStyle,
+                ),
+                activeTrackColor: context.accent,
+                inactiveTrackColor: context.track,
+                value: deck.transparent,
+                onChanged: deck.setTransparent,
+              ),
+            ],
           ),
-        ),
-        _SettingRow(
-          context.tr('Chapters', '章节'),
-          context.tr('Manage', '管理'),
-          onTap: () => openChapters(context, deck),
-        ),
-        _SettingRow(
-          context.tr('Replay guide', '重新查看引导'),
-          '',
-          onTap: () {
-            Navigator.popUntil(context, (route) => route.isFirst);
-            deck.replayGuide();
-          },
-        ),
-        _SyncSettings(deck.curriculum),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            context.tr('Transparent controls', '透明控件'),
-            style: bodyStyle,
-          ),
-          value: deck.transparent,
-          onChanged: deck.setTransparent,
         ),
         if (deck.saveFailed)
           PlainAction(
             context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
             onTap: deck.retrySave,
           ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 24),
         Heading(context.tr('Exam', '考试安排')),
-        const SizedBox(height: 13),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17),
-            child: Column(
-              children: [
-                _SettingRow(
+        const SizedBox(height: 12),
+        Panel(
+          child: Column(
+            children: [
+              _SettingRow(
+                Icons.edit_outlined,
+                context.tr('Exam name', '考试名称'),
+                exam.name,
+                onTap: () => showPanel<void>(
+                  context,
                   context.tr('Exam name', '考试名称'),
-                  exam.name,
-                  onTap: () => showPanel<void>(
-                    context,
-                    context.tr('Exam name', '考试名称'),
-                    _FieldEditor(
-                      initial: exam.name,
-                      hint: context.tr('Enter an exam name', '输入考试名称'),
-                      save: (value, _) {
-                        deck.setExam(name: value);
-                        return null;
-                      },
-                    ),
+                  _FieldEditor(
+                    initial: exam.name,
+                    hint: context.tr('Enter an exam name', '输入考试名称'),
+                    save: (value, _) {
+                      deck.setExam(name: value);
+                      return null;
+                    },
                   ),
                 ),
-                const Rule(),
-                _SettingRow(
+              ),
+              const Rule(indent: 48),
+              _SettingRow(
+                Icons.calendar_today_outlined,
+                context.tr('Exam date', '考试日期'),
+                context.longDate(exam.date),
+                onTap: () => showPanel<void>(
+                  context,
                   context.tr('Exam date', '考试日期'),
-                  context.longDate(exam.date),
-                  onTap: () => showPanel<void>(
-                    context,
-                    context.tr('Exam date', '考试日期'),
-                    _DateEditor(deck),
+                  _DateEditor(deck),
+                ),
+              ),
+              const Rule(indent: 48),
+              _SettingRow(
+                Icons.timer_outlined,
+                context.tr('Daily time', '每日可用'),
+                context.tr('${exam.minutes} min', '${exam.minutes} 分钟'),
+                onTap: () => showPanel<void>(
+                  context,
+                  context.tr('Daily study time', '每日可用时间'),
+                  _FieldEditor(
+                    initial: '${exam.minutes}',
+                    hint: context.tr('1 to 1440', '1 到 1440'),
+                    minutes: true,
+                    save: (value, _) {
+                      final minutes = int.tryParse(value);
+                      if (minutes == null || minutes < 1 || minutes > 1440) {
+                        return context.tr(
+                          'Enter a whole number from 1 to 1440',
+                          '请输入 1 到 1440 之间的整数',
+                        );
+                      }
+                      deck.setExam(minutes: minutes);
+                      return null;
+                    },
                   ),
                 ),
-                const Rule(),
-                _SettingRow(
-                  context.tr('Daily time', '每日可用'),
-                  context.tr('${exam.minutes} min', '${exam.minutes} 分钟'),
-                  onTap: () => showPanel<void>(
-                    context,
-                    context.tr('Daily study time', '每日可用时间'),
-                    _FieldEditor(
-                      initial: '${exam.minutes}',
-                      hint: context.tr('1 to 1440', '1 到 1440'),
-                      minutes: true,
-                      save: (value, _) {
-                        final minutes = int.tryParse(value);
-                        if (minutes == null || minutes < 1 || minutes > 1440) {
-                          return context.tr(
-                            'Enter a whole number from 1 to 1440',
-                            '请输入 1 到 1440 之间的整数',
-                          );
-                        }
-                        deck.setExam(minutes: minutes);
-                        return null;
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         Heading(
           context.tr('Subjects', '科目与权重'),
           trailing: PlainAction(
@@ -221,7 +245,7 @@ class SettingsPage extends StatelessWidget {
             'Higher weights (1–5) get more time. Tap a name to edit or remove it.',
             '权重从 1 到 5，数字越大，分配的时间越多。点科目名称可修改或删除。',
           ),
-          style: captionStyle,
+          style: context.captionStyle,
         ),
         const SizedBox(height: 12),
         if (exam.subjects.isEmpty)
@@ -232,65 +256,214 @@ class SettingsPage extends StatelessWidget {
                 'No subjects yet. You can still use free focus.',
                 '还没有科目，仍可使用自由专注。',
               ),
-              style: bodyStyle,
+              style: context.bodyStyle,
             ),
           ),
-        for (final subject in exam.subjects) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
+        if (exam.subjects.isNotEmpty)
+          Panel(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
               children: [
-                Expanded(
-                  child: Press(
-                    onTap: () => _subject(context, subject),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 46),
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              subject.name,
-                              style: type(17, weight: FontWeight.w600),
+                for (final subject in exam.subjects) ...[
+                  if (subject != exam.subjects.first) const Rule(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Press(
+                            onTap: () => _subject(context, subject),
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 46),
+                              child: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      subject.name,
+                                      style: context.bodyStyle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: context.quiet,
+                                    size: 18,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          const Icon(
-                            Icons.chevron_right_rounded,
-                            color: quiet,
-                            size: 18,
+                        ),
+                        const SizedBox(width: 12),
+                        _Weight(
+                          value: subject.weight,
+                          change: (w) => deck.putSubject(
+                            subject.name,
+                            w,
+                            replace: subject,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                _Weight(
-                  value: subject.weight,
-                  change: (w) =>
-                      deck.putSubject(subject.name, w, replace: subject),
-                ),
+                ],
               ],
             ),
           ),
-          const Rule(),
-        ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         Text(
           context.tr(
             'Changes update the automatic plan. Your edited tasks and recorded time stay saved.',
             '更改后会自动更新今日计划，已记录的专注时间会保留。',
           ),
-          style: captionStyle,
+          style: context.captionStyle,
         ),
       ],
     );
   }
 }
 
-class _SettingRow extends StatelessWidget {
-  const _SettingRow(this.title, this.value, {required this.onTap});
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker(this.deck);
 
+  final Deck deck;
+
+  @override
+  Widget build(BuildContext context) {
+    String accentLabel(AccentColor color) => switch (color) {
+      AccentColor.blue => context.tr('Blue', '蓝色'),
+      AccentColor.red => context.tr('Red', '红色'),
+      AccentColor.green => context.tr('Green', '绿色'),
+      AccentColor.orange => context.tr('Orange', '橙色'),
+      AccentColor.purple => context.tr('Purple', '紫色'),
+      AccentColor.pink => context.tr('Pink', '粉色'),
+    };
+
+    String backgroundLabel(BackgroundColor color) => switch (color) {
+      BackgroundColor.white => context.tr('White', '纯白'),
+      BackgroundColor.lightGray => context.tr('Light gray', '浅灰'),
+      BackgroundColor.blueGray => context.tr('Blue gray', '浅蓝灰'),
+      BackgroundColor.beige => context.tr('Beige', '浅米色'),
+      BackgroundColor.pinkGray => context.tr('Pink gray', '浅粉灰'),
+      BackgroundColor.greenGray => context.tr('Green gray', '浅绿灰'),
+    };
+
+    Widget swatch(
+      Color color,
+      String name,
+      bool selected,
+      VoidCallback onTap, {
+      bool outlined = false,
+    }) {
+      return Expanded(
+        child: Press(
+          label: name,
+          selected: selected,
+          onTap: onTap,
+          child: SizedBox(
+            height: 44,
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 36,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? context.accent : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                    border: outlined ? Border.all(color: context.line) : null,
+                  ),
+                  child: selected
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: foregroundOn(color),
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget heading(IconData icon, String title, String value) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.muted),
+          const SizedBox(width: 12),
+          Expanded(child: Text(title, style: context.bodyStyle)),
+          Text(value, style: context.captionStyle),
+        ],
+      ),
+    );
+
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
+      child: Column(
+        children: [
+          heading(
+            Icons.palette_outlined,
+            context.tr('Theme color', '主题色'),
+            accentLabel(deck.accent),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final color in AccentColor.values)
+                swatch(
+                  Color(color.argb),
+                  accentLabel(color),
+                  deck.accent == color,
+                  () => deck.setAccent(color),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Rule(indent: 10),
+          const SizedBox(height: 14),
+          heading(
+            Icons.format_color_fill_outlined,
+            context.tr('Background', '背景'),
+            backgroundLabel(deck.background),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              for (final color in BackgroundColor.values)
+                swatch(
+                  Color(color.argb),
+                  backgroundLabel(color),
+                  deck.background == color,
+                  () => deck.setBackground(color),
+                  outlined: true,
+                ),
+            ],
+          ),
+          if (context.isDark)
+            Text(
+              context.tr('Applies in light mode', '切回浅色模式后生效'),
+              style: context.captionStyle,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow(this.icon, this.title, this.value, {required this.onTap});
+
+  final IconData icon;
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -299,23 +472,26 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Press(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 19),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            Flexible(
-              child: Text(title, style: type(16, weight: FontWeight.w600)),
-            ),
-            const SizedBox(width: 18),
-            Expanded(
-              child: Text(
-                value,
-                style: type(15, color: muted),
-                textAlign: TextAlign.end,
+            Icon(icon, size: 20, color: context.muted),
+            const SizedBox(width: 12),
+            Expanded(child: Text(title, style: context.bodyStyle)),
+            if (value.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  value,
+                  style: context.type(14, color: context.muted),
+                  textAlign: TextAlign.end,
+                ),
               ),
-            ),
+            ],
             const SizedBox(width: 5),
-            const Icon(Icons.chevron_right_rounded, size: 19, color: quiet),
+            Icon(Icons.chevron_right_rounded, size: 19, color: context.quiet),
           ],
         ),
       ),
@@ -344,7 +520,7 @@ class _Weight extends StatelessWidget {
           child: Icon(
             delta > 0 ? Icons.add_rounded : Icons.remove_rounded,
             size: 18,
-            color: pine,
+            color: context.accent,
           ),
         ),
       );
@@ -352,9 +528,8 @@ class _Weight extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: line),
+        color: context.paper,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -364,7 +539,7 @@ class _Weight extends StatelessWidget {
             width: 29,
             child: Text(
               '$value',
-              style: type(17, weight: FontWeight.w700),
+              style: context.type(17, weight: FontWeight.w700),
               textAlign: TextAlign.center,
             ),
           ),
@@ -451,7 +626,7 @@ class _FieldEditorState extends State<_FieldEditor> {
         TextField(
           controller: _controller,
           autofocus: true,
-          style: bodyStyle,
+          style: context.bodyStyle,
           maxLength: widget.minutes ? 4 : (widget.weight == null ? 30 : 14),
           keyboardType: widget.minutes
               ? TextInputType.number
@@ -462,6 +637,7 @@ class _FieldEditorState extends State<_FieldEditor> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _save(),
           decoration: fieldDecoration(
+            context,
             widget.hint,
             error: _error,
             suffix: widget.minutes ? context.tr('min', '分钟') : null,
@@ -472,7 +648,7 @@ class _FieldEditorState extends State<_FieldEditor> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(context.tr('Weight', '权重'), style: bodyStyle),
+              Text(context.tr('Weight', '权重'), style: context.bodyStyle),
               _Weight(
                 value: _weight,
                 change: (w) => setState(() => _weight = w),
@@ -560,6 +736,9 @@ class _DateEditorState extends State<_DateEditor> {
       flex: controller == _years ? 4 : 3,
       child: CupertinoPicker(
         scrollController: controller,
+        selectionOverlay: CupertinoPickerDefaultSelectionOverlay(
+          background: context.accent.withValues(alpha: .10),
+        ),
         itemExtent: 44,
         onSelectedItemChanged: (index) => change(index + offset),
         children: [
@@ -567,7 +746,7 @@ class _DateEditorState extends State<_DateEditor> {
             Center(
               child: Text(
                 '${i + offset}$suffix',
-                style: type(19, weight: FontWeight.w600),
+                style: context.type(19, weight: FontWeight.w600),
               ),
             ),
         ],
@@ -616,7 +795,7 @@ class _DateEditorState extends State<_DateEditor> {
           invalid
               ? context.tr('Choose today or a future date', '请选择今天或之后的日期')
               : '${context.longDate(selected)}  ${context.weekDay(selected)}',
-          style: captionStyle,
+          style: context.captionStyle,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),
@@ -652,6 +831,7 @@ class _SyncSettings extends StatelessWidget {
               : context.tr('Offline · cached', '离线 · 缓存'),
       };
       return _SettingRow(
+        Icons.link_rounded,
         context.tr('Curriculum URL', '课程网址'),
         status,
         onTap: () => _edit(context),
@@ -676,7 +856,7 @@ class _SyncSettings extends StatelessWidget {
                   'Enter a direct HTTPS link to update the book list at startup. Leave blank to use built-in books. Choose courses again to apply new chapters.',
                   '输入 HTTPS 直链，启动时更新书目。留空使用内置书目。重新选择课程可应用新章节。',
                 ),
-                style: captionStyle,
+                style: context.captionStyle,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -685,6 +865,7 @@ class _SyncSettings extends StatelessWidget {
                 autocorrect: false,
                 onChanged: (v) => value = v.trim(),
                 decoration: fieldDecoration(
+                  context,
                   'https://…/focusdeck-curriculum.json',
                   error: error,
                 ),

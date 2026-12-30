@@ -31,11 +31,11 @@ Future<String?> _pickSubject(BuildContext context, Deck deck, String selected) {
                     Expanded(
                       child: Text(
                         name.isEmpty ? context.tr('No subject', '不选科目') : name,
-                        style: bodyStyle,
+                        style: sheetContext.bodyStyle,
                       ),
                     ),
                     if (selected == name)
-                      const Icon(Icons.check_rounded, color: pine),
+                      Icon(Icons.check_rounded, color: sheetContext.accent),
                   ],
                 ),
               ),
@@ -74,14 +74,17 @@ class FocusPage extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: Text(context.tr('Focus', '专注'), style: titleStyle),
+                child: Text(
+                  context.tr('Focus', '专注'),
+                  style: context.titleStyle,
+                ),
               ),
               Text(
                 context.tr(
                   '${context.focusLabel(focus)} today',
                   '今日已专注 ${context.focusLabel(focus)}',
                 ),
-                style: captionStyle,
+                style: context.captionStyle,
               ),
             ],
           ),
@@ -132,8 +135,9 @@ class _Presets extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       height: 52,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        color: ink.withValues(alpha: 0.055),
+        borderRadius: BorderRadius.circular(panelRadius),
+        color: context.card,
+        border: Border.fromBorderSide(context.panelBorder),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -143,15 +147,8 @@ class _Presets extends StatelessWidget {
             count: options.length,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                color: Colors.white,
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x17142B29),
-                    blurRadius: 7,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(14),
+                color: context.tint,
               ),
             ),
           ),
@@ -168,10 +165,12 @@ class _Presets extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           context.tr('$option min', '$option 分钟'),
-                          style: type(
+                          style: context.type(
                             15,
                             weight: FontWeight.w600,
-                            color: deck.preset == option ? pine : muted,
+                            color: deck.preset == option
+                                ? context.accent
+                                : context.muted,
                           ),
                         ),
                       ),
@@ -228,7 +227,7 @@ class TimerPage extends StatelessWidget {
                       '本轮 ${run.minutes} 分钟',
                     )
                   : run.topic,
-              style: type(16, color: muted),
+              style: context.type(16, color: context.muted),
             ),
             const SizedBox(height: 8),
             Row(
@@ -240,14 +239,16 @@ class TimerPage extends StatelessWidget {
                     width: stage == run.stage ? 26 : 16,
                     margin: const EdgeInsets.only(right: 4),
                     decoration: BoxDecoration(
-                      color: stage.index <= run.stage.index ? pine : line,
+                      color: stage.index <= run.stage.index
+                          ? context.accent
+                          : context.line,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 const SizedBox(width: 4),
                 Text(
                   '${run.stage.index + 1} / ${Stage.values.length}',
-                  style: captionStyle,
+                  style: context.captionStyle,
                 ),
               ],
             ),
@@ -293,7 +294,7 @@ class TimerPage extends StatelessWidget {
                       'A 5-minute break follows this session',
                       '专注结束后休息 5 分钟',
                     ),
-              style: captionStyle,
+              style: context.captionStyle,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
@@ -411,7 +412,12 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
           aspectRatio: 1,
           child: RepaintBoundary(
             child: CustomPaint(
-              painter: _RingPainter(_fraction),
+              painter: _RingPainter(
+                _fraction,
+                context.accent,
+                context.card,
+                context.track,
+              ),
               child: Center(
                 child: FractionallySizedBox(
                   widthFactor: 0.64,
@@ -424,7 +430,7 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
                           valueListenable: _seconds,
                           builder: (context, value, _) => Text(
                             clockDigits(value * 1000),
-                            style: type(
+                            style: context.type(
                               64,
                               weight: FontWeight.w600,
                               spacing: -2.5,
@@ -435,9 +441,9 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
                         const SizedBox(height: 10),
                         Text(
                           widget.label,
-                          style: type(
+                          style: context.type(
                             15,
-                            color: pine,
+                            color: context.accent,
                             weight: FontWeight.w600,
                             spacing: 1,
                           ),
@@ -456,9 +462,11 @@ class _DialState extends State<_Dial> with SingleTickerProviderStateMixin {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.fraction) : super(repaint: fraction);
+  _RingPainter(this.fraction, this.accent, this.face, this.track)
+    : super(repaint: fraction);
 
   final ValueNotifier<double> fraction;
+  final Color accent, face, track;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -466,30 +474,14 @@ class _RingPainter extends CustomPainter {
     final radius = size.shortestSide / 2 - 9;
     final ring = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 8
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFD5E3DE);
-    canvas.drawCircle(
-      center,
-      radius - 6,
-      Paint()..color = const Color(0x80FFFFFF),
-    );
+      ..color = track;
+    canvas.drawCircle(center, radius, Paint()..color = face);
     canvas.drawCircle(center, radius, ring);
     const start = -math.pi / 2;
     final sweep = 2 * math.pi * fraction.value;
-    final ticks = Paint()..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 60; i++) {
-      final angle = start + i * math.pi / 30;
-      final major = i % 5 == 0;
-      ticks.strokeWidth = major ? 2 : 1.2;
-      ticks.color = major ? const Color(0x99586D69) : const Color(0x35586D69);
-      canvas.drawLine(
-        center + Offset.fromDirection(angle, radius - 15),
-        center + Offset.fromDirection(angle, radius - (major ? 24 : 19)),
-        ticks,
-      );
-    }
-    ring.color = pine;
+    ring.color = accent;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       start,
@@ -498,11 +490,14 @@ class _RingPainter extends CustomPainter {
       ring,
     );
     final tip = center + Offset.fromDirection(start + sweep, radius);
-    canvas.drawCircle(tip, 9, Paint()..color = Colors.white);
-    canvas.drawCircle(tip, 6, Paint()..color = pine);
+    canvas.drawCircle(tip, 9, Paint()..color = face);
+    canvas.drawCircle(tip, 6, Paint()..color = accent);
   }
 
   @override
   bool shouldRepaint(_RingPainter oldDelegate) =>
-      oldDelegate.fraction != fraction;
+      oldDelegate.fraction != fraction ||
+      oldDelegate.accent != accent ||
+      oldDelegate.face != face ||
+      oldDelegate.track != track;
 }

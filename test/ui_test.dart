@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:focusdeck/curriculum.dart';
 import 'package:focusdeck/deck.dart';
 import 'package:focusdeck/main.dart';
-import 'package:focusdeck/ui/design.dart' show Copy;
+import 'package:focusdeck/ui/design.dart' show Copy, Panel, Press, dialogShape;
 import 'package:focusdeck/ui/focus.dart';
 import 'package:focusdeck/study.dart';
 import 'package:focusdeck/ui/guide.dart';
@@ -64,6 +64,161 @@ Future<void> onboard(WidgetTester tester, {bool us = false}) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('设置切换主题色只更新强调元素，重启后导航仍使用所选颜色', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await openSetup(tester);
+    await press(tester, 'Skip');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await press(tester, 'Settings');
+    final header = find.text('Theme color');
+    ThemeData theme() => Theme.of(tester.element(header));
+    final initial = theme();
+    expect(initial.colorScheme.primary, Color(AccentColor.blue.argb));
+    final red = find.byWidgetPredicate((w) => w is Press && w.label == 'Red');
+    expect(tester.getSize(red).width, greaterThanOrEqualTo(44));
+    await tester.tap(red);
+    await tester.pumpAndSettle();
+
+    final selected = Color(AccentColor.red.argb);
+    expect(tester.widget<Press>(red).selected, isTrue);
+    expect(tester.widget<Text>(find.text('Back')).style!.color, selected);
+    expect(theme().colorScheme.primary, selected);
+    expect(
+      theme().colorScheme.primaryContainer,
+      isNot(initial.colorScheme.primaryContainer),
+    );
+    expect(theme().scaffoldBackgroundColor, const Color(0xFFF5F7FA));
+    expect(theme().colorScheme.surface, Colors.white);
+    expect(theme().colorScheme.onSurface, initial.colorScheme.onSurface);
+    expect(
+      theme().colorScheme.outlineVariant,
+      initial.colorScheme.outlineVariant,
+    );
+    await press(tester, 'Back');
+    await tester.pumpAndSettle();
+    Color? todayColor() =>
+        tester.widget<Icon>(find.byIcon(Icons.today_outlined)).color;
+    expect(todayColor(), selected);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await openSetup(tester);
+    expect(todayColor(), selected);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('纯白背景保留卡片描边，系统切换和重启保留浅色背景与强调色', (tester) async {
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    await openSetup(tester);
+    await press(tester, 'Skip');
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await press(tester, 'Settings');
+    await tester.pumpAndSettle();
+
+    ThemeData theme() => Theme.of(tester.element(find.byType(Scaffold).last));
+    SystemUiOverlayStyle bars() => tester
+        .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+        )
+        .value;
+    Future<void> choose(String name) async {
+      final dot = find.byWidgetPredicate((w) => w is Press && w.label == name);
+      await tester.tap(dot);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Press>(dot).selected, isTrue);
+    }
+
+    expect(find.text('Background'), findsOneWidget);
+    expect(find.text('Light gray'), findsOneWidget);
+    await choose('Purple');
+    final lightScheme = theme().colorScheme;
+    await choose('White');
+    expect(theme().scaffoldBackgroundColor, Colors.white);
+    expect(theme().colorScheme, lightScheme);
+    final panel = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(Panel).first,
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(panel.color, Colors.white);
+    final border = (panel.shape! as RoundedRectangleBorder).side;
+    expect(border.width, greaterThan(0));
+    expect(border.color, const Color(0xFFE5E7EB));
+
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    final dark = theme().colorScheme;
+    expect(dark.brightness, Brightness.dark);
+    expect(theme().scaffoldBackgroundColor, const Color(0xFF0F1113));
+    expect(dark.surface, const Color(0xFF1C1F24));
+    expect(dark.onSurface, const Color(0xFFF2F4F7));
+    expect(dark.onSurfaceVariant, const Color(0xFF9AA3AF));
+    expect(dark.outlineVariant, const Color(0xFF2A2E35));
+    expect(bars().statusBarIconBrightness, Brightness.light);
+    expect(
+      HSLColor.fromColor(dark.primary).hue,
+      closeTo(HSLColor.fromColor(Color(AccentColor.purple.argb)).hue, 1),
+    );
+    await choose('Beige');
+    expect(theme().scaffoldBackgroundColor, const Color(0xFF0F1113));
+    expect(theme().colorScheme, dark);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await openSetup(tester);
+    expect(theme().colorScheme, dark);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.today_outlined)).color,
+      dark.primary,
+    );
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(theme().scaffoldBackgroundColor, const Color(0xFFFAF6EF));
+    expect(theme().colorScheme, lightScheme);
+    expect(bars().statusBarIconBrightness, Brightness.dark);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('引导与已打开的任务编辑器跟随系统亮度', (tester) async {
+    final dispatcher = tester.platformDispatcher;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
+    SharedPreferences.setMockInitialValues({'background_color': 0xFFEEF2F7});
+    await openSetup(tester);
+    expect(
+      tester.widget<Text>(find.text('FocusDeck')).style!.color,
+      const Color(0xFFF2F4F7),
+    );
+    await press(tester, 'Skip');
+    await press(tester, 'Add task');
+    await tester.pumpAndSettle();
+    final editor = find.byWidgetPredicate(
+      (w) => w is Material && w.shape == dialogShape,
+    );
+    expect(tester.widget<Material>(editor).color, const Color(0xFF1C1F24));
+    await tester.enterText(find.byType(TextField).first, 'Review');
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(tester.widget<Material>(editor).color, const Color(0xFFEEF2F7));
+    expect(find.text('Review'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField).first)
+          .decoration!
+          .fillColor,
+      Colors.white,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   for (final zh in [false, true]) {
     testWidgets(

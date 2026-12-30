@@ -96,7 +96,10 @@ class _SetupPageState extends State<SetupPage> {
     final selected = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text(tr('Daily study time', '每日可用时间'), style: sectionStyle),
+        title: Text(
+          tr('Daily study time', '每日可用时间'),
+          style: context.sectionStyle,
+        ),
         children: [
           for (final value in choices)
             RadioMenuButton<int>(
@@ -162,45 +165,36 @@ class _SetupPageState extends State<SetupPage> {
           if (!popped && step > 1) back();
         },
         child: Scaffold(
-          body: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.topLeft,
-                radius: 1.1,
-                colors: [Color(0xffd4eee6), paper],
-              ),
-            ),
-            child: SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 540),
-                  child: Column(
-                    children: [
-                      _header(initial),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, bounds) {
-                            final pinned = step == 3 && bounds.maxHeight >= 380;
-                            return Column(
-                              children: [
-                                Expanded(child: _choices(pinned)),
-                                if (pinned)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      gutter,
-                                      8,
-                                      gutter,
-                                      16,
-                                    ),
-                                    child: _summary(context),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Column(
+                  children: [
+                    _header(initial),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, bounds) {
+                          final pinned = step == 3 && bounds.maxHeight >= 380;
+                          return Column(
+                            children: [
+                              Expanded(child: _choices(pinned)),
+                              if (pinned)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    gutter,
+                                    8,
+                                    gutter,
+                                    16,
                                   ),
-                              ],
-                            );
-                          },
-                        ),
+                                  child: _summary(context),
+                                ),
+                            ],
+                          );
+                        },
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -218,6 +212,7 @@ class _SetupPageState extends State<SetupPage> {
           children: [
             if (step > 1 || !initial)
               IconButton(
+                color: context.accent,
                 onPressed: back,
                 tooltip: tr('Back', '返回'),
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -228,7 +223,7 @@ class _SetupPageState extends State<SetupPage> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'FocusDeck',
-                  style: type(17, weight: FontWeight.w700),
+                  style: context.type(17, weight: FontWeight.w700),
                 ),
               ),
             ),
@@ -276,9 +271,9 @@ class _SetupPageState extends State<SetupPage> {
               'Find your textbooks and build today’s plan.',
               '找到正在用的教材，生成今日计划。',
             ),
-            style: bodyStyle,
+            style: context.type(15, color: context.muted),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Panel(
             child: Column(
               children: [
@@ -288,11 +283,12 @@ class _SetupPageState extends State<SetupPage> {
                   ListTile(
                     title: Text(
                       tr(info.name, info.chineseName),
-                      style: bodyStyle,
+                      style: context.bodyStyle,
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right_rounded,
-                      color: pine,
+                      color: context.quiet,
+                      size: 19,
                     ),
                     onTap: () => setState(() {
                       region = code;
@@ -310,15 +306,15 @@ class _SetupPageState extends State<SetupPage> {
               'Start with one subject. Add more on the next step.',
               '先点一本教材，下一步可添加更多科目。',
             ),
-            style: bodyStyle,
+            style: context.type(15, color: context.muted),
           ),
           const SizedBox(height: 8),
-          Text(books.first.regionSource, style: captionStyle),
+          Text(books.first.regionSource, style: context.captionStyle),
           const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, bounds) => Wrap(
               spacing: 16,
-              runSpacing: 20,
+              runSpacing: 16,
               children: [
                 for (final (i, book) in books.indexed)
                   SizedBox(
@@ -341,6 +337,12 @@ class _SetupPageState extends State<SetupPage> {
               for (final year in first!.chapters.keys)
                 ChoiceChip(
                   label: Text('$year'),
+                  backgroundColor: context.card,
+                  selectedColor: context.tint,
+                  checkmarkColor: context.accent,
+                  side: BorderSide(
+                    color: year == grade ? context.accent : context.line,
+                  ),
                   selected: year == grade,
                   onSelected: (_) => setState(() => grade = year),
                 ),
@@ -352,7 +354,7 @@ class _SetupPageState extends State<SetupPage> {
               'We’ll add the chapters for this grade. You can edit them later.',
               '将按年级自动添加章节，之后可随时编辑。',
             ),
-            style: captionStyle,
+            style: context.captionStyle,
           ),
           const SizedBox(height: 12),
           Panel(
@@ -372,10 +374,10 @@ class _SetupPageState extends State<SetupPage> {
                         subjects.remove(b);
                       }
                     }),
-                    title: Text(b.name, style: bodyStyle),
+                    title: Text(b.name, style: context.bodyStyle),
                     subtitle: Text(
                       '${b.edition} · ${b.chapters[grade]!.length} ${tr("chapters", "章")}\n${credibility(b, year: grade)}',
-                      style: captionStyle,
+                      style: context.captionStyle,
                     ),
                   ),
                 ],
@@ -385,7 +387,10 @@ class _SetupPageState extends State<SetupPage> {
           for (final b in subjects)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text('${b.name} · ${b.source}', style: captionStyle),
+              child: Text(
+                '${b.name} · ${b.source}',
+                style: context.captionStyle,
+              ),
             ),
           if (!pinned) ...[
             const SizedBox(height: 16),
@@ -404,10 +409,10 @@ class _SetupPageState extends State<SetupPage> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
           children: [
-            Expanded(child: Text(title, style: type(14))),
+            Expanded(child: Text(title, style: context.type(14))),
             const SizedBox(width: 6),
-            Text(value, style: linkStyle),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: pine),
+            Text(value, style: context.linkStyle),
+            Icon(Icons.chevron_right_rounded, size: 18, color: context.quiet),
           ],
         ),
       ),
@@ -442,17 +447,15 @@ class _SetupPageState extends State<SetupPage> {
     );
     return subjects.isEmpty
         ? Panel(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  tr(
-                    'Select at least one subject to create a plan.',
-                    '至少选择一个科目，才能生成计划。',
-                  ),
-                  style: bodyStyle,
+            padding: const EdgeInsets.all(16),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                tr(
+                  'Select at least one subject to create a plan.',
+                  '至少选择一个科目，才能生成计划。',
                 ),
+                style: context.bodyStyle,
               ),
             ),
           )
@@ -460,11 +463,11 @@ class _SetupPageState extends State<SetupPage> {
             onTap: finish,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: pine,
-                borderRadius: BorderRadius.circular(22),
+                color: context.accent,
+                borderRadius: BorderRadius.circular(16),
               ),
               child: SizedBox(
-                height: 62,
+                height: 56,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -473,9 +476,9 @@ class _SetupPageState extends State<SetupPage> {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           tr('Create my plan', '生成计划'),
-                          style: type(
+                          style: context.type(
                             17,
-                            color: Colors.white,
+                            color: context.onAccent,
                             weight: FontWeight.w600,
                           ),
                         ),
@@ -484,12 +487,12 @@ class _SetupPageState extends State<SetupPage> {
                     const SizedBox(width: 10),
                     Text(
                       tr('$count chapters', '$count 章'),
-                      style: type(13, color: Colors.white),
+                      style: context.type(13, color: context.onAccent),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
                       size: 20,
-                      color: Colors.white,
+                      color: context.onAccent,
                     ),
                   ],
                 ),
@@ -499,7 +502,7 @@ class _SetupPageState extends State<SetupPage> {
   }
 }
 
-// Original typographic covers with a recessed spine and fine contour lines.
+// The muted spine colors identify books independently of the app theme.
 class _Cover extends StatelessWidget {
   const _Cover(this.book, this.index, this.kind);
   final String kind;
@@ -509,67 +512,40 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const colors = [
-      Color(0xFF12675F),
-      Color(0xFFB14C36),
-      Color(0xFF385584),
-      Color(0xFF87652E),
-      Color(0xFF684665),
+      Color(0xFF32679D),
+      Color(0xFF526982),
+      Color(0xFF405889),
+      Color(0xFF456D91),
+      Color(0xFF575F83),
     ];
-    final color = colors[index % colors.length];
-    return Container(
-      constraints: const BoxConstraints(minHeight: 183),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.horizontal(
-          left: Radius.circular(5),
-          right: Radius.circular(13),
-        ),
-        gradient: LinearGradient(
-          colors: [
-            color,
-            Color.lerp(color, Colors.white, .19)!,
-            Color.lerp(color, Colors.black, .24)!,
-            color,
-            color,
-          ],
-          stops: const [0, .04, .07, .09, 1],
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x30132F2A),
-            offset: Offset(1, 6),
-            blurRadius: 9,
-          ),
-        ],
-      ),
+    final spine = colors[index % colors.length];
+    final color = context.isDark ? Color.lerp(spine, context.ink, .42)! : spine;
+    return Panel(
       child: Stack(
         children: [
-          for (var i = 0; i < 6; i++)
-            Positioned(
-              right: -26.0 + i * 6,
-              bottom: -52.0 + i * 6,
-              child: Container(
-                width: 135.0 - i * 12,
-                height: 135.0 - i * 12,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white38),
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(19, 22, 9, 75),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: 7,
+            child: ColoredBox(color: color),
+          ),
+          Container(
+            constraints: const BoxConstraints(minHeight: 174),
+            padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Icon(Icons.menu_book_outlined, color: color, size: 24),
+                const SizedBox(height: 12),
                 Text(
                   book.name,
-                  style: type(19, color: Colors.white, weight: FontWeight.w700),
+                  style: context.type(18, weight: FontWeight.w700),
                 ),
-                const SizedBox(height: 8),
-                Text(book.edition, style: type(12, color: Colors.white)),
-                const SizedBox(height: 12),
-                Text(kind, style: type(12, color: Colors.white)),
+                const SizedBox(height: 6),
+                Text(book.edition, style: context.captionStyle),
+                const SizedBox(height: 10),
+                Text(kind, style: context.type(12, color: context.muted)),
               ],
             ),
           ),

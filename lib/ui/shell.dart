@@ -76,13 +76,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         context,
         LiquidGlassSurface(
           role: GlassRole.menu,
-          radius: 22,
+          radius: 20,
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: PlainAction(
               context.tr('Settings', '设置'),
               icon: Icons.settings_outlined,
-              color: darkGlass(context) ? const Color(0xffc2fcef) : pine,
               onTap: () => Navigator.pop(context, true),
             ),
           ),
@@ -105,7 +104,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               : context.tr('Exit', '退出'),
           icon: Icon(
             run == null ? Icons.more_horiz_rounded : Icons.close_rounded,
-            color: darkGlass(context) ? Colors.white : ink,
+            color: context.accent,
           ),
           onPressed: run == null ? _more : _exit,
         ),
@@ -151,7 +150,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                         right: gutter + pageTitleInsets.right,
                       ),
                       child: ColoredBox(
-                        color: tint,
+                        color: context.tint,
                         child: PlainAction(
                           context.tr('Save failed. Tap to retry', '保存失败，点此重试'),
                           onTap: deck.retrySave,
@@ -185,73 +184,29 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             if (!didPop) _exit();
           },
           child: Scaffold(
-            body: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFE6F1EC), paper, Color(0xFFEDF2F0)],
-                  stops: [0, 0.49, 1],
-                ),
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CustomPaint(
-                    painter: _Backdrop(MediaQuery.paddingOf(context)),
-                  ),
-                  _content(run),
-                  if (run == null)
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 12 + MediaQuery.paddingOf(context).bottom,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 490),
-                          child: _Tabs(deck),
-                        ),
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                _content(run),
+                if (run == null)
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 12 + MediaQuery.paddingOf(context).bottom,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 490),
+                        child: _Tabs(deck),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         );
       },
     );
   }
-}
-
-// Soft pools of color behind the controls give the lens detail to bend even at
-// rest. Paint them below the scrolling content so text passes over them.
-class _Backdrop extends CustomPainter {
-  const _Backdrop(this.insets);
-  final EdgeInsets insets;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    void glow(Offset center, double radius, Color color) {
-      final bounds = Rect.fromCircle(center: center, radius: radius);
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
-              .createShader(bounds),
-      );
-    }
-
-    final cx = size.width / 2;
-    final dx = math.min(cx, 250.0);
-    final bottom = size.height - insets.bottom;
-    glow(Offset(cx + dx * .52, insets.top), 128, const Color(0x984fc5b5));
-    glow(Offset(cx - dx * .35, bottom), 138, const Color(0xb04cc6ad));
-    glow(Offset(cx + dx * .80, bottom - 30), 108, const Color(0x88739ecd));
-  }
-
-  @override
-  bool shouldRepaint(_Backdrop oldDelegate) => oldDelegate.insets != insets;
 }
 
 class _Tabs extends StatelessWidget {
@@ -267,7 +222,8 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = items(context);
-    final inactive = darkGlass(context) ? Colors.white : ink;
+    final active = context.accent;
+    final inactive = context.isDark ? context.ink : context.muted;
     return LiquidGlassSurface(
       role: GlassRole.tabs,
       radius: 32,
@@ -283,7 +239,7 @@ class _Tabs extends StatelessWidget {
                 count: tabs.length,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: tint,
+                    color: context.tint,
                     borderRadius: BorderRadius.circular(27),
                   ),
                 ),
@@ -301,7 +257,7 @@ class _Tabs extends StatelessWidget {
                           onTap: () => deck.go(i),
                           child: TweenAnimationBuilder<Color?>(
                             tween: ColorTween(
-                              end: i == deck.tab ? pine : inactive,
+                              end: i == deck.tab ? active : inactive,
                             ),
                             duration: const Duration(milliseconds: 180),
                             builder: (_, color, _) => FittedBox(
@@ -313,7 +269,7 @@ class _Tabs extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     tabs[i].$2,
-                                    style: type(
+                                    style: context.type(
                                       11.5,
                                       color: color,
                                       weight: i == deck.tab

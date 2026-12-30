@@ -43,6 +43,41 @@ void main() {
 
     const key = 'focusdeck.study.v1';
 
+    test('主题色独立保存，缺失或无效时回退到蓝色', () async {
+      expect(deck.accent, AccentColor.blue);
+      await Future<void>.delayed(Duration.zero);
+      final plan = prefs.getString(key);
+      deck.setAccent(AccentColor.green);
+      deck.setAccent(AccentColor.pink);
+      await reopen();
+      expect(deck.accent, AccentColor.pink);
+      expect(prefs.getInt('accent_color'), AccentColor.pink.argb);
+      expect(prefs.getString(key), plan);
+
+      await prefs.setInt('accent_color', 0);
+      await reopen();
+      expect(deck.accent, AccentColor.blue);
+    });
+
+    test('浅色背景独立保存，连续切换保留最后一项，无效值回退到浅灰', () async {
+      expect(deck.background, BackgroundColor.lightGray);
+      await Future<void>.delayed(Duration.zero);
+      final plan = prefs.getString(key);
+      deck.setBackground(BackgroundColor.white);
+      deck.setAccent(AccentColor.purple);
+      deck.setBackground(BackgroundColor.beige);
+      await reopen();
+      expect(deck.background, BackgroundColor.beige);
+      expect(prefs.getInt('background_color'), 0xFFFAF6EF);
+      expect(deck.accent, AccentColor.purple);
+      expect(prefs.getString(key), plan);
+
+      await prefs.setInt('background_color', 0);
+      await reopen();
+      expect(deck.background, BackgroundColor.lightGray);
+      expect(deck.accent, AccentColor.purple);
+    });
+
     Future<void> restoreLegacyPlan() async {
       await Future<void>.delayed(Duration.zero);
       final saved = jsonDecode(prefs.getString(key)!) as Map<String, dynamic>;

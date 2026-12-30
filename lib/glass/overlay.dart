@@ -115,9 +115,10 @@ class GlassOverlay<T> extends PopupRoute<T> {
                                     width: 36,
                                     height: 4,
                                     decoration: BoxDecoration(
-                                      color: darkGlass(context)
-                                          ? Colors.white70
-                                          : Colors.black54,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: .60),
                                       borderRadius: BorderRadius.circular(2),
                                     ),
                                   ),

@@ -54,6 +54,18 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
           Navigator.pop(context);
         }
 
+        // The menu route keeps its items while the system theme can change.
+        DropdownMenuItem<Subject> subjectItem(Subject? value) =>
+            DropdownMenuItem(
+              value: value,
+              child: Builder(
+                builder: (context) => Text(
+                  value?.name ?? context.tr('No subject', '不选科目'),
+                  style: context.bodyStyle,
+                ),
+              ),
+            );
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -61,7 +73,10 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
               initialValue: title,
               autofocus: task == null,
               onChanged: (v) => title = v,
-              decoration: fieldDecoration(context.tr('Task name', '任务名称')),
+              decoration: fieldDecoration(
+                context,
+                context.tr('Task name', '任务名称'),
+              ),
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -70,6 +85,7 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: fieldDecoration(
+                context,
                 context.tr('Duration', '时长'),
                 suffix: context.tr('min', '分钟'),
               ),
@@ -78,11 +94,12 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
             DropdownButtonFormField<Subject>(
               initialValue: subject,
               isExpanded: true,
-              decoration: fieldDecoration(context.tr('Subject', '科目')),
+              elevation: 2,
+              borderRadius: BorderRadius.circular(panelRadius),
+              decoration: fieldDecoration(context, context.tr('Subject', '科目')),
               items: [
-                DropdownMenuItem(child: Text(context.tr('No subject', '不选科目'))),
-                for (final s in deck.exam.subjects)
-                  DropdownMenuItem(value: s, child: Text(s.name)),
+                subjectItem(null),
+                for (final s in deck.exam.subjects) subjectItem(s),
               ],
               onChanged: (value) => update(() => subject = value),
             ),
@@ -95,10 +112,11 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
                         'Position ${position + 1} of $count',
                         '顺序 ${position + 1} / $count',
                       ),
-                      style: bodyStyle,
+                      style: context.bodyStyle,
                     ),
                   ),
                   IconButton(
+                    color: context.accent,
                     tooltip: context.tr('Move up', '上移'),
                     icon: const Icon(Icons.arrow_upward),
                     onPressed: position == 0
@@ -106,6 +124,7 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
                         : () => update(() => position--),
                   ),
                   IconButton(
+                    color: context.accent,
                     tooltip: context.tr('Move down', '下移'),
                     icon: const Icon(Icons.arrow_downward),
                     onPressed: position == count - 1
@@ -114,7 +133,7 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
                   ),
                 ],
               ),
-            if (error != null) Text(error!, style: linkStyle),
+            if (error != null) Text(error!, style: context.linkStyle),
             const SizedBox(height: 16),
             ActionButton(context.tr('Save', '保存'), onTap: save),
             if (task != null)
@@ -153,7 +172,7 @@ void openChapters(BuildContext context, Deck deck) {
               'Finished chapters leave the automatic plan. Tap a title to rename or delete it.',
               '已完成章节不再自动安排。点标题可重命名或删除。',
             ),
-            style: captionStyle,
+            style: context.captionStyle,
           ),
           if (deck.exam.subjects.isEmpty)
             PlainAction(
@@ -172,7 +191,7 @@ void openChapters(BuildContext context, Deck deck) {
               tilePadding: EdgeInsets.zero,
               title: Text(
                 '${s.name}   ${s.completedChapters}/${s.chapters.length}',
-                style: sectionStyle,
+                style: context.sectionStyle,
               ),
               children: [
                 if (s.chapters.isEmpty)
@@ -181,7 +200,7 @@ void openChapters(BuildContext context, Deck deck) {
                       'Add a chapter to schedule it for review.',
                       '添加章节后会自动安排复习。',
                     ),
-                    style: captionStyle,
+                    style: context.captionStyle,
                   ),
                 for (final c in s.chapters)
                   ListTile(
@@ -192,9 +211,16 @@ void openChapters(BuildContext context, Deck deck) {
                     ),
                     title: Text(
                       c.title,
-                      style: type(16, color: c.done ? muted : ink),
+                      style: context.type(
+                        16,
+                        color: c.done ? context.muted : context.ink,
+                      ),
                     ),
-                    trailing: const Icon(Icons.edit_outlined, size: 18),
+                    trailing: Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: context.accent,
+                    ),
                     onTap: () => _editChapter(context, deck, s, c),
                   ),
                 PlainAction(
@@ -231,6 +257,7 @@ void _editChapter(
             autofocus: true,
             onChanged: (v) => update(() => title = v),
             decoration: fieldDecoration(
+              context,
               context.tr('Chapter title', '章节标题'),
               error: title.isNotEmpty && title.trim().isEmpty
                   ? context.tr('Enter a chapter title.', '请输入章节标题。')

@@ -1,4 +1,4 @@
-# FocusDeck 1.2.7+10
+# FocusDeck 1.2.9+12
 
 FocusDeck is a bilingual Flutter study planner for the Cosmo Hacks 2026 Middle/High School division, built around the theme **Tech for Student & Community Life**.
 

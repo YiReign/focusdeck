@@ -13,13 +13,6 @@ import 'ui/shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle.dark.copyWith(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: paper,
-      systemNavigationBarIconBrightness: Brightness.dark,
-    ),
-  );
   unawaited(GlassRuntime.instance.prepare());
   runApp(const FocusDeckApp());
 }
@@ -49,8 +42,9 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
-      final asset = await DefaultAssetBundle.of(context)
-          .loadString('assets/curriculum.json', cache: false);
+      final asset = await DefaultAssetBundle.of(
+        context,
+      ).loadString('assets/curriculum.json', cache: false);
       if (!mounted) return;
       final deck = Deck(prefs, Curriculum(prefs, asset));
       unawaited(deck.curriculum.refresh());
@@ -72,62 +66,68 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
     final deck = _deck;
     return ListenableBuilder(
       listenable: deck ?? const AlwaysStoppedAnimation(null),
-      builder: (_, _) => MaterialApp(
-        builder: (_, child) => GlassPreferences(
-          transparent: deck?.transparent ?? true,
-          child: child!,
-        ),
-        locale: Locale(deck?.language ?? 'en'),
-        supportedLocales: const [Locale('en'), Locale('zh')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        debugShowCheckedModeBanner: false,
-        title: 'FocusDeck',
-        theme: ThemeData(
-          useMaterial3: true,
-          splashFactory: NoSplash.splashFactory,
-          scaffoldBackgroundColor: paper,
-          colorScheme: ColorScheme.fromSeed(seedColor: pine).copyWith(
-            primary: pine,
-            onPrimary: Colors.white,
-            surface: paper,
-            onSurface: ink,
-            error: pine,
-          ),
-          iconTheme: const IconThemeData(color: ink),
-          textSelectionTheme: const TextSelectionThemeData(
-            cursorColor: pine,
-            selectionColor: tint,
-            selectionHandleColor: pine,
-          ),
-        ),
-        home: deck != null
-            ? (deck.needsSetup ? SetupPage(deck) : Shell(deck))
-            : Scaffold(
-                body: Center(
-                  child: _failed
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Could not load your plan · 无法读取计划',
-                              style: bodyStyle,
-                            ),
-                            PlainAction(
-                              'Retry · 重试',
-                              onTap: () {
-                                setState(() => _failed = false);
-                                _load();
-                              },
-                            ),
-                          ],
-                        )
-                      : const CircularProgressIndicator(
-                          color: pine,
-                          strokeWidth: 2,
-                        ),
-                ),
+      builder: (_, _) {
+        final accent = Color((deck?.accent ?? AccentColor.blue).argb);
+        return MaterialApp(
+          builder: (context, child) {
+            final dark = context.isDark;
+            final style = dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark;
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: style.copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: context.paper,
+                systemNavigationBarIconBrightness: dark
+                    ? Brightness.light
+                    : Brightness.dark,
               ),
-      ),
+              child: GlassPreferences(
+                transparent: deck?.transparent ?? true,
+                child: child!,
+              ),
+            );
+          },
+          locale: Locale(deck?.language ?? 'en'),
+          supportedLocales: const [Locale('en'), Locale('zh')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          debugShowCheckedModeBanner: false,
+          title: 'FocusDeck',
+          themeMode: ThemeMode.system,
+          theme: focusTheme(
+            accent,
+            background: deck?.background ?? BackgroundColor.lightGray,
+          ),
+          darkTheme: focusTheme(accent, brightness: Brightness.dark),
+          themeAnimationDuration: Duration.zero,
+          home: deck != null
+              ? (deck.needsSetup ? SetupPage(deck) : Shell(deck))
+              : Builder(
+                  builder: (context) => Scaffold(
+                    body: Center(
+                      child: _failed
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Could not load your plan · 无法读取计划',
+                                  style: context.bodyStyle,
+                                ),
+                                PlainAction(
+                                  'Retry · 重试',
+                                  onTap: () {
+                                    setState(() => _failed = false);
+                                    _load();
+                                  },
+                                ),
+                              ],
+                            )
+                          : const CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 }

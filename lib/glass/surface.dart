@@ -7,10 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'motion.dart';
 import 'runtime.dart';
 
-// The content palette stays independent of the system chrome.
-bool darkGlass(BuildContext context) =>
-    MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-
 enum GlassRole { top, tabs, sheet, menu }
 
 class LiquidGlassSurface extends StatefulWidget {
@@ -56,8 +52,11 @@ class _GlassState extends State<LiquidGlassSurface>
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final dark = darkGlass(context);
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final shadow = dark ? scheme.shadow : scheme.onSurface;
     final corners = BorderRadius.circular(widget.radius);
+    final tokens = _Tokens(dark, widget.role, scheme);
     final runtime = GlassRuntime.instance;
     final route = ModalRoute.of(context);
     final enabled =
@@ -72,14 +71,9 @@ class _GlassState extends State<LiquidGlassSurface>
           borderRadius: corners,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? .20 : .10),
-              offset: const Offset(0, 1),
-              blurRadius: 3,
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? .28 : .14),
-              offset: const Offset(0, 12),
-              blurRadius: 32,
+              color: shadow.withValues(alpha: dark ? .18 : .08),
+              offset: const Offset(0, 4),
+              blurRadius: 16,
             ),
           ],
         ),
@@ -93,17 +87,16 @@ class _GlassState extends State<LiquidGlassSurface>
                   builder: (context, _) {
                     // Only the front route samples the backdrop.
                     final tier = enabled ? runtime.value : GlassTier.solid;
-                    final tokens = _Tokens(dark, widget.role);
                     final p = press.value.clamp(0.0, 1.0);
                     if (tier == GlassTier.solid) {
                       return DecoratedBox(
                         decoration: BoxDecoration(
-                          color: tokens.base,
+                          color: scheme.surface,
                           borderRadius: corners,
                           border: Border.all(
                             color: dark
-                                ? const Color(0x24ffffff)
-                                : const Color(0x12000000),
+                                ? scheme.onSurface.withValues(alpha: .14)
+                                : scheme.outlineVariant,
                             width: 0,
                           ),
                         ),
@@ -155,18 +148,22 @@ class _GlassState extends State<LiquidGlassSurface>
 }
 
 class _Tokens {
-  _Tokens(this.dark, this.role);
+  _Tokens(this.dark, this.role, ColorScheme scheme)
+    : base = Color.alphaBlend(
+        scheme.primary.withValues(alpha: dark ? .05 : .035),
+        scheme.surface,
+      );
   final bool dark;
   final GlassRole role;
-  Color get base => dark ? const Color(0xff202629) : const Color(0xfffcfcfe);
+  final Color base;
   double get opacity => switch (role) {
     GlassRole.tabs => dark ? .72 : .56,
-    GlassRole.top => dark ? .74 : .64,
-    GlassRole.menu => dark ? .76 : .72,
+    GlassRole.top => dark ? .90 : .64,
+    GlassRole.menu => dark ? .90 : .72,
     GlassRole.sheet => dark ? .50 : .46,
   };
   double get saturation => dark ? 1.6 : 1.7;
-  double get specular => dark ? .28 : .50;
+  double get specular => dark ? .22 : .36;
   // Keep the prefilter narrower than the lens displacement. At sigma 13
   // even a full-width edge shift sampled nearly the same color.
   static final blur = ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4);
@@ -278,38 +275,17 @@ class _Rim extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
-    final strength = (tokens.dark ? .45 : 1) * (1 + .08 * press);
-    Color white(double a) =>
-        Colors.white.withValues(alpha: (a * strength).clamp(0, 1));
+    final strength = (tokens.dark ? .32 : 1) * (1 + .08 * press);
     canvas.drawRect(
       bounds,
       Paint()..color = tokens.base.withValues(alpha: tokens.opacity),
     );
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            white(.36),
-            white(0),
-            Colors.black.withValues(alpha: .02),
-            Colors.black.withValues(alpha: .15),
-          ],
-          stops: const [0, .45, .83, 1],
-        ).createShader(bounds),
-    );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(bounds, Radius.circular(radius)).deflate(.8),
+      RRect.fromRectAndRadius(bounds, Radius.circular(radius)).deflate(.6),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [white(.90), white(.16), white(.55)],
-        ).createShader(bounds),
+        ..strokeWidth = 1.2
+        ..color = Colors.white.withValues(alpha: .55 * strength),
     );
   }
 

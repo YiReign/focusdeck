@@ -34,14 +34,14 @@ class _ProgressPageState extends State<ProgressPage> {
           padding: pageTitleInsets,
           child: Heading(context.tr('Progress', '进度'), large: true),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         if (total == 0) ...[
           Text(
             context.tr(
               'Your daily focus time will appear here after a session.',
               '完成一次专注后，这里会显示每天的专注时长。',
             ),
-            style: bodyStyle,
+            style: context.type(15, color: context.muted),
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -53,192 +53,225 @@ class _ProgressPageState extends State<ProgressPage> {
           ),
         ],
         Panel(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(19, 20, 19, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    Text(
-                      context.tr('Last 7 days', '近 7 天专注'),
-                      style: type(16, weight: FontWeight.w700),
-                    ),
-                    Text(
-                      '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
-                      style: captionStyle,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '${total > 0 && total < 60000 ? (total / 1000).ceil() : total ~/ 60000}',
-                        style: type(44, weight: FontWeight.w700, spacing: -1.5),
-                      ),
-                      const SizedBox(width: 7),
-                      Text(
-                        total > 0 && total < 60000
-                            ? context.tr('sec', '秒')
-                            : context.tr('min', '分钟'),
-                        style: type(16, color: muted),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                LayoutBuilder(
-                  builder: (context, bounds) {
-                    const axisWidth = 34.0;
-                    final horizontal =
-                        bounds.maxWidth < axisWidth + 44 * dates.length;
-                    final bars = [
-                      for (final (i, date) in dates.indexed)
-                        _Bar(
-                          horizontal: horizontal,
-                          duration: context.focusLabel(values[i]),
-                          ratio: values[i] / (step * 3 * 60000),
-                          label: i == 6
-                              ? context.tr('Today', '今')
-                              : horizontal
-                              ? context.weekDay(date)
-                              : context.tr(
-                                  context.weekDay(date).substring(0, 1),
-                                  weekdays[date.weekday - 1],
-                                ),
-                          description: context.tr(
-                            '${context.shortDate(date)}, ${context.focusLabel(values[i])} focused',
-                            '${context.shortDate(date)}，专注 ${context.focusLabel(values[i])}',
-                          ),
-                          selected: _selected == i,
-                          onTap: () => setState(() => _selected = i),
-                        ),
-                    ];
-                    if (horizontal) {
-                      return Column(children: bars);
-                    }
-                    return SizedBox(
-                      height: 192,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            bottom: 24,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                for (var i = 3; i >= 0; i--)
-                                  Row(
-                                    children: [
-                                      SizedBox(
-                                        width: axisWidth,
-                                        child: Text(
-                                          '${step * i}',
-                                          style: type(11, color: quiet),
-                                        ),
-                                      ),
-                                      const Expanded(child: Rule()),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Positioned.fill(
-                            top: 7,
-                            left: axisWidth,
-                            child: Row(
-                              children: [
-                                for (final bar in bars) Expanded(child: bar),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 18),
-                const Rule(),
-                const SizedBox(height: 14),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      '${context.shortDate(selected)}  ${context.weekDay(selected)}',
-                      style: captionStyle,
-                    ),
-                    Text(
-                      context.focusLabel(values[_selected]),
-                      style: linkStyle,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 30),
-        Heading(context.tr('All time', '累计进度')),
-        const SizedBox(height: 19),
-        IntrinsicHeight(
-          child: Row(
+          padding: const EdgeInsets.all(16),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Stat(context.tr('Minutes', '专注分钟'), deck.focusMs ~/ 60000),
-              const VerticalDivider(width: 20, thickness: 0, color: line),
-              _Stat(context.tr('Tasks done', '完成任务'), deck.completed),
-              const VerticalDivider(width: 20, thickness: 0, color: line),
-              _Stat(
-                context.tr('Streak', '连续打卡'),
-                deck.streak,
-                unit: context.tr('days', '天'),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                children: [
+                  Text(
+                    context.tr('Last 7 days', '近 7 天专注'),
+                    style: context.type(16, weight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
+                    style: context.captionStyle,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${total > 0 && total < 60000 ? (total / 1000).ceil() : total ~/ 60000}',
+                      style: context.type(
+                        44,
+                        color: context.accent,
+                        weight: FontWeight.w700,
+                        spacing: -1.5,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      total > 0 && total < 60000
+                          ? context.tr('sec', '秒')
+                          : context.tr('min', '分钟'),
+                      style: context.type(16, color: context.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              LayoutBuilder(
+                builder: (context, bounds) {
+                  const axisWidth = 34.0;
+                  final horizontal =
+                      bounds.maxWidth < axisWidth + 44 * dates.length;
+                  final bars = [
+                    for (final (i, date) in dates.indexed)
+                      _Bar(
+                        horizontal: horizontal,
+                        duration: context.focusLabel(values[i]),
+                        ratio: values[i] / (step * 3 * 60000),
+                        label: i == 6
+                            ? context.tr('Today', '今')
+                            : horizontal
+                            ? context.weekDay(date)
+                            : context.tr(
+                                context.weekDay(date).substring(0, 1),
+                                weekdays[date.weekday - 1],
+                              ),
+                        description: context.tr(
+                          '${context.shortDate(date)}, ${context.focusLabel(values[i])} focused',
+                          '${context.shortDate(date)}，专注 ${context.focusLabel(values[i])}',
+                        ),
+                        selected: _selected == i,
+                        onTap: () => setState(() => _selected = i),
+                      ),
+                  ];
+                  if (horizontal) {
+                    return Column(children: bars);
+                  }
+                  return SizedBox(
+                    height: 192,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          bottom: 24,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              for (var i = 3; i >= 0; i--)
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: axisWidth,
+                                      child: Text(
+                                        '${step * i}',
+                                        style: context.type(
+                                          11,
+                                          color: context.quiet,
+                                        ),
+                                      ),
+                                    ),
+                                    const Expanded(child: Rule()),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                        Positioned.fill(
+                          top: 7,
+                          left: axisWidth,
+                          child: Row(
+                            children: [
+                              for (final bar in bars) Expanded(child: bar),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 18),
+              const Rule(),
+              const SizedBox(height: 14),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                children: [
+                  Text(
+                    '${context.shortDate(selected)}  ${context.weekDay(selected)}',
+                    style: context.captionStyle,
+                  ),
+                  Text(
+                    context.focusLabel(values[_selected]),
+                    style: context.linkStyle,
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        const Rule(),
-        const SizedBox(height: 14),
-        Text(
-          context.tr(
-            'Focus or finish a task each day to keep your streak. Pauses and breaks are excluded.',
-            '每天专注或完成一项任务即可打卡。专注时长按实际用时累计，暂停时间不计入。',
+        const SizedBox(height: 24),
+        Heading(context.tr('All time', '累计进度')),
+        const SizedBox(height: 12),
+        Panel(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Stat(context.tr('Minutes', '专注分钟'), deck.focusMs ~/ 60000),
+                    VerticalDivider(
+                      width: 20,
+                      thickness: 0,
+                      color: context.line,
+                    ),
+                    _Stat(context.tr('Tasks done', '完成任务'), deck.completed),
+                    VerticalDivider(
+                      width: 20,
+                      thickness: 0,
+                      color: context.line,
+                    ),
+                    _Stat(
+                      context.tr('Streak', '连续打卡'),
+                      deck.streak,
+                      unit: context.tr('days', '天'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Rule(),
+              const SizedBox(height: 12),
+              Text(
+                context.tr(
+                  'Focus or finish a task each day to keep your streak. Pauses and breaks are excluded.',
+                  '每天专注或完成一项任务即可打卡。专注时长按实际用时累计，暂停时间不计入。',
+                ),
+                style: context.captionStyle,
+              ),
+            ],
           ),
-          style: captionStyle,
         ),
         if (deck.exam.subjects.isNotEmpty) ...[
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
           Heading(context.tr('Chapter coverage', '章节完成进度')),
-          for (final subject in deck.exam.subjects) ...[
-            const SizedBox(height: 16),
-            Row(
+          const SizedBox(height: 12),
+          Panel(
+            padding: const EdgeInsets.all(16),
+            child: Column(
               children: [
-                Expanded(child: Text(subject.name, style: bodyStyle)),
-                const SizedBox(width: 12),
-                Text(
-                  '${subject.completedChapters}/${subject.chapters.length}',
-                  style: linkStyle,
-                ),
+                for (final subject in deck.exam.subjects) ...[
+                  if (subject != deck.exam.subjects.first)
+                    const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(subject.name, style: context.bodyStyle),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${subject.completedChapters}/${subject.chapters.length}',
+                        style: context.linkStyle,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  LinearProgressIndicator(
+                    value: subject.coverage,
+                    minHeight: 4,
+                    color: context.accent,
+                    backgroundColor: context.track,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: subject.coverage,
-              minHeight: 4,
-              color: pine,
-              backgroundColor: track,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ],
+          ),
         ],
       ],
     );
@@ -271,10 +304,10 @@ class _Bar extends StatelessWidget {
       alignment: horizontal ? Alignment.centerLeft : Alignment.center,
       child: Text(
         label,
-        style: type(
+        style: context.type(
           13,
           weight: FontWeight.w600,
-          color: selected ? pine : quiet,
+          color: selected ? context.accent : context.quiet,
         ),
       ),
     );
@@ -289,8 +322,10 @@ class _Bar extends StatelessWidget {
           height: horizontal ? 16 : extent,
           decoration: BoxDecoration(
             color: selected
-                ? pine
-                : (ratio == 0 ? track : const Color(0xFF99C7BB)),
+                ? context.accent
+                : (ratio == 0
+                      ? context.track
+                      : context.accent.withValues(alpha: .38)),
             borderRadius: BorderRadius.circular(7),
           ),
         );
@@ -324,7 +359,9 @@ class _Bar extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: Text(
                           duration,
-                          style: selected ? linkStyle : captionStyle,
+                          style: selected
+                              ? context.linkStyle
+                              : context.captionStyle,
                         ),
                       ),
                     ),
@@ -357,16 +394,25 @@ class _Stat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: captionStyle),
+          Text(label, style: context.captionStyle),
           const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text.rich(
               TextSpan(
                 text: '$value',
-                style: type(30, weight: FontWeight.w700, spacing: -0.7),
+                style: context.type(
+                  30,
+                  color: context.accent,
+                  weight: FontWeight.w700,
+                  spacing: -0.7,
+                ),
                 children: [
-                  if (unit != null) TextSpan(text: ' $unit', style: type(15)),
+                  if (unit != null)
+                    TextSpan(
+                      text: ' $unit',
+                      style: context.type(15, color: context.muted),
+                    ),
                 ],
               ),
             ),
