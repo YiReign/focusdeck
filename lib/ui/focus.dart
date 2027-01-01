@@ -164,7 +164,7 @@ class _Presets extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          context.tr('$option min', '$option 分钟'),
+                          context.minutesLabel(option),
                           style: context.type(
                             15,
                             weight: FontWeight.w600,
@@ -195,6 +195,7 @@ class TimerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final rest = run.stage == Stage.rest;
     final paused = run.sinceMs == null;
+    final breakDuration = context.minutesLabel(5);
     final subject = run.subject.isEmpty
         ? context.tr('Free focus', '自由专注')
         : run.subject;
@@ -218,13 +219,13 @@ class TimerPage extends StatelessWidget {
             Text(
               rest
                   ? context.tr(
-                      '${context.focusLabel(run.workedMs)} focused · 5 min break',
-                      '已专注 ${context.focusLabel(run.workedMs)}，休息 5 分钟',
+                      '${context.focusLabel(run.workedMs)} focused · $breakDuration break',
+                      '已专注 ${context.focusLabel(run.workedMs)}，休息 $breakDuration',
                     )
                   : run.topic.isEmpty
                   ? context.tr(
-                      '${run.minutes} min session',
-                      '本轮 ${run.minutes} 分钟',
+                      '${context.minutesLabel(run.minutes)} session',
+                      '本轮 ${context.minutesLabel(run.minutes)}',
                     )
                   : run.topic,
               style: context.type(16, color: context.muted),
@@ -291,8 +292,8 @@ class TimerPage extends StatelessWidget {
                             '休息后回到今日计划，完成了就打勾',
                           ))
                   : context.tr(
-                      'A 5-minute break follows this session',
-                      '专注结束后休息 5 分钟',
+                      'A $breakDuration break follows this session',
+                      '专注结束后休息 $breakDuration',
                     ),
               style: context.captionStyle,
               textAlign: TextAlign.center,

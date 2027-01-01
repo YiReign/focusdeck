@@ -118,7 +118,7 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
                   IconButton(
                     color: context.accent,
                     tooltip: context.tr('Move up', '上移'),
-                    icon: const Icon(Icons.arrow_upward),
+                    icon: const Icon(Icons.arrow_upward_rounded),
                     onPressed: position == 0
                         ? null
                         : () => update(() => position--),
@@ -126,7 +126,7 @@ void editTask(BuildContext context, Deck deck, [StudyTask? task]) {
                   IconButton(
                     color: context.accent,
                     tooltip: context.tr('Move down', '下移'),
-                    icon: const Icon(Icons.arrow_downward),
+                    icon: const Icon(Icons.arrow_downward_rounded),
                     onPressed: position == count - 1
                         ? null
                         : () => update(() => position++),

@@ -69,6 +69,7 @@ class _FocusDeckAppState extends State<FocusDeckApp> {
       builder: (_, _) {
         final accent = Color((deck?.accent ?? AccentColor.blue).argb);
         return MaterialApp(
+          scrollBehavior: const DeckScrollBehavior(),
           builder: (context, child) {
             final dark = context.isDark;
             final style = dark

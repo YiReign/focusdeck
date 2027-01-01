@@ -41,7 +41,7 @@ class _ProgressPageState extends State<ProgressPage> {
               'Your daily focus time will appear here after a session.',
               '完成一次专注后，这里会显示每天的专注时长。',
             ),
-            style: context.type(15, color: context.muted),
+            style: context.captionStyle,
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -64,7 +64,7 @@ class _ProgressPageState extends State<ProgressPage> {
                 children: [
                   Text(
                     context.tr('Last 7 days', '近 7 天专注'),
-                    style: context.type(16, weight: FontWeight.w700),
+                    style: context.sectionStyle,
                   ),
                   Text(
                     '${context.shortDate(dates.first)} – ${context.shortDate(deck.today)}',
@@ -146,9 +146,9 @@ class _ProgressPageState extends State<ProgressPage> {
                                       width: axisWidth,
                                       child: Text(
                                         '${step * i}',
-                                        style: context.type(
-                                          11,
+                                        style: context.labelStyle.copyWith(
                                           color: context.quiet,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ),

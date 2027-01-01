@@ -104,35 +104,35 @@ class SettingsPage extends StatelessWidget {
         Panel(
           child: Column(
             children: [
-              _SettingRow(
-                Icons.language_rounded,
-                context.tr('Language', '语言'),
-                deck.language == 'zh' ? '中文' : 'English',
+              ValueRow(
+                icon: Icons.language_rounded,
+                title: context.tr('Language', '语言'),
+                value: deck.language == 'zh' ? '中文' : 'English',
                 onTap: () =>
                     deck.setLanguage(deck.language == 'zh' ? 'en' : 'zh'),
               ),
               const Rule(indent: 48),
-              _SettingRow(
-                Icons.school_outlined,
-                context.tr('Courses', '课程'),
-                '${deck.region} · ${deck.grade}',
+              ValueRow(
+                icon: Icons.school_outlined,
+                title: context.tr('Courses', '课程'),
+                value: '${deck.region} · ${deck.grade}',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(builder: (_) => SetupPage(deck)),
                 ),
               ),
               const Rule(indent: 48),
-              _SettingRow(
-                Icons.menu_book_outlined,
-                context.tr('Chapters', '章节'),
-                context.tr('Manage', '管理'),
+              ValueRow(
+                icon: Icons.menu_book_outlined,
+                title: context.tr('Chapters', '章节'),
+                value: context.tr('Manage', '管理'),
                 onTap: () => openChapters(context, deck),
               ),
               const Rule(indent: 48),
-              _SettingRow(
-                Icons.replay_rounded,
-                context.tr('Replay guide', '重新查看引导'),
-                '',
+              ValueRow(
+                icon: Icons.replay_rounded,
+                title: context.tr('Replay guide', '重新查看引导'),
+                value: '',
                 onTap: () {
                   Navigator.popUntil(context, (route) => route.isFirst);
                   deck.replayGuide();
@@ -173,10 +173,10 @@ class SettingsPage extends StatelessWidget {
         Panel(
           child: Column(
             children: [
-              _SettingRow(
-                Icons.edit_outlined,
-                context.tr('Exam name', '考试名称'),
-                exam.name,
+              ValueRow(
+                icon: Icons.edit_outlined,
+                title: context.tr('Exam name', '考试名称'),
+                value: exam.name,
                 onTap: () => showPanel<void>(
                   context,
                   context.tr('Exam name', '考试名称'),
@@ -191,10 +191,10 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               const Rule(indent: 48),
-              _SettingRow(
-                Icons.calendar_today_outlined,
-                context.tr('Exam date', '考试日期'),
-                context.longDate(exam.date),
+              ValueRow(
+                icon: Icons.calendar_today_outlined,
+                title: context.tr('Exam date', '考试日期'),
+                value: context.longDate(exam.date),
                 onTap: () => showPanel<void>(
                   context,
                   context.tr('Exam date', '考试日期'),
@@ -202,10 +202,10 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               const Rule(indent: 48),
-              _SettingRow(
-                Icons.timer_outlined,
-                context.tr('Daily time', '每日可用'),
-                context.tr('${exam.minutes} min', '${exam.minutes} 分钟'),
+              ValueRow(
+                icon: Icons.timer_outlined,
+                title: context.tr('Daily time', '每日可用'),
+                value: context.minutesLabel(exam.minutes),
                 onTap: () => showPanel<void>(
                   context,
                   context.tr('Daily study time', '每日可用时间'),
@@ -455,45 +455,6 @@ class _ThemePicker extends StatelessWidget {
               style: context.captionStyle,
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _SettingRow extends StatelessWidget {
-  const _SettingRow(this.icon, this.title, this.value, {required this.onTap});
-
-  final IconData icon;
-  final String title;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Press(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: context.muted),
-            const SizedBox(width: 12),
-            Expanded(child: Text(title, style: context.bodyStyle)),
-            if (value.isNotEmpty) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  value,
-                  style: context.type(14, color: context.muted),
-                  textAlign: TextAlign.end,
-                ),
-              ),
-            ],
-            const SizedBox(width: 5),
-            Icon(Icons.chevron_right_rounded, size: 19, color: context.quiet),
-          ],
-        ),
       ),
     );
   }
@@ -830,10 +791,10 @@ class _SyncSettings extends StatelessWidget {
               ? context.tr('Offline · built in', '离线 · 内置')
               : context.tr('Offline · cached', '离线 · 缓存'),
       };
-      return _SettingRow(
-        Icons.link_rounded,
-        context.tr('Curriculum URL', '课程网址'),
-        status,
+      return ValueRow(
+        icon: Icons.link_rounded,
+        title: context.tr('Curriculum URL', '课程网址'),
+        value: status,
         onTap: () => _edit(context),
       );
     },

@@ -34,7 +34,7 @@ class TodayPage extends StatelessWidget {
 
     final tasks = deck.tasks;
     final done = tasks.where(deck.isDone).toList();
-    final minutes = tasks.plannedMinutes;
+    final duration = context.minutesLabel(tasks.plannedMinutes);
     final excess = tasks.overBudgetMinutes(deck.exam.minutes);
     final next =
         tasks
@@ -130,8 +130,8 @@ class TodayPage extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.tr(
-                    '${done.length}/${tasks.length} done · $minutes min',
-                    '已完成 ${done.length}/${tasks.length} · $minutes 分钟',
+                    '${done.length}/${tasks.length} done · $duration',
+                    '已完成 ${done.length}/${tasks.length} · $duration',
                   ),
                   style: context.captionStyle,
                 ),
@@ -155,7 +155,10 @@ class TodayPage extends StatelessWidget {
             Semantics(
               liveRegion: true,
               child: Text(
-                context.tr('$excess min over budget', '超出每日预算 $excess 分钟'),
+                context.tr(
+                  '${context.minutesLabel(excess)} over budget',
+                  '超出每日预算 ${context.minutesLabel(excess)}',
+                ),
                 style: context.sectionStyle,
               ),
             ),
@@ -234,7 +237,7 @@ class _Countdown extends StatelessWidget {
                         : exam.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.type(15, color: context.muted),
+                    style: context.captionStyle,
                   ),
                   const SizedBox(height: 6),
                   if (days > 0)
@@ -301,9 +304,10 @@ class _DeskCalendar extends StatelessWidget {
       child: Container(
         width: 88,
         height: 88,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
+          color: context.paper,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: context.line),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -311,20 +315,14 @@ class _DeskCalendar extends StatelessWidget {
             Container(
               height: 28,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: context.tint,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(15),
-                ),
-              ),
+              color: context.tint,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   '${date.year} · ${two(date.month)}',
-                  style: context.type(
-                    12,
+                  style: context.labelStyle.copyWith(
                     color: context.accent,
-                    weight: FontWeight.w700,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -345,7 +343,9 @@ class _DeskCalendar extends StatelessWidget {
                     ),
                     Text(
                       context.weekDay(date),
-                      style: context.type(12, color: context.muted),
+                      style: context.labelStyle.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
@@ -372,7 +372,7 @@ class _TaskRow extends StatelessWidget {
     final featured = next || recent;
     final details = [
       if (task.subject.isNotEmpty) task.subject,
-      context.tr('${task.minutes} min', '${task.minutes} 分钟'),
+      context.minutesLabel(task.minutes),
     ].join(' · ');
     void start() => deck.start(task: task);
     void edit() => editTask(context, deck, task);
@@ -411,20 +411,21 @@ class _TaskRow extends StatelessWidget {
                       recent
                           ? context.tr('Just focused', '刚刚专注')
                           : context.tr('Up next', '下一个任务'),
-                      style: context.type(
-                        12,
+                      style: context.labelStyle.copyWith(
                         color: context.accent,
-                        weight: FontWeight.w700,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 Text(
                   task.topic,
-                  style: context.type(
-                    featured ? 20 : 16,
-                    weight: featured ? FontWeight.w700 : FontWeight.w600,
-                    color: done ? context.muted : context.ink,
-                  ),
+                  style: featured
+                      ? context.sectionStyle
+                      : context.type(
+                          16,
+                          weight: FontWeight.w600,
+                          color: done ? context.muted : context.ink,
+                        ),
                 ),
                 const SizedBox(height: 3),
                 Text(details, style: context.captionStyle),

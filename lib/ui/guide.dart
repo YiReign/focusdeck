@@ -48,9 +48,8 @@ class GuideSteps extends StatelessWidget {
                         ),
                       Text(
                         label,
-                        style: context.type(
-                          12,
-                          weight: i == completed
+                        style: context.labelStyle.copyWith(
+                          fontWeight: i == completed
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: i <= completed

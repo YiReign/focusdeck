@@ -77,9 +77,7 @@ class _SetupPageState extends State<SetupPage> {
     if (mounted && date != null) setState(() => examDate = date);
   }
 
-  String duration(int value) => tr('$value min', '$value 分钟');
-
-  Future<void> pickMinutes() async {
+  Future<void> pickMinutes(BuildContext setupContext) async {
     final choices = {
       15,
       30,
@@ -93,6 +91,10 @@ class _SetupPageState extends State<SetupPage> {
       240,
       minutes,
     }.toList()..sort();
+    // The dialog route is outside the setup page's locale override.
+    final options = [
+      for (final value in choices) (value, setupContext.minutesLabel(value)),
+    ];
     final selected = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -101,12 +103,12 @@ class _SetupPageState extends State<SetupPage> {
           style: context.sectionStyle,
         ),
         children: [
-          for (final value in choices)
+          for (final (value, label) in options)
             RadioMenuButton<int>(
               value: value,
               groupValue: minutes,
               onChanged: (v) => Navigator.pop(context, v),
-              child: Text(duration(value)),
+              child: Text(label),
             ),
         ],
       ),
@@ -271,7 +273,7 @@ class _SetupPageState extends State<SetupPage> {
               'Find your textbooks and build today’s plan.',
               '找到正在用的教材，生成今日计划。',
             ),
-            style: context.type(15, color: context.muted),
+            style: context.captionStyle,
           ),
           const SizedBox(height: 16),
           Panel(
@@ -306,7 +308,7 @@ class _SetupPageState extends State<SetupPage> {
               'Start with one subject. Add more on the next step.',
               '先点一本教材，下一步可添加更多科目。',
             ),
-            style: context.type(15, color: context.muted),
+            style: context.captionStyle,
           ),
           const SizedBox(height: 8),
           Text(books.first.regionSource, style: context.captionStyle),
@@ -402,21 +404,7 @@ class _SetupPageState extends State<SetupPage> {
   );
 
   Widget _summary(BuildContext context) {
-    Widget row(String title, String value, VoidCallback onTap) => Press(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Row(
-          children: [
-            Expanded(child: Text(title, style: context.type(14))),
-            const SizedBox(width: 6),
-            Text(value, style: context.linkStyle),
-            Icon(Icons.chevron_right_rounded, size: 18, color: context.quiet),
-          ],
-        ),
-      ),
-    );
+    const rowPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 6);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -424,13 +412,23 @@ class _SetupPageState extends State<SetupPage> {
         Panel(
           child: Column(
             children: [
-              row(
-                tr('Exam date', '考试日期'),
-                context.longDate(examDate),
-                pickDate,
+              ValueRow(
+                title: tr('Exam date', '考试日期'),
+                value: context.longDate(examDate),
+                valueStyle: context.linkStyle,
+                minHeight: 48,
+                padding: rowPadding,
+                onTap: pickDate,
               ),
               const Rule(indent: 12),
-              row(tr('Daily time', '每日可用时间'), duration(minutes), pickMinutes),
+              ValueRow(
+                title: tr('Daily time', '每日可用时间'),
+                value: context.minutesLabel(minutes),
+                valueStyle: context.linkStyle,
+                minHeight: 48,
+                padding: rowPadding,
+                onTap: () => pickMinutes(context),
+              ),
             ],
           ),
         ),
@@ -459,45 +457,10 @@ class _SetupPageState extends State<SetupPage> {
               ),
             ),
           )
-        : Press(
+        : ActionButton(
+            tr('Create my plan', '生成计划'),
+            trailingText: tr('$count chapters', '$count 章'),
             onTap: finish,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.accent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: SizedBox(
-                height: 56,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          tr('Create my plan', '生成计划'),
-                          style: context.type(
-                            17,
-                            color: context.onAccent,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      tr('$count chapters', '$count 章'),
-                      style: context.type(13, color: context.onAccent),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 20,
-                      color: context.onAccent,
-                    ),
-                  ],
-                ),
-              ),
-            ),
           );
   }
 }
@@ -538,14 +501,16 @@ class _Cover extends StatelessWidget {
               children: [
                 Icon(Icons.menu_book_outlined, color: color, size: 24),
                 const SizedBox(height: 12),
-                Text(
-                  book.name,
-                  style: context.type(18, weight: FontWeight.w700),
-                ),
+                Text(book.name, style: context.sectionStyle),
                 const SizedBox(height: 6),
                 Text(book.edition, style: context.captionStyle),
                 const SizedBox(height: 10),
-                Text(kind, style: context.type(12, color: context.muted)),
+                Text(
+                  kind,
+                  style: context.labelStyle.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),

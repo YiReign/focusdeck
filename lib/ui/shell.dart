@@ -269,10 +269,9 @@ class _Tabs extends StatelessWidget {
                                   const SizedBox(height: 3),
                                   Text(
                                     tabs[i].$2,
-                                    style: context.type(
-                                      11.5,
+                                    style: context.labelStyle.copyWith(
                                       color: color,
-                                      weight: i == deck.tab
+                                      fontWeight: i == deck.tab
                                           ? FontWeight.w700
                                           : FontWeight.w500,
                                     ),

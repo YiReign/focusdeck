@@ -15,6 +15,24 @@ const dialogShape = RoundedRectangleBorder(
 
 const _lightInk = Color(0xFF1A1D21);
 
+class DeckScrollBehavior extends MaterialScrollBehavior {
+  const DeckScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 Color foregroundOn(Color color) =>
     color.computeLuminance() > .32 ? _lightInk : Colors.white;
 
@@ -132,7 +150,7 @@ extension DeckTheme on BuildContext {
       type(20, weight: FontWeight.w700, spacing: -0.4);
   TextStyle get bodyStyle => type(16, height: 1.5);
   TextStyle get captionStyle => type(13, color: muted, height: 1.45);
-
+  TextStyle get labelStyle => type(12, color: muted, weight: FontWeight.w600);
   TextStyle get linkStyle => type(14, color: accent, weight: FontWeight.w600);
 }
 
@@ -146,9 +164,10 @@ extension Copy on BuildContext {
     '周${weekdays[d.weekday - 1]}',
   );
   String longDate(DateTime d) => tr(dayKey(d), '${d.year}年${shortDate(d)}');
+  String minutesLabel(int minutes) => tr('$minutes min', '$minutes 分钟');
   String focusLabel(int ms) {
     if (ms > 0 && ms < 60000) return '${(ms / 1000).ceil()} ${tr("sec", "秒")}';
-    return '${ms ~/ 60000} ${tr("min", "分钟")}';
+    return minutesLabel(ms ~/ 60000);
   }
 }
 
@@ -265,6 +284,7 @@ class ActionButton extends StatelessWidget {
     super.key,
     required this.onTap,
     this.icon,
+    this.trailingText,
     this.secondary = false,
     this.compact = false,
   });
@@ -272,12 +292,22 @@ class ActionButton extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
   final IconData? icon;
+  final String? trailingText;
   final bool secondary;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final color = secondary ? context.accent : context.onAccent;
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      style: context.type(
+        compact ? 15 : 17,
+        weight: trailingText == null ? FontWeight.w700 : FontWeight.w600,
+        color: color,
+      ),
+    );
     return Press(
       onTap: onTap,
       child: Container(
@@ -286,10 +316,9 @@ class ActionButton extends StatelessWidget {
           color: secondary ? context.tint : context.accent,
           borderRadius: BorderRadius.circular(compact ? 14 : 16),
         ),
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 10 : 20,
-          vertical: 9,
-        ),
+        padding: trailingText == null
+            ? EdgeInsets.symmetric(horizontal: compact ? 10 : 20, vertical: 9)
+            : EdgeInsets.zero,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
@@ -299,16 +328,15 @@ class ActionButton extends StatelessWidget {
               const SizedBox(width: 5),
             ],
             Flexible(
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: context.type(
-                  compact ? 15 : 17,
-                  weight: FontWeight.w700,
-                  color: color,
-                ),
-              ),
+              child: trailingText == null
+                  ? label
+                  : FittedBox(fit: BoxFit.scaleDown, child: label),
             ),
+            if (trailingText != null) ...[
+              const SizedBox(width: 10),
+              Text(trailingText!, style: context.type(13, color: color)),
+              Icon(Icons.arrow_forward_rounded, size: 20, color: color),
+            ],
           ],
         ),
       ),
@@ -394,6 +422,63 @@ class Panel extends StatelessWidget {
   );
 }
 
+class ValueRow extends StatelessWidget {
+  const ValueRow({
+    super.key,
+    this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.valueStyle,
+    this.minHeight = 56,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  });
+
+  final IconData? icon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+  final TextStyle? valueStyle;
+  final double minHeight;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasIcon = icon != null;
+    final valueText = Text(
+      value,
+      style: valueStyle ?? context.captionStyle,
+      textAlign: TextAlign.end,
+    );
+    return Press(
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: minHeight),
+        padding: padding,
+        child: Row(
+          children: [
+            if (hasIcon) ...[
+              Icon(icon, size: 20, color: context.muted),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: Text(title, style: context.bodyStyle)),
+            if (value.isNotEmpty) ...[
+              SizedBox(width: hasIcon ? 8 : 6),
+              if (hasIcon) Expanded(child: valueText) else valueText,
+            ],
+            if (hasIcon) const SizedBox(width: 5),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: hasIcon ? 19 : 18,
+              color: context.quiet,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class Rule extends StatelessWidget {
   const Rule({super.key, this.indent = 0});
 
@@ -475,16 +560,19 @@ Future<bool> confirm(
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text(title, style: context.sectionStyle),
       content: Text(message, style: context.bodyStyle),
+      actionsOverflowButtonSpacing: 8,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(cancel ?? context.tr('Cancel', '取消')),
+        PlainAction(
+          cancel ?? context.tr('Cancel', '取消'),
+          onTap: () => Navigator.pop(context, false),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(action),
+        ActionButton(
+          action,
+          compact: true,
+          onTap: () => Navigator.pop(context, true),
         ),
       ],
     ),
