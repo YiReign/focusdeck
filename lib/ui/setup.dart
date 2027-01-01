@@ -254,8 +254,6 @@ class _SetupPageState extends State<SetupPage> {
   Widget _choices(bool pinned) => RepaintBoundary(
     child: ListView(
       key: ValueKey(step),
-      // Keep the short subject list built on narrow screens.
-      cacheExtent: 800,
       padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
       children: [
         Heading(switch (step) {
@@ -407,6 +405,7 @@ class _SetupPageState extends State<SetupPage> {
 
   Widget _summary(BuildContext context) {
     const rowPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 6);
+    final rowTitleStyle = context.type(14);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -416,6 +415,7 @@ class _SetupPageState extends State<SetupPage> {
             children: [
               ValueRow(
                 title: tr('Exam date', '考试日期'),
+                titleStyle: rowTitleStyle,
                 value: context.longDate(examDate),
                 valueStyle: context.linkStyle,
                 minHeight: 48,
@@ -425,6 +425,7 @@ class _SetupPageState extends State<SetupPage> {
               const Rule(indent: 12),
               ValueRow(
                 title: tr('Daily time', '每日可用时间'),
+                titleStyle: rowTitleStyle,
                 value: context.minutesLabel(minutes),
                 valueStyle: context.linkStyle,
                 minHeight: 48,

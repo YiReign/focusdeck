@@ -429,6 +429,7 @@ class ValueRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onTap,
+    this.titleStyle,
     this.valueStyle,
     this.minHeight = 56,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -438,6 +439,7 @@ class ValueRow extends StatelessWidget {
   final String title;
   final String value;
   final VoidCallback onTap;
+  final TextStyle? titleStyle;
   final TextStyle? valueStyle;
   final double minHeight;
   final EdgeInsetsGeometry padding;
@@ -461,7 +463,9 @@ class ValueRow extends StatelessWidget {
               Icon(icon, size: 20, color: context.muted),
               const SizedBox(width: 12),
             ],
-            Expanded(child: Text(title, style: context.bodyStyle)),
+            Expanded(
+              child: Text(title, style: titleStyle ?? context.bodyStyle),
+            ),
             if (value.isNotEmpty) ...[
               SizedBox(width: hasIcon ? 8 : 6),
               if (hasIcon) Expanded(child: valueText) else valueText,
