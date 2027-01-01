@@ -254,6 +254,8 @@ class _SetupPageState extends State<SetupPage> {
   Widget _choices(bool pinned) => RepaintBoundary(
     child: ListView(
       key: ValueKey(step),
+      // Keep the short subject list built on narrow screens.
+      cacheExtent: 800,
       padding: const EdgeInsets.fromLTRB(gutter, 16, gutter, 32),
       children: [
         Heading(switch (step) {
